@@ -9,6 +9,7 @@ on:
       - 'images/**'
       - 'tests/tivvig-full-audit.mjs'
       - 'tests/egypt-zoo.spec.mjs'
+      - 'tests/egypt-natalya.spec.mjs'
       - 'tests/firebase-sync-contract.mjs'
       - 'firebase.database.rules.json'
       - '.github/workflows/tivvig-full-audit.yml'
@@ -39,6 +40,8 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
       - name: Run full Egyptian zoo animal, sound and touch interaction tests
         run: node tests/egypt-zoo.spec.mjs
+      - name: Verify Natalia prison, school entry and room-synchronized interactions
+        run: node tests/egypt-natalya.spec.mjs
       - name: Scan local assets, registry and smoke-test every page on desktop and tablet
         run: node tests/tivvig-full-audit.mjs
       - name: Save diagnostics
