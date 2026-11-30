@@ -285,8 +285,10 @@ function render(){
  const trial=phase==='trial',free=phase==='freed';
  q.hidden=!trial;$('natFreed').hidden=!free;
  scene.classList.toggle('nat-at-intro',phase==='prison');
- if(phase==='prison'&&window.TivvigNatalyaAIExtra?.intro){
-  scene.style.backgroundImage='url("'+window.TivvigNatalyaAIExtra.intro+'")';
+ // Preserve the original established silver-haired Natalia model.
+ // Never replace her with the unrelated young woman from a generated intro.
+ if(phase==='prison'){
+  scene.style.backgroundImage='url("images/egypt-natalya-prison-scene-hq.avif")';
   scene.style.backgroundSize='100% 100%';
  }
  $('natalyaStart').hidden=trial||free;
