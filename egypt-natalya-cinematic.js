@@ -160,15 +160,25 @@ function render({level,step,quest,art,hero,item,command}){
  quest.style.backgroundImage='none';
  const reaction=$('natSceneReaction');if(reaction)reaction.textContent='';
  if(level===0){
+  // Keep the original animal at near-native resolution inside Bastet's mirror.
+  // Other animals are covered by the mirror's magical glass, not enlarged
+  // or blurred into another interpolated picture.
   const spot=ANIMALS[step];
-  const frame=panel(canvas,src,spot,'nat-animal-panel nat-animal-'+step);
-  const b=zone(canvas,'natMirrorAnimal'+step,{x:50,y:49,w:55,h:66},
-   'Повтори упражнение за '+spot.name,true,node=>{
-    frame.classList.remove('nat-animal-repeat');void frame.offsetWidth;
-    frame.classList.add('nat-animal-repeat');
-    putMessage(canvas,node,'Повтори движение вместе с '+spot.name+'.',true);
+  const glass=el('div','nat-mirror-glass',canvas);
+  glass.setAttribute('aria-hidden','true');
+  const face=crop(canvas,src,spot,'nat-animal-focus nat-expression-'+step);
+  Object.assign(face.style,{
+   left:(spot.x-spot.w*.6)+'%',top:(spot.y-spot.h*.6)+'%',
+   width:(spot.w*1.2)+'%',height:(spot.h*1.2)+'%'
   });
-  frame.setAttribute('aria-hidden','true');command.textContent=item.instruction;
+  const b=zone(canvas,'natMirrorAnimal'+step,{
+    x:spot.x,y:spot.y,w:Math.max(16,spot.w*1.4),h:Math.max(25,spot.h*1.4)
+   },'Повтори упражнение за '+spot.name,true,node=>{
+     face.classList.remove('nat-animal-repeat');void face.offsetWidth;
+     face.classList.add('nat-animal-repeat');
+     putMessage(canvas,node,'Смотри на '+spot.name+' и повторяй!',true);
+   });
+  command.textContent=item.instruction;
  }else if(level===1){
   // Completed objects are gone from the source scene, replaced by
   // feather-blended floor texture rather than any solid covering rectangles.
