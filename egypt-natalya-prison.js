@@ -28,7 +28,7 @@ $('natalyaApop').addEventListener('click',()=>{
 });
 window.TivvigNatalyaDebug=Object.freeze({
  state:()=>({scene:'prison',captive:true,inspections,lastMessage:signal,
-             asset:'images/egypt-natalya-prison-scene.avif'}),
+             asset:'images/egypt-natalya-prison-scene-hq.avif'}),
  inspect
 });
 })();
