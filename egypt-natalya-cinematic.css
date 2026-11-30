@@ -280,3 +280,40 @@
   inset:auto;top:21%;left:0;width:100%;height:auto;aspect-ratio:1672/941;background-size:cover;
  }
 }
+
+
+/* Bastet's original mirror: one sharp animal at native crop size at a time. */
+.nat-cinematic--0 .nat-mirror-glass{
+ position:absolute;z-index:3;left:11.5%;top:14%;width:78%;height:80%;
+ border-radius:50%;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 52% 38%,#798ab2 0%,#606b95 36%,#465c85 66%,#354a71 91%,transparent 100%);
+ box-shadow:inset 0 0 35px #e6c37d90,0 0 16px #e2cd9980;
+}
+.nat-cinematic--0 .nat-animal-focus{
+ position:absolute;z-index:5;overflow:hidden;
+ border-radius:44%;clip-path:ellipse(47% 49% at center);
+ filter:drop-shadow(0 0 9px #fff0cb) brightness(1.07);
+ animation:nat-animal-enter 520ms cubic-bezier(.18,.72,.28,1.08) both;
+}
+.nat-cinematic--0 .nat-animal-focus.nat-animal-repeat{
+ animation:nat-mimic-exercise 520ms ease-in-out 3;
+}
+.nat-cinematic--0 .nat-scene-zone.is-target{
+ box-shadow:0 0 12px #f8e8ac99;animation:none;background:transparent;
+}
+@keyframes nat-animal-enter{
+ from{transform:scale(.72);opacity:0}
+ to{transform:scale(1);opacity:1}
+}
+@keyframes nat-mimic-exercise{
+ 0%,100%{transform:scaleY(.96) scaleX(1.02)}
+ 48%{transform:scaleY(1.09) scaleX(.98)}
+}
+@media(max-width:650px){
+ .nat-cinematic--0 .nat-mirror-glass{left:9%;top:18%;width:82%;height:67%}
+ .nat-cinematic--0 .nat-animal-focus{min-width:63px;min-height:56px}
+}
+@media(prefers-reduced-motion:reduce){
+ .nat-animal-focus{animation:none!important}
+}
