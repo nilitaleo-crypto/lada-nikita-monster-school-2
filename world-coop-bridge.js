@@ -58,7 +58,7 @@ document.addEventListener("click",e=>{
  if(!target || target.matches("button[disabled]"))return;
  // iPad WebAudio must be unlocked by a real local gesture, not a Firebase replay.
  // The sound-check button is strictly LOCAL on each iPad/iPhone/computer.
-  if(target.matches('[data-tivvig-local-audio]'))return;
+  if(target.matches('[data-tivvig-local-audio],[data-tivvig-local-hold]'))return;
   // Speech synthesis requires a trusted local gesture on iPad Safari.
   if(current==='hades-gate.html'&&target.id==='hadesHear')return;
   if(current==="ladaburg-forge.html"&&target.id==="enableForgeSound")return;
@@ -151,6 +151,7 @@ window.addEventListener("tivvig:request-click",e=>{
  if(typeof selector!=="string")return;
  if(current==="hades-cerberus.html"&&/^#cerberus-route-[0-8]-(a|b)$/.test(selector)){send("click",{selector});return;}
  if(current==="hades-charon.html"&&/^#charon-route-[0-7]-[0-5]$/.test(selector)){send("click",{selector});return;}
+ if(current==="egypt-zoo-hippo.html"&&/^#hippoBubble[0-2]$/.test(selector)){send("click",{selector});return;}
 });
 send("ready",{page:current,epoch:q.get("seed")});
 })();
