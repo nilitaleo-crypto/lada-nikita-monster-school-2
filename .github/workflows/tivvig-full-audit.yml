@@ -12,6 +12,7 @@ on:
       - 'tests/egypt-natalya.spec.mjs'
       - 'tests/firebase-sync-contract.mjs'
       - 'tests/wardrobe-stability.mjs'
+      - 'tests/tablet-viewport.spec.mjs'
       - 'firebase.database.rules.json'
       - '.github/workflows/tivvig-full-audit.yml'
   workflow_dispatch:
@@ -45,6 +46,8 @@ jobs:
         run: node tests/egypt-zoo.spec.mjs
       - name: Verify Natalia prison, school entry and room-synchronized interactions
         run: node tests/egypt-natalya.spec.mjs
+      - name: Verify tablet portrait/landscape and phone responsive layouts
+        run: node tests/tablet-viewport.spec.mjs
       - name: Scan local assets, registry and smoke-test every page on desktop and tablet
         run: node tests/tivvig-full-audit.mjs
       - name: Save diagnostics
