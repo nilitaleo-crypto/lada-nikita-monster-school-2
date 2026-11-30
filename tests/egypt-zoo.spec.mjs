@@ -45,47 +45,52 @@ async function walkthrough(browser,engine,profile,animal){
   }
   assert.ok(await page.locator('.zoo-visitor svg').count()>=1,'Illustrated wildlife visitors are present');
   if(animal==='hippo'){
-   assert.equal(await page.locator('#hippoActor').count(),1,'Moving illustrated hippo exists');
-   assert.equal(await page.locator('#hippoMoveRight').count(),1,'Navigation controls exist');
-   assert.equal(await page.locator('.hippo-air-bubble:not(.is-empty)').count(),4,'Air meter starts full');
-   assert.equal(await page.locator('.zoo-hippo-step').count(),0,'Old three-tap game removed');
+   assert.equal(await page.locator('.hippo-baby').count(),4,'Four animated baby hippos');
+   assert.equal(await page.locator('#hippoBaby2').count(),1,'Distinctive youngest calf is present');
+   assert.equal(await page.locator('#hippoMoveRight').count(),0,'Old route game removed');
   }
   if(animal==='fennec'){
    await page.locator('#zoo-fennec-1').click();
    assert.equal(await page.evaluate(()=>window.TivvigZooDebug.state().round),0,'Wrong choice retryable');
   }
   if(animal==='hippo'){
-    await page.locator('#hippoMoveUp').click();
-    assert.equal(await page.evaluate(()=>window.TivvigZooDebug.state().bumps),0);
-    await page.locator('#hippoMoveRight').click();
-    assert.equal(await page.evaluate(()=>window.TivvigZooDebug.state().bumps),1,'Blocked vegetation detected');
-    await page.locator('#hippoMoveDown').click();
-    await page.locator('#hippoSurface').click();
-    for(const d of ['Right','Right','Up','Right'])await page.locator('#hippoMove'+d).click();
-    assert.equal(await page.evaluate(()=>window.TivvigZooDebug.state().air),0,'Four moves use up the air');
-    const before=await page.evaluate(()=>window.TivvigZooDebug.state());
-    await page.locator('#hippoMoveRight').click();
-    assert.deepEqual(await page.evaluate(()=>[window.TivvigZooDebug.state().row,window.TivvigZooDebug.state().col]),
-      [before.row,before.col],'Player cannot move without breathing');
-    await page.locator('#hippoSurface').click();
-    assert.equal(await page.evaluate(()=>window.TivvigZooDebug.state().air),4);
-    for(const d of ['Right','Up'])await page.locator('#hippoMove'+d).click();
-    await page.waitForFunction(()=>window.TivvigZooDebug.state().phase==='skin',{timeout:5000});
-    assert.equal(await page.locator('#hippoNext').isVisible(),false,'Must test both conditions');
-    await page.locator('#hippoHeat').click();
-    assert.equal(await page.evaluate(()=>window.TivvigZooDebug.state().skin.sun),true);
-    assert.equal(await page.locator('#hippoNext').isVisible(),false);
-    await page.locator('#hippoWater').click();
-    assert.equal(await page.locator('#hippoNext').isVisible(),true);
-    await page.locator('#hippoNext').click();
-    assert.equal(await page.evaluate(()=>window.TivvigZooDebug.state().phase),'night');
-    await page.locator('#hippoGrass0').click();
-    await page.locator('#hippoGrass2').click();
-    assert.equal(await page.evaluate(()=>window.TivvigZooDebug.state().grassTotal),4);
-    await page.locator('#hippoGrass1').click();
-    assert.equal(await page.evaluate(()=>window.TivvigZooDebug.state().grassTotal),6);
-    await page.locator('#hippoGrass0').click();
-    assert.equal(await page.evaluate(()=>window.TivvigZooDebug.state().grassTotal),5);
+    await page.locator('#hippoBaby0').click();
+    assert.equal(await page.evaluate(()=>window.TivvigZooDebug.state().phase),'find','Wrong calf does not advance');
+    await page.locator('#hippoBaby2').click();
+    await page.waitForFunction(()=>window.TivvigZooDebug.state().phase==='hide',{timeout:5000});
+    const answers=[1,2,0,2];
+    for(let r=0;r<4;r++){
+      await page.locator('#hippoPlace'+((answers[r]+1)%3)).click();
+      assert.equal(await page.evaluate(()=>window.TivvigZooDebug.state().round),r);
+      await page.locator('#hippoPlace'+answers[r]).click();
+      await page.waitForFunction(i=>{
+        const state=window.TivvigZooDebug.state();
+        return state.round>i||state.phase==='bubbles';
+      },r,{timeout:5000});
+    }
+    assert.equal(await page.evaluate(()=>window.TivvigZooDebug.state().phase),'bubbles');
+    await page.locator('#hippoBubble0').click();
+    assert.equal(await page.evaluate(()=>window.TivvigZooDebug.state().completedBubbles),0,
+      'Quick tap cannot complete a hold');
+    for(let i=0;i<3;i++){
+      const rect=await page.locator('#hippoBubble'+i).boundingBox();
+      assert.ok(rect&&rect.width>=45,'Large touch bubble');
+      await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);
+      await page.mouse.down();await sleep(1140);await page.mouse.up();
+      await page.waitForFunction(j=>window.TivvigZooDebug.state().completedBubbles===j,i+1,{timeout:5000});
+    }
+    await page.waitForFunction(()=>window.TivvigZooDebug.state().phase==='reward',{timeout:6000});
+    assert.equal(await page.evaluate(()=>window.TivvigZooDebug.photoCount),3);
+    for(let i=0;i<3;i++){
+      await page.waitForFunction(()=>{
+        const img=document.getElementById('hippoRewardPhoto');
+        return img&&img.complete&&img.naturalWidth>650;
+      },{timeout:10000});
+      const src=await page.locator('#hippoRewardPhoto').evaluate(img=>img.currentSrc);
+      assert.ok(src.includes('zoo-reward-hippo'),'Gallery photo is a local real image');
+      assert.equal(await page.locator('#hippoPhotoCredits a').count(),2);
+      if(i<2)await page.locator('#hippoPhotoNext').click();
+    }
   }else{
     const instructions=await page.evaluate(()=>window.TivvigZooDebug.rounds);
     for(let round=0;round<instructions.length;round++){
@@ -104,11 +109,16 @@ async function walkthrough(browser,engine,profile,animal){
   }
   assert.equal(await page.evaluate(()=>window.TivvigZooDebug.state().finished),true,'Full game finishes');
   await page.locator('#zooPhotoReward').waitFor({timeout:5000});
-  await page.waitForFunction(()=>{const img=document.querySelector('.zoo-photo-image');return img&&img.complete&&img.naturalWidth>0;},{timeout:10000});
-  const photo=await page.locator('.zoo-photo-image').evaluate(im=>({complete:im.complete,width:im.naturalWidth,height:im.naturalHeight,url:im.currentSrc}));
-  assert.ok(photo.complete&&Math.max(photo.width,photo.height)>=850,'Real high-resolution animal photo loads after the enclosure');
-  assert.ok(photo.url.includes('zoo-reward-'+animal+'.webp'),'Real photograph cached locally');
-  assert.ok((await page.locator('.zoo-photo-credits a').count())>=2,'Author and license credited');
+  if(animal!=='hippo'){
+    await page.waitForFunction(()=>{
+      const img=document.querySelector('.zoo-photo-image');
+      return img&&img.complete&&img.naturalWidth>0;
+    },{timeout:10000});
+    const photo=await page.locator('.zoo-photo-image').evaluate(im=>({complete:im.complete,width:im.naturalWidth,height:im.naturalHeight,url:im.currentSrc}));
+    assert.ok(photo.complete&&Math.max(photo.width,photo.height)>=850,'Real photo loads');
+    assert.ok(photo.url.includes('zoo-reward-'+animal+'.webp'),'Local photo cached');
+    assert.ok((await page.locator('.zoo-photo-credits a').count())>=2);
+  }
   assert.equal(await page.locator('#controls').isVisible(),true,'Map and replay unlocked');
   await page.locator('#restart').click();
   assert.deepEqual(await page.evaluate(()=>{
@@ -146,14 +156,37 @@ async function coopContract(browser){
  await parent.waitForFunction(()=>window.zooMessages.some(x=>x.type==='click'&&x.value?.selector==='#zooHear'),{timeout:5000});
  await child.locator('#zoo-fennec-0').click();
  await parent.waitForFunction(()=>window.zooMessages.some(x=>x.type==='click'&&x.value?.selector==='#zoo-fennec-0'),{timeout:5000});
- // The moving hippo must send the same reliable native-button selectors.
+ // Check that regular calf taps and completed holds use Firebase's room transport.
  await parent.evaluate(()=>{
-    document.getElementById('zooCoopFrame').src='egypt-zoo-hippo.html?coop=1&role=student&seed=hippo-test';
+   document.getElementById('zooCoopFrame').src='egypt-zoo-hippo.html?coop=1&role=student&seed=hippo-test';
  });
  const hippo=parent.frameLocator('#zooCoopFrame');
- await hippo.locator('#hippoMoveRight').waitFor();
- await hippo.locator('#hippoMoveRight').click();
- await parent.waitForFunction(()=>window.zooMessages.some(x=>x.type==='click'&&x.value?.selector==='#hippoMoveRight'),{timeout:5000});
+ await hippo.locator('#hippoBaby2').waitFor();
+ await hippo.locator('#hippoBaby2').click();
+ await parent.waitForFunction(()=>window.zooMessages.some(x=>x.type==='click'&&x.value?.selector==='#hippoBaby2'),{timeout:5000});
+ async function relay(sel){
+   await parent.evaluate(s=>document.getElementById('zooCoopFrame').contentWindow.postMessage(
+     {from:'tivvig-parent',type:'click',value:{selector:s}},location.origin),sel);
+ }
+ await relay('#hippoBaby2');
+ await parent.waitForFunction(()=>document.getElementById('zooCoopFrame').contentWindow.TivvigZooDebug.state().phase==='hide',{timeout:5000});
+ for(let r=0;r<4;r++){
+   await relay('#hippoPlace'+[1,2,0,2][r]);
+   await parent.waitForFunction(i=>{
+     const state=document.getElementById('zooCoopFrame').contentWindow.TivvigZooDebug.state();
+     return state.round>i||state.phase==='bubbles';
+   },r,{timeout:5000});
+ }
+ await hippo.locator('#hippoBubble0').waitFor();
+ await hippo.locator('#hippoBubble0').click();
+ assert.equal(await parent.evaluate(()=>window.zooMessages.filter(x=>x.type==='click'&&x.value?.selector==='#hippoBubble0').length),0,'Short tap not transmitted');
+ const rect=await hippo.locator('#hippoBubble0').boundingBox();
+ await parent.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);
+ await parent.mouse.down();await sleep(1140);await parent.mouse.up();
+ await parent.waitForFunction(()=>window.zooMessages.some(x=>x.type==='click'&&x.value?.selector==='#hippoBubble0'),{timeout:5000});
+ assert.equal(await parent.locator('#zooCoopFrame').evaluate(f=>f.contentWindow.TivvigZooDebug.state().completedBubbles),0,'Pending server replay is authoritative');
+ await relay('#hippoBubble0');
+ await parent.waitForFunction(()=>document.getElementById('zooCoopFrame').contentWindow.TivvigZooDebug.state().completedBubbles===1,{timeout:5000});
  console.log('PASS co-op sound separation and native mirrored hippo gameplay');
  await ctx.close();
 }
