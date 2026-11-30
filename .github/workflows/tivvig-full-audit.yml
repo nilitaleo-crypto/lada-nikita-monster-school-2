@@ -11,6 +11,7 @@ on:
       - 'tests/egypt-zoo.spec.mjs'
       - 'tests/egypt-natalya.spec.mjs'
       - 'tests/firebase-sync-contract.mjs'
+      - 'tests/wardrobe-stability.mjs'
       - 'firebase.database.rules.json'
       - '.github/workflows/tivvig-full-audit.yml'
   workflow_dispatch:
@@ -34,6 +35,8 @@ jobs:
           find tests -name '*.mjs' -print0 | xargs -0 -n1 node --check
       - name: Check Firebase room permissions, registry rewards and co-op safety
         run: node tests/firebase-sync-contract.mjs
+      - name: Check wardrobe updates, sprite reuse and anti-recursive navigation
+        run: node tests/wardrobe-stability.mjs
       - name: Install browser tests
         run: npm install --no-save --package-lock=false playwright@1.57.0
       - name: Install Chromium and WebKit
