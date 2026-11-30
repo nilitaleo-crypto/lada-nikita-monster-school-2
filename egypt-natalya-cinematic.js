@@ -13,6 +13,7 @@ const IMG={
  strength:'images/nat-strength-cinematic.webp',
  pharaoh:'images/nat-pharaoh-cinematic.webp'
 };
+const AI=window.TivvigNatalyaAI||{};
 const ANIMALS=[
  {name:'обезьянка',x:37,y:27,w:16,h:24},
  {name:'крокодил',x:61,y:25,w:19,h:23},
@@ -41,10 +42,10 @@ const FRESCO=[
  {src:IMG.first,spot:{x:37.5,y:70,w:24,h:43}}, // Running towards a ball
  {src:IMG.first,spot:{x:87.5,y:29,w:24,h:43},extra:'phone'},
  {src:IMG.fresco,spot:{x:82,y:25,w:18,h:22}},
- {src:IMG.fresco,spot:{x:52,y:48,w:25,h:25},extra:'movie'},
+ {src:AI['verb-cinema']||IMG.fresco,spot:{x:50,y:50,w:100,h:100},ai:true},
  {src:IMG.fresco,spot:{x:37,y:51,w:25,h:24}},
  {src:IMG.fresco,spot:{x:82,y:51,w:22,h:23}},
- {src:IMG.first,spot:{x:37.5,y:70,w:24,h:43},extra:'swing'},
+ {src:AI['verb-swing']||IMG.first,spot:{x:50,y:50,w:100,h:100},ai:true},
  {src:IMG.fresco,spot:{x:63,y:51,w:28,h:25}}
 ];
 const POSES=[
@@ -142,7 +143,6 @@ function render({level,step,quest,art,hero,item,command}){
  if(level===0){
   const spot=ANIMALS[step];
   const frame=panel(canvas,src,spot,'nat-animal-panel nat-animal-'+step);
-  const jaw=crop(frame,src,spot,'nat-jaw nat-jaw-'+step);
   const b=zone(canvas,'natMirrorAnimal'+step,{x:50,y:49,w:55,h:66},
    'Повтори упражнение за '+spot.name,true,node=>{
     frame.classList.remove('nat-animal-repeat');void frame.offsetWidth;
@@ -179,7 +179,9 @@ function render({level,step,quest,art,hero,item,command}){
   command.textContent=item[0];
  }else if(level===3){
   const frameData=FRESCO[step];
-  panel(canvas,frameData.src,frameData.spot,'nat-fresco-panel');
+  if(frameData.ai&&frameData.src.startsWith('data:')){
+   canvas.classList.add('nat-ai-full');
+  }else panel(canvas,frameData.src,frameData.spot,'nat-fresco-panel');
   if(frameData.extra==='phone'){
    el('div','nat-prop-phone',canvas).setAttribute('aria-hidden','true');
   }else if(frameData.extra==='movie'){
@@ -194,11 +196,20 @@ function render({level,step,quest,art,hero,item,command}){
     putMessage(canvas,node,'Расскажи: '+item[0],true));
   command.textContent=item[0];
  }else if(level===4){
+  if(step===0&&AI['hand-paper']){
+   canvas.style.backgroundImage='url("'+AI['hand-paper']+'")';
+   canvas.classList.add('nat-ai-full');
+   zone(canvas,'natHandPractice'+step,{x:50,y:49,w:68,h:72},
+     'Повторить упражнение с листом',true,node=>{
+      putMessage(canvas,node,'Силач старается! Скомкай лист одной рукой.',true);
+      canvas.classList.add('nat-paper-react');
+     });
+   command.textContent=item.instruction;
+   return;
+  }
   veil(canvas);
   const demo=el('div','nat-hand-demo nat-hand-'+step,canvas);
-  if(step===0){
-   el('div','nat-paper-sheet',demo).setAttribute('aria-hidden','true');
-  }else if(step===1){
+  if(step===1){
    for(let i=0;i<3;i++){
     const hand=el('div','nat-finger-gesture nat-gesture-'+i,demo);
     hand.textContent=['☝','✌','🖐'][i];hand.setAttribute('aria-hidden','true');
@@ -220,12 +231,19 @@ function render({level,step,quest,art,hero,item,command}){
     'Повторить движение '+item.name,true,node=>
      putMessage(canvas,node,item.instruction,true));
   }else{
-   veil(canvas);
-   const paper=el('div','nat-peck-paper',canvas);
-   for(let i=0;i<3;i++)el('i','nat-peck-dot nat-peck-dot-'+i,paper);
-   zone(canvas,'natPharaohPose'+step,{x:50,y:50,w:60,h:67},
-    'Поставить три точки в круге',true,node=>
-     putMessage(canvas,node,'Поставь три точки в круге!',true));
+   if(AI['circle-miss']){
+    canvas.style.backgroundImage='url("'+AI['circle-miss']+'")';
+    canvas.classList.add('nat-ai-full');
+   }else{
+    veil(canvas);
+    const paper=el('div','nat-peck-paper',canvas);
+    for(let i=0;i<3;i++)el('i','nat-peck-dot nat-peck-dot-'+i,paper);
+   }
+   zone(canvas,'natPharaohPose'+step,{x:50,y:54,w:55,h:59},
+     'Поставить три точки в круге',true,node=>{
+       putMessage(canvas,node,'У тебя получается лучше! Поставь три точки внутри круга.',true);
+       canvas.classList.remove('nat-peck-success');void canvas.offsetWidth;canvas.classList.add('nat-peck-success');
+     });
   }
   command.textContent=item.instruction;
  }
