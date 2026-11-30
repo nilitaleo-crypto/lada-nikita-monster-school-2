@@ -533,6 +533,9 @@ function startPage(path,epoch){
 }
 async function navigate(path){
  if(!allowedPages.has(path)||!room)return;
+ // Reopening the current page through its own link creates a new Firebase epoch
+ // and resets the game: use the explicit Reload button for that instead.
+ if(path===currentPage)return;
  if(!connected){
   const msg='⚠ Нет соединения с Firebase. Проверь интернет и нажми «Перезагрузить игру».';
   report(msg);$('pageSyncStatus').textContent=msg;return;
@@ -723,7 +726,10 @@ window.addEventListener("message",e=>{
   report('⚠ Не удалось повторить действие на этой странице. Вернись на карту и снова открой игру.');
   return;
  }
- if(type==="navigate"&&allowedPages.has(value)){navigate(value);return;}
+ if(type==="navigate"&&allowedPages.has(value)){
+  if(value!==currentPage)navigate(value);
+  return;
+ }
  if(type==="rewardUnlocked"&&rewardSet.has(value?.key)){pushReward(value.key);return;}
  if(type==="click"&&currentPage!=="vulkan-labirint.html"&&typeof value?.selector==="string"&&value.selector.length<450){
   // Never execute a failed action on only one screen. Firebase is authoritative.
