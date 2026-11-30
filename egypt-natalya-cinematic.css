@@ -247,3 +247,36 @@
  .nat-intro-seals{left:auto;right:3%;top:3%;gap:3px}
  .nat-intro-seals span{width:23px;font-size:14px}
 }
+
+
+/* 2026-11-30: original AI full-screen story frames and scene-native chest removal. */
+.nat-cinema .nat-cinematic-canvas.nat-ai-full{
+ background-size:cover;background-position:center;background-repeat:no-repeat;
+}
+.nat-cinema .nat-ai-full .nat-scene-zone.is-target{
+ box-shadow:none;background:transparent;animation:none;
+}
+.nat-cinema .nat-object-cleared{
+ position:absolute;z-index:4;pointer-events:none;border:0;box-shadow:none;
+ -webkit-mask-image:radial-gradient(ellipse at center,#000 51%,transparent 82%);
+ mask-image:radial-gradient(ellipse at center,#000 51%,transparent 82%);
+}
+.nat-cinema .nat-flying-item{
+ -webkit-mask-image:radial-gradient(ellipse at center,#000 48%,transparent 80%);
+ mask-image:radial-gradient(ellipse at center,#000 48%,transparent 80%);
+}
+.nat-cinema .nat-ai-full.nat-paper-react{
+ animation:nat-ai-flash 850ms ease-in-out 1;
+}
+.nat-cinema .nat-ai-full.nat-peck-success::after{
+ content:'✦';position:absolute;z-index:5;top:62%;left:46%;font-size:clamp(24px,5vw,64px);
+ color:#fff8bc;text-shadow:0 0 18px #ffd24c;pointer-events:none;
+ animation:nat-peck-star 1.4s ease-out both;
+}
+@keyframes nat-ai-flash{50%{filter:brightness(1.12)}}
+@keyframes nat-peck-star{0%{transform:scale(.5);opacity:0}25%{opacity:1}100%{transform:translateY(-25px) scale(1.4);opacity:0}}
+@media(max-width:650px){
+ .nat-cinema .nat-cinematic-canvas.nat-ai-full{
+  inset:auto;top:21%;left:0;width:100%;height:auto;aspect-ratio:1672/941;background-size:cover;
+ }
+}
