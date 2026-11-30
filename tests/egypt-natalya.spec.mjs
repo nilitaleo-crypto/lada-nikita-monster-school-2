@@ -32,7 +32,7 @@ async function play(page){
  assert.equal((await state()).scene,'trial','Resuming returns to the same exercise');
  for(let lvl=0;lvl<STEPS.length;lvl++){
   const expected=['nat-mirror-cinematic.webp','nat-chest-cinematic.webp',
-   'nat-snow-1.webp','nat-fresco-cinematic.webp','nat-strength-cinematic.webp',
+   'nat-snow-1.webp','nat-fresco-verbs-a.webp','nat-strength-cinematic.webp',
    'nat-pharaoh-cinematic.webp'][lvl];
   const bg=await page.locator('#natCinematicCanvas').evaluate(el=>getComputedStyle(el).backgroundImage);
   assert.ok(bg.includes(expected),'High-resolution scene background '+lvl);
@@ -48,6 +48,11 @@ async function play(page){
      lvl===2?'#natSnowSquirrel':lvl===3?'#natFrescoScene':
      lvl===4?'#natStrongman'+k:'#natPharaohPose0';
    assert.equal(await page.locator(target).count(),1,'Actual illustrated scene has a native hotspot');
+   if(lvl===3){
+     const sceneUrl=await page.locator('#natCinematicCanvas').evaluate(el=>getComputedStyle(el).backgroundImage);
+     assert.ok(sceneUrl.includes(k<8?'nat-fresco-verbs-a.webp':'nat-fresco-cinematic.webp'),
+       'Correct Egyptian fresco wall for each half of 16 phrases');
+   }
    if(lvl===2){
      const sceneUrl=await page.locator('#natCinematicCanvas').evaluate(el=>getComputedStyle(el).backgroundImage);
      assert.ok(sceneUrl.includes('nat-snow-'+(k+1)+'.webp'),'Squirrel scene changes pose for every verse');
