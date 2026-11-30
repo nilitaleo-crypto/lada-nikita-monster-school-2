@@ -99,10 +99,10 @@ const saved=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE)||'null')}c
 const already=(()=>{try{return localStorage.getItem(REWARD)==='unlocked'}catch{return false}})();
 if(already){phase='freed';finished=true;}
 else if(saved&&saved.started&&Number.isInteger(saved.level)&&saved.level>=0&&saved.level<6){
- phase='trial';level=saved.level;step=Math.max(0,Math.min(LEVELS[level].steps.length-1,saved.step|0));
+ phase=saved.paused?'prison':'trial';level=saved.level;step=Math.max(0,Math.min(LEVELS[level].steps.length-1,saved.step|0));
 }
-function persist(){
- try{localStorage.setItem(STORAGE,JSON.stringify({started:phase==='trial',level,step}))}catch{}
+function persist(paused=false){
+ try{localStorage.setItem(STORAGE,JSON.stringify({started:phase==='trial'||paused,paused,level,step}))}catch{}
 }
 function message(t){
  signal=t;line.textContent=t;scene.classList.remove('is-attention');void scene.offsetWidth;scene.classList.add('is-attention');
@@ -206,10 +206,11 @@ function renderArt(){
  art.replaceChildren();
  $('natGuide').textContent='';
  revealed=false;
+ $('natVisualButton').classList.remove('is-reacting');
  if(current.kind==='face'){
   $('natAction').textContent=item.name;
   $('natCommand').textContent=item.instruction;
-  $('natGuide').textContent='Взрослому · '+item.adult;
+  $('natGuide').textContent='Взрослому · '+item.adult+(level===0?' По памятке: ежедневно 2–3 упражнения, можно сделать перерыв.':'');
   art.innerHTML=sceneSvg(item.type);
   hero.textContent=item.short;
  }else if(current.kind==='object'){
@@ -250,6 +251,7 @@ function render(){
  const trial=phase==='trial',free=phase==='freed';
  q.hidden=!trial;$('natFreed').hidden=!free;
  $('natalyaStart').hidden=trial||free;
+ $('natalyaStart').textContent=level>0||step>0?'Продолжить спасение ›':'Помочь Наталье ›';
  for(const id of ['natalyaLock','natalyaLook','natalyaSpeak','natalyaApop'])$(id).disabled=trial||free;
  $('natalyaMessage').hidden=trial||free;
  if(trial)renderArt();
@@ -275,6 +277,11 @@ function back(){
  else{phase='prison';}
  persist();render();
 }
+function pause(){
+ if(phase!=='trial')return;
+ phase='prison';persist(true);render();
+ message('Отлично! Продолжим с того же задания в другой день.');
+}
 function unlock(){
  phase='freed';finished=true;level=5;step=LEVELS[5].steps.length-1;
  try{
@@ -288,7 +295,9 @@ function unlock(){
 }
 function reset(){
  try{localStorage.removeItem(STORAGE)}catch{}
- level=0;step=0;phase=already?'freed':'prison';inspections=0;signal='';render();
+ level=0;step=0;
+ let free=false;try{free=localStorage.getItem(REWARD)==='unlocked'}catch{}
+ phase=free?'freed':'prison';inspections=0;signal='';render();
 }
 $('natalyaLock').addEventListener('click',inspect);
 $('natalyaLook').addEventListener('click',inspect);
@@ -296,6 +305,7 @@ $('natalyaSpeak').addEventListener('click',()=>{inspections++;message('Ната�
 $('natalyaApop').addEventListener('click',()=>{inspections++;message('Апоп охраняет клетку. Каждое испытание ослабит его замок.');});
 $('natalyaStart').addEventListener('click',begin);
 $('natBackStep').addEventListener('click',back);
+$('natPause').addEventListener('click',pause);
 $('natDone').addEventListener('click',next);
 $('natVisualButton').addEventListener('click',()=>{
  if(phase!=='trial')return;
@@ -306,7 +316,7 @@ window.TivvigNatalyaDebug=Object.freeze({
  inspections,lastMessage:signal,level,step,finished,
  asset:'images/egypt-natalya-prison-scene-hq.avif',
  steps:LEVELS.map(x=>x.steps.length),reward:REWARD}),
- begin,next,back,inspect,reset
+ begin,next,back,pause,inspect,reset
 });
 render();
 })();
