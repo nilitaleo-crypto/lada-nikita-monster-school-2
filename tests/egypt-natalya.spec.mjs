@@ -31,17 +31,31 @@ async function play(page){
  await page.locator('#natalyaStart').click();
  assert.equal((await state()).scene,'trial','Resuming returns to the same exercise');
  for(let lvl=0;lvl<STEPS.length;lvl++){
-  const bg=await page.locator('#natQuest').evaluate(el=>getComputedStyle(el).backgroundImage);
-  assert.ok(bg.includes(lvl===5?'egypt-natalya-prison-scene-hq.avif':[
-   'natalya-trial-mirror.webp','natalya-trial-objects.webp','natalya-trial-poem.webp','natalya-trial-actions.webp','natalya-trial-hands.webp'][lvl]),'Individual AI background '+lvl);
+  const expected=['nat-mirror-cinematic.webp','nat-chest-cinematic.webp',
+   'nat-snow-1.webp','nat-fresco-cinematic.webp','nat-strength-cinematic.webp',
+   'nat-pharaoh-cinematic.webp'][lvl];
+  const bg=await page.locator('#natCinematicCanvas').evaluate(el=>getComputedStyle(el).backgroundImage);
+  assert.ok(bg.includes(expected),'High-resolution scene background '+lvl);
   for(let k=0;k<STEPS[lvl];k++){
    const st=await state();
    assert.equal(st.level,lvl,'Sequential level order');
    assert.equal(st.step,k,'Sequential task order');
    const note=await page.locator('#natGuide').innerText();
    assert.ok(note.includes('Взрослому')&&note.length>35,'Useful adult instruction remains visible');
-   assert.ok((await page.locator('#natArt svg').count())>=1,'Clear scalable task illustration');
+   assert.equal(await page.locator('#natArt svg').count(),0,'Old primitive SVG art is fully removed');
    assert.ok((await page.locator('#natCommand').innerText()).length>4,'Brief on-scene task for child');
+   const target=lvl===0?'#natMirrorAnimal'+k:lvl===1?'#natTreasure'+k:
+     lvl===2?'#natSnowSquirrel':lvl===3?'#natFrescoScene':
+     lvl===4?'#natStrongman'+k:'#natPharaohPose0';
+   assert.equal(await page.locator(target).count(),1,'Actual illustrated scene has a native hotspot');
+   if(lvl===2){
+     const sceneUrl=await page.locator('#natCinematicCanvas').evaluate(el=>getComputedStyle(el).backgroundImage);
+     assert.ok(sceneUrl.includes('nat-snow-'+(k+1)+'.webp'),'Squirrel scene changes pose for every verse');
+   }
+   await page.locator(target).click();
+   assert.equal(await page.evaluate(()=>window.TivvigNatalyaVisuals.debug().selected),true,
+      'Scene hotspot reacts without marking off-screen exercise complete');
+   assert.equal((await state()).step,k,'Visual interaction cannot skip therapist exercise');
    await page.locator('#natDone').click();
   }
  }
@@ -49,8 +63,13 @@ async function play(page){
  assert.equal(await page.locator('#natFreed').isVisible(),true,'Nataliya free only after 42 verified tasks');
  const reward=await page.evaluate(()=>localStorage.getItem('tivvig_reward_natalya_freed_v1'));
  assert.equal(reward,'unlocked','School reward persists');
- const pic=await page.locator('.nat-freed-portrait').evaluate(im=>({complete:im.complete,width:im.naturalWidth}));
- assert.ok(pic.complete&&pic.width>=650,'Full character sprite loads');
+ const finale=await page.locator('#natFreed').evaluate(el=>getComputedStyle(el).backgroundImage);
+ assert.ok(finale.includes('nat-finale-lada-cinematic.webp'),'Lada and Natalia holding hands in generated finale');
+ const sceneOk=await page.evaluate(()=>new Promise(resolve=>{
+   const im=new Image();im.onload=()=>resolve(im.naturalWidth>=1672&&im.naturalHeight>=941);
+   im.onerror=()=>resolve(false);im.src='images/nat-finale-lada-cinematic.webp';
+ }));
+ assert.ok(sceneOk,'Full native-quality reunion image loads');
  await page.locator('#natReturnSchool').click();
  await page.waitForURL(/egypt-school.html$/);
  assert.ok(await page.locator('#schoolNatalyaEntry.is-free').count()===1,'Freed model appears in the school hall');
@@ -83,6 +102,12 @@ async function coopSmoke(browser){
  },sel);
  await relay('#natalyaStart');
  await parent.waitForFunction(()=>document.getElementById('prisonCoopFrame').contentWindow.TivvigNatalyaDebug.state().scene==='trial');
+ await child.locator('#natMirrorAnimal0').click();
+ await parent.waitForFunction(()=>window.messages.some(m=>m.type==='click'&&m.value?.selector==='#natMirrorAnimal0'));
+ assert.equal(await parent.locator('#prisonCoopFrame').evaluate(f=>f.contentWindow.TivvigNatalyaVisuals.debug().active),0,
+  'Scene buttons wait for room-authoritative replay');
+ await relay('#natMirrorAnimal0');
+ await parent.waitForFunction(()=>document.getElementById('prisonCoopFrame').contentWindow.TivvigNatalyaVisuals.debug().active===1);
  await child.locator('#natDone').click();
  await parent.waitForFunction(()=>window.messages.some(m=>m.type==='click'&&m.value?.selector==='#natDone'));
  assert.equal(await parent.locator('#prisonCoopFrame').evaluate(f=>f.contentWindow.TivvigNatalyaDebug.state().step),0,'Adult advancement waits for authorized relay');
