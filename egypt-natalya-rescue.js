@@ -104,12 +104,11 @@ const params=new URLSearchParams(location.search);
 const shared=params.get('coop')==='1', replay=params.get('replay')==='1';
 // Completion is a permanent reward, NOT a gate that disables future exercises.
 // In co-op, only this room's Firebase action history can restore a session.
-if(replay || (shared&&already)){phase='trial';finished=already;}
-else if(shared){phase='prison';}
+if(replay||shared){phase='prison';level=0;step=0;finished=already;}
 else if(saved&&saved.started&&Number.isInteger(saved.level)&&saved.level>=0&&saved.level<LEVELS.length){
  phase=saved.paused?'prison':'trial';level=saved.level;step=Math.max(0,Math.min(LEVELS[level].steps.length-1,saved.step|0));finished=already;
 }
-else if(already){phase='trial';finished=true;}
+else if(already){phase='prison';finished=true;}
 function persist(paused=false){
  if(shared)return; // Do not mix old local checkpoints with the active online room.
  try{localStorage.setItem(STORAGE,JSON.stringify({started:phase==='trial'||paused,paused,level,step}))}catch{}
@@ -285,6 +284,7 @@ function renderArt(){
 function render(){
  const trial=phase==='trial',free=phase==='freed';
  q.hidden=!trial;$('natFreed').hidden=!free;
+ scene.classList.toggle('nat-at-intro',phase==='prison');
  $('natalyaStart').hidden=trial||free;
  $('natalyaStart').textContent=level>0||step>0?'Продолжить спасение ›':'Помочь Наталье ›';
  for(const id of ['natalyaLock','natalyaLook','natalyaSpeak','natalyaApop'])$(id).disabled=trial||free;
