@@ -14,6 +14,7 @@ const IMG={
  pharaoh:'images/nat-pharaoh-cinematic.webp'
 };
 const AI=window.TivvigNatalyaAI||{};
+const EXTRA=window.TivvigNatalyaAIExtra||{};
 const ANIMALS=[
  {name:'обезьянка',x:37,y:27,w:16,h:24},
  {name:'крокодил',x:61,y:25,w:19,h:23},
@@ -251,7 +252,12 @@ function render({level,step,quest,art,hero,item,command}){
   command.textContent=item.instruction;
  }else if(level===5){
   if(step<8){
-   panel(canvas,src,POSES[step],'nat-pose-panel nat-pose-'+step);
+   const sceneAI=(step===0?EXTRA['gesture-up']:step===2?EXTRA['gesture-forward']:null);
+   if(sceneAI){
+    canvas.style.backgroundImage='url("'+sceneAI+'")';canvas.classList.add('nat-ai-full');
+   }else{
+    panel(canvas,src,POSES[step],'nat-pose-panel nat-pose-'+step);
+   }
    zone(canvas,'natPharaohPose'+step,{x:50,y:49,w:58,h:68},
     'Повторить движение '+item.name,true,node=>
      putMessage(canvas,node,item.instruction,true));
