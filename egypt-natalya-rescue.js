@@ -10,9 +10,9 @@ if(!scene||!line||!q)return;
 const STORAGE='tivvig_natalya_rescue_progress_v1';
 const REWARD='tivvig_reward_natalya_freed_v1';
 const BACKGROUNDS=[
- 'images/natalya-trial-mirror.webp','images/natalya-trial-objects.webp',
- 'images/natalya-trial-poem.webp','images/natalya-trial-actions.webp',
- 'images/natalya-trial-hands.webp','images/egypt-natalya-prison-scene-hq.avif'
+ 'images/nat-mirror-cinematic.webp','images/nat-chest-cinematic.webp',
+ 'images/nat-snow-1.webp','images/nat-fresco-cinematic.webp',
+ 'images/nat-strength-cinematic.webp','images/nat-pharaoh-cinematic.webp'
 ];
 const articulation=[
  {name:'Обезьянка',short:'ГУБЫ',type:'monkey',
@@ -246,6 +246,9 @@ function renderArt(){
  }
  $('natDone').textContent=step===current.steps.length-1?'Снять печать ›':'Выполнили ›';
  $('natBackStep').disabled=level===0&&step===0;
+ // The generated story art replaces old temporary SVGs without changing the therapist's tasks.
+ // Native hotspots are mirrored by the existing room-authoritative Firebase bridge.
+ window.TivvigNatalyaVisuals?.render({level,step,quest:q,art,hero,item,command:$('natCommand')});
 }
 function render(){
  const trial=phase==='trial',free=phase==='freed';
