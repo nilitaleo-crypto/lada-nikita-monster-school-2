@@ -185,3 +185,20 @@
 /* Three compact controls fit without hiding the adult guide. */
 .nat-controls .nat-pause{background:#304550d9;border-color:#a8bfc5;color:#edf6e7}
 @media(max-width:650px){.nat-controls .nat-pause{font-size:14px;padding:7px 8px}}
+
+/* Use Lada's authentic base photo in Natalia's rescue reward. No wardrobe JS. */
+.nat-freed-lada{
+ position:absolute;right:4%;bottom:16%;z-index:2;
+ height:67%;width:auto;max-width:31%;
+ object-fit:contain;object-position:bottom;
+ filter:drop-shadow(1px 8px 10px #18141cae);
+ pointer-events:none;user-select:none;
+ animation:nat-freed-rise 1s ease both;
+}
+.nat-freed-title{z-index:4}
+@media(max-width:850px){
+ .nat-freed-lada{right:3%;bottom:20%;height:49%;max-width:33%}
+}
+@media(prefers-reduced-motion:reduce){
+ .nat-freed-lada{animation:none!important}
+}
