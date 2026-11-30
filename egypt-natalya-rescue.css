@@ -89,7 +89,7 @@
  pointer-events:none;
 }
 .nat-guide{
- position:absolute;z-index:5;left:2%;bottom:1.6%;max-width:70%;
+ position:absolute;z-index:5;left:2%;bottom:1.6%;max-width:60%;
  padding:8px 12px;color:#faead1;
  background:#231d29c8;border:1px solid #ccac7c77;
  border-radius:10px;text-shadow:0 1px 3px #120d1b;
@@ -140,7 +140,7 @@
 @keyframes nat-freed-light{from{opacity:.63}to{opacity:1}}
 @media(max-width:850px){
  .nat-quest .nat-level-name{font-size:clamp(18px,2.9vw,28px)}
- .nat-guide{max-width:72%;font-size:clamp(10px,1.15vw,13px);padding:6px 8px}
+ .nat-guide{max-width:60%;font-size:clamp(10px,1.15vw,13px);padding:6px 8px}
  .nat-controls{gap:4px}
  .nat-controls button{padding:6px 10px;min-height:41px;font-size:12px}
  .nat-display{top:29%;bottom:22%}
@@ -181,3 +181,7 @@
  .nat-quest,.nat-art-button,.nat-art-button.is-reacting .nat-art svg,
  .nat-seal.is-current,.nat-freed::before,.nat-freed-portrait{animation:none!important}
 }
+
+/* Three compact controls fit without hiding the adult guide. */
+.nat-controls .nat-pause{background:#304550d9;border-color:#a8bfc5;color:#edf6e7}
+@media(max-width:650px){.nat-controls .nat-pause{font-size:14px;padding:7px 8px}}
