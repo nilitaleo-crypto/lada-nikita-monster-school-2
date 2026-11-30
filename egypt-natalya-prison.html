@@ -45,6 +45,7 @@ background:#291920b8;font:12px system-ui,sans-serif}
 }
 @media(prefers-reduced-motion:reduce){.scene-wrap.is-attention .message{animation:none}}
 </style>
+<link rel="stylesheet" href="egypt-natalya-rescue.css?v=1">
 </head>
 <body>
 <main>
@@ -55,10 +56,32 @@ background:#291920b8;font:12px system-ui,sans-serif}
 <button class="hotspot person" id="natalyaSpeak" type="button" aria-label="Обратиться к Наталье" title="Наталья"></button>
 <button class="hotspot snake" id="natalyaApop" type="button" aria-label="Осмотреть Апопа" title="Апоп"></button>
 <div class="message" id="natalyaMessage" role="status" aria-live="polite"></div>
+<button class="nat-start" id="natalyaStart" type="button" aria-label="Начать шесть испытаний и спасти Наталью">Помочь Наталье ›</button>
+<div class="nat-quest" id="natQuest" hidden aria-label="Шесть испытаний освобождения Натальи">
+ <div class="nat-seals" id="natSeals" aria-label="Шесть печатей Апопа"></div>
+ <div class="nat-top"><span class="nat-level-name" id="natTitle"></span><span class="nat-sub" id="natSub"></span></div>
+ <div class="nat-action" id="natAction"></div>
+ <div class="nat-display">
+  <button type="button" class="nat-art-button" id="natVisualButton" aria-label="Оживить изображение для упражнения">
+   <span class="nat-art" id="natArt"></span><span class="nat-hero" id="natHero"></span>
+  </button>
+ </div>
+ <div class="nat-command" id="natCommand"></div>
+ <div class="nat-guide" id="natGuide" aria-label="Подсказка для взрослого"></div>
+ <div class="nat-controls">
+  <button type="button" class="nat-prev" id="natBackStep" aria-label="Предыдущее задание">‹ Назад</button>
+  <button type="button" id="natDone" aria-label="Подтвердить выполнение и перейти к следующему заданию">Выполнили ›</button>
+ </div>
+</div>
+<div class="nat-freed" id="natFreed" hidden>
+ <h2 class="nat-freed-title">Наталья свободна!</h2>
+ <img class="nat-freed-portrait" src="images/natalya-free-portrait.webp" alt="Освобождённая Наталья улыбается в египетском храме">
+ <div class="nat-freed-actions"><a href="egypt-school.html" id="natReturnSchool">В египетскую школу ›</a></div>
+</div>
 </div>
 </main>
 <div class="game-connection" id="gameConnection" role="status"></div>
-<script src="egypt-natalya-prison.js?v=1"></script>
+<script src="egypt-natalya-rescue.js?v=1"></script>
 <script src="game-runtime.js?v=6" defer></script>
 </body>
 </html>
