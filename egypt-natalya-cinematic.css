@@ -108,3 +108,117 @@
  .nat-scene-zone,.nat-scene-zone.is-target{animation:none!important;transition:none!important}
  .nat-cinema .nat-cinematic-canvas{transition:none!important}
 }
+
+/* Storyboard v4: native hotspots and focused illustration, with no extra pop-ups. */
+.nat-cinematic-canvas .nat-scene-veil{
+ position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:rgba(19,15,27,.67);backdrop-filter:blur(2px);
+}
+.nat-cinematic-canvas .nat-single-panel{
+ position:absolute;z-index:3;left:23%;top:17%;width:54%;height:62%;
+ border:3px solid rgba(255,222,151,.95);border-radius:29px;
+ box-shadow:0 10px 32px #1a1118ad,0 0 22px #eac57355;
+ overflow:hidden;pointer-events:none;
+ animation:nat-panel-enter .38s ease-out both;
+}
+.nat-cinematic-canvas.nat-cinematic--0 .nat-single-panel{
+ left:27%;top:18%;width:46%;height:60%;
+ border-radius:49% 49% 44% 44%;
+ box-shadow:0 0 0 7px #a77b3b90,0 0 37px #ffc57999,0 12px 22px #1b101caa;
+}
+.nat-cinematic-canvas .nat-jaw{
+ position:absolute;inset:0;pointer-events:none;clip-path:inset(55% 7% 8% 7%);
+ transform-origin:50% 55%;opacity:.98;
+}
+.nat-cinematic-canvas .nat-animal-repeat .nat-jaw{
+ animation:nat-mouth-repeat 1.2s ease-in-out 2;
+}
+.nat-cinematic-canvas .nat-animal-repeat{animation:nat-head-repeat 1.2s ease-in-out 2;}
+.nat-cinematic-canvas .nat-flying-item{
+ position:absolute;z-index:12;pointer-events:none;border-radius:19%;
+ filter:drop-shadow(0 7px 10px #160f16bb);will-change:transform,opacity;
+}
+.nat-cinematic-canvas .nat-object-collected{
+ position:absolute;z-index:4;border-radius:25%;background:#48372cb3;
+ backdrop-filter:blur(8px) brightness(.45);pointer-events:none;
+}
+.nat-cinematic--1 #natTreasureChest.is-activated{
+ background:radial-gradient(ellipse,#ffe39e78,#fff3b108 75%);
+ box-shadow:0 0 22px #ffeb99b0;animation:nat-chest-glow .5s ease 2;
+}
+.nat-cinematic--3 .nat-single-panel{
+ left:20%;top:15%;width:60%;height:63%;border-radius:18px;
+}
+.nat-cinematic--4 .nat-scene-veil{background:#231e29df;backdrop-filter:blur(5px);}
+.nat-hand-demo{position:absolute;z-index:4;left:26%;top:17%;width:48%;height:63%;
+ display:grid;place-items:center;pointer-events:none;}
+.nat-paper-sheet{
+ width:58%;height:75%;background:linear-gradient(145deg,#fffef4,#e3d9bb);
+ border:1px solid #dfcead;box-shadow:11px 19px 29px #080b16ba;
+ transform:rotate(-7deg);clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%);
+}
+.nat-hand-demo.nat-hand-0.nat-demo-play .nat-paper-sheet{
+ animation:nat-crumple 1.4s ease-in-out 2;
+}
+.nat-finger-gesture{position:absolute;font-size:clamp(53px,8vw,135px);
+ text-shadow:0 4px 12px #1c111aaa;filter:drop-shadow(0 4px 10px #ffe5b04f)}
+.nat-finger-gesture.nat-gesture-0{left:8%;top:21%;transform:rotate(-15deg)}
+.nat-finger-gesture.nat-gesture-1{left:39%;top:20%;transform:rotate(8deg)}
+.nat-finger-gesture.nat-gesture-2{left:67%;top:22%;transform:rotate(12deg)}
+.nat-hand-1.nat-demo-play .nat-finger-gesture{animation:nat-finger-practice .55s ease-in-out 3 alternate;}
+.nat-expander{width:55%;aspect-ratio:1;border:clamp(22px,4vw,55px) solid #9fb56e;
+ border-radius:50%;box-shadow:inset 3px 5px 8px #354025aa,0 9px 25px #110d15ac;
+ transform:scaleX(1);background:#25212b88;}
+.nat-hand-2.nat-demo-play .nat-expander{animation:nat-ring-squeeze .6s ease-in-out 7 alternate;}
+.nat-cinematic--5 .nat-single-panel{left:33%;top:13%;width:34%;height:70%;
+ border-radius:22px;background-color:#593a2b;}
+.nat-prop-phone{position:absolute;z-index:5;width:7%;height:21%;top:39%;left:56%;
+ background:linear-gradient(100deg,#282f42,#4a6275 60%,#181b24);
+ border:3px solid #d9b985;border-radius:9px;transform:rotate(-9deg);
+ box-shadow:0 5px 12px #100e19ab;pointer-events:none;}
+.nat-prop-phone::before{content:'';position:absolute;inset:9% 12%;border-radius:4px;
+ background:linear-gradient(160deg,#466f7f,#b3b68a);}
+.nat-prop-movie{position:absolute;z-index:5;left:31%;top:19%;width:38%;height:40%;
+ border:9px solid #512d3a;border-top-width:14px;border-radius:11px;
+ background:#111824;box-shadow:0 5px 25px #130d16e0;pointer-events:none;}
+.nat-prop-movie .nat-screen-picture{position:absolute;inset:5%;
+ background-repeat:no-repeat;filter:saturate(.82) brightness(.92);}
+.nat-prop-swing{position:absolute;z-index:5;left:41%;top:21%;width:18%;height:51%;
+ border-left:5px solid #e5c27b;border-right:5px solid #e5c27b;
+ border-bottom:20px solid #8a5737;transform-origin:50% 0%;
+ animation:nat-swing 2.4s ease-in-out infinite alternate;pointer-events:none;}
+.nat-peck-paper{position:absolute;z-index:4;left:32%;top:17%;width:36%;height:58%;
+ display:grid;place-items:center;background:#f9ecd1;
+ border:9px solid #c29f6d;border-radius:6px;box-shadow:0 8px 27px #140e14c9;
+ transform:rotate(-2deg);pointer-events:none;}
+.nat-peck-paper::before{content:'';width:68%;aspect-ratio:1;border:5px solid #5c6582;border-radius:50%}
+.nat-peck-dot{position:absolute;width:12px;height:12px;border-radius:50%;background:#763944;
+ top:48%;left:48%;box-shadow:0 2px 4px #3d27304a}
+.nat-peck-dot-0{transform:translate(-35px,-12px)}
+.nat-peck-dot-1{transform:translate(16px,-3px)}
+.nat-peck-dot-2{transform:translate(-6px,33px)}
+@keyframes nat-panel-enter{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes nat-mouth-repeat{0%,100%{transform:scaleY(.93)}42%{transform:scaleY(1.14)}}
+@keyframes nat-head-repeat{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+@keyframes nat-chest-glow{50%{filter:brightness(1.28)}}
+@keyframes nat-crumple{0%,100%{transform:rotate(-7deg) scale(1);border-radius:0}
+ 50%{transform:rotate(22deg) scale(.55,.48);border-radius:45%;clip-path:polygon(23% 0%,74% 16%,99% 60%,77% 98%,24% 89%,3% 45%)}}
+@keyframes nat-finger-practice{to{transform:rotate(-5deg) translateY(-15px)}}
+@keyframes nat-ring-squeeze{to{transform:scaleX(.56)}}
+@keyframes nat-swing{to{transform:rotate(12deg)}}
+@media(max-width:650px){
+ .nat-cinematic-canvas .nat-single-panel{left:12%;top:24%;width:76%;height:42%;border-width:2px}
+ .nat-cinematic-canvas.nat-cinematic--0 .nat-single-panel{left:16%;top:23%;width:68%;height:44%}
+ .nat-cinematic--3 .nat-single-panel{left:9%;top:25%;width:82%;height:38%}
+ .nat-cinematic--5 .nat-single-panel{left:24%;top:23%;width:52%;height:45%}
+ .nat-hand-demo{left:10%;top:26%;width:80%;height:37%}
+ .nat-finger-gesture{font-size:clamp(54px,14vw,94px)}
+ .nat-expander{border-width:25px}
+ .nat-peck-paper{left:25%;top:25%;width:50%;height:42%;border-width:5px}
+ .nat-prop-phone{top:36%;left:55%;height:17%;width:10%}
+ .nat-prop-movie{left:24%;top:27%;width:52%;height:28%}
+ .nat-prop-swing{top:27%;height:28%}
+}
+@media(prefers-reduced-motion:reduce){
+ .nat-single-panel,.nat-jaw,.nat-finger-gesture,.nat-expander,.nat-prop-swing{animation:none!important}
+}
