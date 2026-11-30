@@ -41,7 +41,7 @@ let currentPage=null,currentEpoch=null,frameReady=false,lastVersion=null,localCu
 let latestHint=null,latestProgress=null,latestStudentCursor=null,latestTeacherCursor=null,latestScroll=null,studentPresence=null;
 let eventBuffer=[],appliedEvents=new Set(),unsubs=[],offEvents=null,offConnect=null,connected=false;
 // Natalia's completed exercises must not be replayed as live clicks on reconnect.
-const NATALYA_PAGE='egypt-natalya-prison.html',NATALYA_STEPS=[6,10,4,16,3,3];
+const NATALYA_PAGE='egypt-natalya-prison.html',NATALYA_STEPS=[6,10,4,16,3,9];
 let natalyaHistoryReady=false,natalyaCheckpoint=null,natalyaPendingReady=null,natalyaGeneration=0;
 function reconstructNatalya(events){
  let phase=null,level=0,step=0;
