@@ -134,8 +134,8 @@ function flyIntoChest(canvas,spot,src,index){
    {transform:'translate('+dx*.5+'px,'+(dy-55)+'px) scale(.83) rotate(-8deg)',opacity:1,offset:.55},
    {transform:'translate('+dx+'px,'+dy+'px) scale(.13) rotate(12deg)',opacity:0}
   ],{duration:930,easing:'cubic-bezier(.22,.7,.24,1)',fill:'forwards'});
-  a.onfinish=()=>{shard.remove();coverCollected(canvas,spot,index,src);};
- }else{shard.style.opacity='0';setTimeout(()=>{shard.remove();coverCollected(canvas,spot,index,src);},950);}
+  a.onfinish=()=>{shard.remove();if(state.level===1&&state.step===index)coverCollected(canvas,spot,index,src);};
+ }else{shard.style.opacity='0';setTimeout(()=>{shard.remove();if(state.level===1&&state.step===index)coverCollected(canvas,spot,index,src);},950);}
  const chest=canvas.querySelector('#natTreasureChest');
  chest?.classList.add('is-activated');
  setTimeout(()=>chest?.classList.remove('is-activated'),900);
