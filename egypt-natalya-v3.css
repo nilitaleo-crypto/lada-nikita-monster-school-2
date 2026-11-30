@@ -54,3 +54,18 @@
 @media(prefers-reduced-motion:reduce){
  .nat-v3-mode .nat-v3-mirror,.nat-v3-mode .nat-v3-fresco-focus,.nat-v3-mode .nat-v3-mirror-spark{animation:none!important}
 }
+/* Reinstated established Natalia portrait has NO painted-on button: real controls. */
+.scene-wrap.nat-at-intro .nat-intro-overlay{display:block!important;z-index:5}
+.scene-wrap.nat-at-intro .nat-start{
+ left:50%;bottom:3.5%;width:auto;height:auto;min-width:190px;min-height:48px;
+ padding:9px 22px!important;transform:translateX(-50%)!important;
+ background:linear-gradient(160deg,#fff3b9,#dfb46d)!important;
+ border:2px solid #fceab2!important;border-radius:22px!important;
+ color:#38293b!important;font-size:clamp(15px,1.6vw,22px)!important;
+ text-shadow:0 1px #fff4d0!important;box-shadow:0 3px 12px #301a21bb!important;
+ z-index:10;cursor:pointer;
+}
+.scene-wrap.nat-at-intro .nat-start:hover{background:linear-gradient(160deg,#fffbd8,#ecd08e)!important;box-shadow:0 0 16px #ffdf91!important}
+.nat-v3-mode .nat-top{left:3.5%;right:2.5%;top:9%;z-index:8;}
+.nat-v3-mode .nat-level-name{max-width:75%;font-size:clamp(18px,2.1vw,32px);white-space:normal;}
+.nat-v3-mode .nat-sub{flex:none}
