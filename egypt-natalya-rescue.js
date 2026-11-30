@@ -97,7 +97,10 @@ const LEVELS=[
 let phase='prison',level=0,step=0,inspections=0,signal='',revealed=false,finished=false;
 const saved=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE)||'null')}catch{return null}})();
 const already=(()=>{try{return localStorage.getItem(REWARD)==='unlocked'}catch{return false}})();
-if(already){phase='freed';finished=true;}
+// A rescued teacher stays unlocked, but her exercise games can be played again.
+const replay=new URLSearchParams(location.search).get('replay')==='1';
+if(replay){phase='trial';level=0;step=0;finished=already;}
+else if(already){phase='freed';finished=true;}
 else if(saved&&saved.started&&Number.isInteger(saved.level)&&saved.level>=0&&saved.level<6){
  phase=saved.paused?'prison':'trial';level=saved.level;step=Math.max(0,Math.min(LEVELS[level].steps.length-1,saved.step|0));
 }
