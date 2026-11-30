@@ -141,9 +141,20 @@ function showMotor(canvas,step,item,command){
  if(step===0&&AI['hand-paper']){
   canvas.style.backgroundImage='url("'+AI['hand-paper']+'")';canvas.classList.add('nat-v3-story-full');
  }else if(step===1){
-  canvas.style.backgroundImage='url("'+BG.strength+'")';
-  const box=el('div','nat-v3-fingers',canvas);
-  ['Ладони домиком','Пальцы рамкой','Пальцы поперёк'].forEach((s,i)=>{const p=el('span','nat-v3-finger',box);p.textContent=['✋','🤲','🖐'][i];p.title=s;});
+  // Three accurate finger positions from the therapist's original handout.
+  // One large scene, no emoji proxies or extra panels.
+  const fingers=window.TivvigNatalyaFingerAsset;
+  if(fingers){
+   canvas.style.backgroundImage='url("'+fingers+'")';
+   canvas.classList.add('nat-v3-story-full','nat-v5-fingers');
+  }else{
+   canvas.style.backgroundImage='url("'+BG.strength+'")';
+   const box=el('div','nat-v3-fingers',canvas);
+   ['Ладони домиком','Пальцы рамкой','Пальцы поперёк'].forEach((s,i)=>{
+    const p=el('span','nat-v3-finger',box);
+    p.textContent=['✋','🤲','🖐'][i];p.title=s;
+   });
+  }
  }else{
   canvas.style.backgroundImage='url("'+BG.strength+'")';
   el('div','nat-v3-expander',canvas);
