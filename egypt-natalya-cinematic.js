@@ -60,10 +60,10 @@ const FRESCO=[
  {src:IMG.first,spot:{x:37.5,y:70,w:24,h:43}}, // Running towards a ball
  {src:IMG.first,spot:{x:87.5,y:29,w:24,h:43},extra:'phone'},
  {src:IMG.fresco,spot:{x:82,y:25,w:18,h:22}},
- {src:AI['verb-cinema']||IMG.fresco,spot:{x:50,y:50,w:100,h:100},ai:true},
+ {src:AI['verb-cinema']||IMG.fresco,spot:AI['verb-cinema']?{x:50,y:50,w:100,h:100}:{x:71,y:53,w:22,h:22},ai:true},
  {src:IMG.fresco,spot:{x:37,y:51,w:25,h:24}},
  {src:IMG.fresco,spot:{x:82,y:51,w:22,h:23}},
- {src:AI['verb-swing']||IMG.first,spot:{x:50,y:50,w:100,h:100},ai:true},
+ {src:AI['verb-swing']||IMG.first,spot:AI['verb-swing']?{x:50,y:50,w:100,h:100}:{x:37.5,y:70,w:24,h:43},ai:true},
  {src:IMG.fresco,spot:{x:63,y:51,w:28,h:25}}
 ];
 const POSES=[
