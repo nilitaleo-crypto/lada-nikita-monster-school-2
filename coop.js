@@ -40,6 +40,32 @@ let role=null,room=null,uid=null,owner=null,sessionStarted=false;
 let currentPage=null,currentEpoch=null,frameReady=false,lastVersion=null,localCursorAt=0,lastProgressAt=0;
 let latestHint=null,latestProgress=null,latestStudentCursor=null,latestTeacherCursor=null,latestScroll=null,studentPresence=null;
 let eventBuffer=[],appliedEvents=new Set(),unsubs=[],offEvents=null,offConnect=null,connected=false;
+// Natalia's completed exercises must not be replayed as live clicks on reconnect.
+const NATALYA_PAGE='egypt-natalya-prison.html',NATALYA_STEPS=[6,10,4,16,3,3];
+let natalyaHistoryReady=false,natalyaCheckpoint=null,natalyaPendingReady=null,natalyaGeneration=0;
+function reconstructNatalya(events){
+ let phase=null,level=0,step=0;
+ for(const e of events){
+  if(e.value?.kind!=='click')continue;
+  switch(e.value.selector){
+   case '#natReplay':phase='trial';level=step=0;break;
+   case '#natalyaStart':if(phase!=='freed')phase='trial';break;
+   case '#natPause':if(phase==='trial')phase='prison';break;
+   case '#natBackStep':
+    if(phase===null)phase='trial';
+    if(phase!=='trial')break;
+    if(step>0)step--;else if(level>0){level--;step=NATALYA_STEPS[level]-1;}else phase='prison';
+    break;
+   case '#natDone':
+    if(phase===null)phase='trial';
+    if(phase!=='trial')break;
+    if(step+1<NATALYA_STEPS[level])step++;
+    else if(level+1<NATALYA_STEPS.length){level++;step=0;}else phase='freed';
+    break;
+  }
+ }
+ return phase?{phase,level,step}:null;
+}
 let readiness={teacher:false,student:false},frameWatchdog=null;
 const readyMark={teacher:'#tivvig-ready-teacher',student:'#tivvig-ready-student'};
 function updateReadyStatus(){
@@ -426,18 +452,49 @@ function applyEvent(e){
 }
 function frameIsReady(value){
  if(!sessionStarted||!currentPage||frameReady)return;
- installFrameNavigation();
  // Never mark a newly loaded iframe ready because of an old iframe load event.
  if(!value||value.page!==currentPage||value.epoch!==currentEpoch)return;
+ if(currentPage===NATALYA_PAGE&&!natalyaHistoryReady){natalyaPendingReady=value;return;}
+ installFrameNavigation();
  frameReady=true;
  if(frameWatchdog){clearTimeout(frameWatchdog);frameWatchdog=null;}
  pageGate(false);
  syncExistingData();
+ if(currentPage===NATALYA_PAGE&&natalyaCheckpoint)
+  sendToFrame("natalyaRestore",natalyaCheckpoint);
  for(const item of eventBuffer)applyEvent(item);
  const marker=readyMark[role],action=push(dbref('actions/'+currentEpoch));
  set(action,{by:uid,kind:'click',selector:marker,at:Date.now()})
  .catch(e=>report('Страница открылась, но сигнал готовности не передан: '+explain(e)));
  updateReadyStatus();
+}
+function listenNatalyaEvents(epoch){
+ const generation=++natalyaGeneration;
+ natalyaHistoryReady=false;natalyaCheckpoint=null;natalyaPendingReady=null;
+ const actionQuery=query(dbref('actions/'+epoch),orderByKey(),limitToLast(512));
+ get(actionQuery).then(snapshot=>{
+  if(generation!==natalyaGeneration||currentEpoch!==epoch||currentPage!==NATALYA_PAGE)return;
+  const history=[],known=new Set();
+  snapshot.forEach(s=>{history.push({key:s.key,value:s.val()});known.add(s.key);});
+  natalyaCheckpoint=reconstructNatalya(history);
+  for(const item of history){
+   const who=item.value?.selector===readyMark.teacher?'teacher':item.value?.selector===readyMark.student?'student':null;
+   if(who&&((who==='teacher'&&item.value.by===owner)||(who==='student'&&item.value.by!==owner)))readiness[who]=true;
+  }
+  natalyaHistoryReady=true;
+  offEvents=onChildAdded(actionQuery,s=>{
+   if(generation!==natalyaGeneration||known.has(s.key))return;
+   known.add(s.key);
+   const action={key:s.key,value:s.val()};
+   eventBuffer.push(action);applyEvent(action);
+  },e=>report(explain(e)));
+  if(natalyaPendingReady)frameIsReady(natalyaPendingReady);
+  else updateReadyStatus();
+ }).catch(e=>{
+  if(generation!==natalyaGeneration)return;
+  report('⚠ Не удалось восстановить задания Натальи из Firebase: '+explain(e));
+  pageGate(true,'Проверь соединение и перезагрузи игру.');
+ });
 }
 function startPage(path,epoch){
  if(!allowedPages.has(path)||typeof epoch!=="string"||epoch.length<12)return;
@@ -454,6 +511,7 @@ function startPage(path,epoch){
    }
  },10000);
  eventBuffer=[];appliedEvents.clear();
+ ++natalyaGeneration;natalyaCheckpoint=null;natalyaHistoryReady=false;natalyaPendingReady=null;
  if(offEvents){offEvents();offEvents=null;}
  $("sessionTitle").textContent=titles[path]||"Мир Тиввиг";
  $("pageSelect").value=path;
@@ -464,8 +522,10 @@ function startPage(path,epoch){
  const url=new URL(path,location.href);url.searchParams.set("coop","1");url.searchParams.set("role",role);url.searchParams.set("seed",epoch);url.searchParams.set("build","8");
  $frame.src=url.href;
  refreshRemotePointer();
- // Retain more history for tablet reconnection to a partly finished minigame.
- offEvents=onChildAdded(query(dbref("actions/"+epoch),orderByKey(),limitToLast(512)),snapshot=>{
+ // Other games keep the established replay bridge. Natalia restores one checkpoint
+ // from its history and subscribes only to actions made afterwards.
+ if(path===NATALYA_PAGE)listenNatalyaEvents(epoch);
+ else offEvents=onChildAdded(query(dbref("actions/"+epoch),orderByKey(),limitToLast(512)),snapshot=>{
    const action={key:snapshot.key,value:snapshot.val()};
    eventBuffer.push(action);
    applyEvent(action);
@@ -500,8 +560,12 @@ async function reloadSharedFrame(){
  url.searchParams.set('seed',currentEpoch);url.searchParams.set('build','8');
  url.searchParams.set('retry',String(Date.now()));
  frameReady=false;
- // A reloaded iframe starts at the intro: reconstruct its state from buffered room events.
+ // Rebuild Natalia from Firebase events; never click through the old history.
  appliedEvents.clear();
+ if(currentPage===NATALYA_PAGE){
+  if(offEvents){offEvents();offEvents=null;}
+  eventBuffer=[];listenNatalyaEvents(currentEpoch);
+ }
  pageGate(true,'Восстанавливаем подключение к общей игре '+(titles[currentPage]||currentPage)+'…');
  if(frameWatchdog)clearTimeout(frameWatchdog);
  frameWatchdog=setTimeout(()=>{if(!frameReady)pageGate(true,'Не удалось открыть игру: проверь интернет и правила Firebase.')},10000);
