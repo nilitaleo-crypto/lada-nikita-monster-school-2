@@ -222,3 +222,28 @@
 @media(prefers-reduced-motion:reduce){
  .nat-single-panel,.nat-jaw,.nat-finger-gesture,.nat-expander,.nat-prop-swing{animation:none!important}
 }
+
+/* The intro scene remains visible before every new Natalia exercise run. */
+.scene-wrap .nat-intro-overlay{display:none;position:absolute;inset:0;z-index:5;pointer-events:none;}
+.scene-wrap.nat-at-intro .nat-intro-overlay{display:block;}
+.nat-intro-overlay h1{
+ position:absolute;left:5%;top:4%;margin:0;max-width:38%;
+ font:700 clamp(21px,3.1vw,49px)/1.12 Georgia,serif;
+ color:#fff0c9;text-shadow:0 3px 7px #25161b,0 0 12px #583d30;
+}
+.nat-intro-seals{position:absolute;left:44%;top:2%;display:flex;gap:clamp(3px,.6vw,10px);}
+.nat-intro-seals span{
+ display:grid;place-items:center;width:clamp(20px,3.4vw,43px);aspect-ratio:1;
+ border:1px solid #f4c86a;border-radius:50%;background:#30263fcf;
+ color:#e4c884;font-size:clamp(14px,2vw,24px);box-shadow:0 0 10px #e4ba655b;
+}
+.scene-wrap.nat-at-intro .nat-start{
+ background:linear-gradient(160deg,#466881,#203e69 55%,#1d2e53);
+ color:#ffe2a0;text-shadow:0 2px 3px #152035;
+ border-color:#f4cb77;box-shadow:0 2px 0 #8d5c2d,0 0 25px #e4c2767a;
+}
+@media(max-width:650px){
+ .nat-intro-overlay h1{left:5%;top:6%;font-size:clamp(19px,5vw,31px);}
+ .nat-intro-seals{left:auto;right:3%;top:3%;gap:3px}
+ .nat-intro-seals span{width:23px;font-size:14px}
+}
