@@ -79,15 +79,12 @@ const motor=[
   adult:'Материал: мягкий эспандер-кольцо. Каждой рукой по 10 спокойных сжатий; не перенапрягать кисть.'}
 ];
 const gestures=[
- {name:'Руки вверх',type:'pose-up',instruction:'Подними обе руки вверх.',adult:'Первая цепочка, движение 1 из 4. Подними обе руки вверх.'},
- {name:'Одна рука вверх',type:'pose-one',instruction:'Правая рука вверх, левая на пояс.',adult:'Первая цепочка, движение 2 из 4.'},
- {name:'Руки вперёд',type:'pose-forward',instruction:'Выпрями обе руки перед собой.',adult:'Первая цепочка, движение 3 из 4.'},
- {name:'Руки вниз',type:'pose-down',instruction:'Опусти обе руки вниз. Затем повтори всю первую цепочку три раза.',adult:'Первая цепочка, движение 4 из 4. Повторить все четыре движения подряд трижды.'},
- {name:'Рука в сторону',type:'pose-left',instruction:'Отведи левую руку в сторону.',adult:'Вторая цепочка, движение 1 из 4.'},
- {name:'Руки на пояс',type:'pose-waist',instruction:'Поставь обе руки на пояс.',adult:'Вторая цепочка, движение 2 из 4.'},
- {name:'Рука в сторону и за спину',type:'pose-back',instruction:'Правая рука в сторону, левая за спину.',adult:'Вторая цепочка, движение 3 из 4.'},
- {name:'Руки вниз',type:'pose-finish',instruction:'Опусти обе руки вниз. Теперь повтори вторую цепочку три раза.',adult:'Вторая цепочка, движение 4 из 4. Повторить все четыре движения подряд трижды.'},
- {name:'Птички клюют',type:'peck',instruction:'Поставь три точки внутри круга.',adult:'На листе нарисуйте круг около 10 см. Локоть остаётся на столе. Поставить три точки, повторить пять раз.'}
+ {name:'Две цепочки движений',type:'pose-sequences',
+  instruction:'Сначала верхний ряд, затем нижний. Повтори каждую цепочку три раза.',
+  adult:'Верхний ряд слева направо: обе руки вверх → правая вверх, левая на пояс → обе вперёд → обе вниз. Нижний ряд: левая в сторону → обе на пояс → правая в сторону, левая за спину → обе вниз. Каждую цепочку выполнить 3 раза.'},
+ {name:'Птички клюют',type:'peck',
+  instruction:'Поставь три точки внутри круга.',
+  adult:'На листе нарисуйте круг около 10 см. Локоть остаётся на столе. Поставить три точки, повторить пять раз.'}
 ];
 const LEVELS=[
  {name:'Зеркало Бастет',background:BACKGROUNDS[0],steps:articulation,kind:'face'},
@@ -106,7 +103,7 @@ const shared=params.get('coop')==='1', replay=params.get('replay')==='1';
 // In co-op, only this room's Firebase action history can restore a session.
 if(replay||shared){phase='prison';level=0;step=0;finished=already;}
 else if(saved&&saved.started&&Number.isInteger(saved.level)&&saved.level>=0&&saved.level<LEVELS.length){
- phase=saved.paused?'prison':'trial';level=saved.level;step=Math.max(0,Math.min(LEVELS[level].steps.length-1,saved.step|0));finished=already;
+ phase=saved.paused?'prison':'trial';level=saved.level;step=level===5?(saved.step>=8?1:0):Math.max(0,Math.min(LEVELS[level].steps.length-1,saved.step|0));finished=already;
 }
 else if(already){phase='prison';finished=true;}
 function persist(paused=false){
