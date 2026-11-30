@@ -1,0 +1,22 @@
+/* Fourth teacher is visibly captive, not another classroom yet.
+   A narrow door plaque placed on the original school artwork; no extra panels. */
+.school .school-natalya-entry{
+ position:absolute;z-index:8;top:19%;right:1.9%;width:15%;min-height:64px;
+ display:flex;align-items:center;justify-content:center;flex-direction:column;
+ padding:7px 5px;border:2px ridge #d9af73;border-radius:12px;
+ background:linear-gradient(155deg,#322842e8,#241c2cd9);color:#fff0ca;
+ box-shadow:0 5px 12px #1d1225a6;text-decoration:none;text-align:center;
+ font:700 clamp(12px,1.45vw,20px)/1.08 Georgia,serif;letter-spacing:.01em;
+ transition:filter .2s,transform .2s;
+}
+.school .school-natalya-entry::before{content:'♧';font-size:clamp(17px,2.1vw,25px);color:#ebcb8d;line-height:1}
+.school .school-natalya-entry small{display:block;font:600 clamp(9px,.95vw,13px)/1.1 system-ui,sans-serif;color:#e6bd92;margin-top:3px}
+.school .school-natalya-entry:hover{filter:brightness(1.15);transform:translateY(-2px)}
+.school .school-natalya-entry:focus-visible{outline:3px solid #fff6aa}
+@media(max-width:850px){
+ .school .school-natalya-entry{top:17%;right:3%;width:25%;min-height:61px;font-size:14px;padding:5px 3px}
+ .school .school-natalya-entry small{font-size:10px}
+}
+@media(max-width:440px){
+ .school .school-natalya-entry{top:16%;right:1%;width:28%;min-height:58px;font-size:13px}
+}
