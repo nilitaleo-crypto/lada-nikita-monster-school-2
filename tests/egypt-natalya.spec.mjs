@@ -37,13 +37,13 @@ try{
      await page.waitForURL(/egypt-natalya-prison.html$/);
      const nat=await page.evaluate(()=>window.TivvigNatalyaDebug.state());
      assert.equal(nat.captive,true,'Natalia is not freed before the speech tasks');
-     assert.ok(nat.asset.endsWith('egypt-natalya-prison-scene.avif'));
+     assert.ok(nat.asset.endsWith('egypt-natalya-prison-scene-hq.avif'));
      const img=await page.evaluate(()=>new Promise(resolve=>{
       const image=new Image();image.onload=()=>resolve({w:image.naturalWidth,h:image.naturalHeight});
       image.onerror=()=>resolve(null);
-      image.src='images/egypt-natalya-prison-scene.avif';
+      image.src='images/egypt-natalya-prison-scene-hq.avif';
      }));
-     assert.ok(img?.w>=1200&&img?.h>=680,'Revised high-resolution cinematic illustration loaded');
+     assert.ok(img?.w>=1672&&img?.h>=941,'Full native-resolution illustration loaded (not previous downsampled preview)');
      await page.locator('#natalyaSpeak').click();
      assert.match(await page.locator('#natalyaMessage').innerText(),/Наталья грустит/);
      await page.locator('#natalyaLock').click();
