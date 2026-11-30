@@ -10,6 +10,7 @@ const IMG={
  objects:'images/nat-chest-cinematic.webp',
  snow:[1,2,3,4].map(n=>'images/nat-snow-'+n+'.webp'),
  fresco:'images/nat-fresco-cinematic.webp',
+ frescoFirst:'images/nat-fresco-verbs-a.webp',
  strength:'images/nat-strength-cinematic.webp',
  pharaoh:'images/nat-pharaoh-cinematic.webp',
  finale:'images/nat-finale-lada-cinematic.webp'
@@ -108,7 +109,7 @@ function render({level,step,quest,art,hero,item,command}){
   quest.insertBefore(canvas,quest.firstChild);quest.append(reaction);
  }
  canvas.replaceChildren();canvas.className='nat-cinematic-canvas nat-cinematic--'+level;
- let src=[IMG.mirror,IMG.objects,IMG.snow[step],IMG.fresco,IMG.strength,IMG.pharaoh][level]||IMG.mirror;
+ let src=[IMG.mirror,IMG.objects,IMG.snow[step],step<8?IMG.frescoFirst:IMG.fresco,IMG.strength,IMG.pharaoh][level]||IMG.mirror;
  state={level,step,src,hotspots:0,active:0,selected:false};
  canvas.style.backgroundImage='url("'+src+'")';
  quest.style.backgroundImage='none';
@@ -141,7 +142,7 @@ function render({level,step,quest,art,hero,item,command}){
   });
  }else if(level===3){
   command.textContent=item[0];
-  const p=FRESCO[step]||FRESCO[0];
+  const p=step<8?{x:12.5+(step%4)*25,y:step<4?26:73,w:23,h:39}:(FRESCO[step]||FRESCO[0]);
   zone(canvas,'natFrescoScene',p,'Оживить сцену египетской фрески: '+item[0],true,b=>{
    visualResponse(canvas,b,'Скажи целиком: '+item[0],true);
   });
