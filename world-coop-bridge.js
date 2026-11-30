@@ -12,6 +12,7 @@ window.__tivvigWorldBridgeStarted=true;
 if(current==="index.html")document.querySelectorAll('a[href="coop.html"]').forEach(a=>{a.style.display="none";});
 const isMaze=current==="vulkan-labirint.html";
 let role=q.get("role")==="teacher"?"teacher":"student",replaying=false,lastCursor=0,lastScroll=0;
+let lastOutfitNotice=null;
 const tag="[data-tivvig-online]";
 const gameClickTargets='button,[role=button],[data-open-reward],#rewardImg,#scene,#stage,#arena,#reward,#win,#viewer,#lightbox,#rewardReveal,#prize,#transformation';
 const send=(type,value)=>window.parent.postMessage({from:"tivvig-world",type,value,page:current},location.origin);
@@ -37,7 +38,9 @@ function elementFor(path){
 }
 function routeFor(link){
  try{
-  const url=new URL(link.getAttribute("href"),location.href);
+  const raw=link.getAttribute('href');
+  if(!raw||raw.startsWith('#')||link.hasAttribute('download')||(link.target&&link.target!=='_self'))return null;
+  const url=new URL(raw,location.href);
   if(url.origin!==location.origin)return null;
   const file=url.pathname.split("/").pop()||"index.html";
   if(!allowed.has(file))return null;
@@ -50,7 +53,11 @@ document.addEventListener("click",e=>{
  const anchor=e.target.closest("a[href]");
  if(anchor){
   const page=routeFor(anchor);
-  if(page){e.preventDefault();e.stopImmediatePropagation();send("navigate",page);}
+  if(page){
+   // A same-page link must not rebuild its own iframe/Firebase epoch.
+   e.preventDefault();e.stopImmediatePropagation();
+   if(page!==current)send("navigate",page);
+  }
   return;
  }
  if(isMaze)return;
@@ -133,9 +140,13 @@ window.addEventListener("message",e=>{
   window.TivvigNatalyaDebug?.restore(value);return;
  }
  if(type==="inventory"){
+   // Firebase can repeat identical selection snapshots. Do not imitate page
+   // navigation with a synthetic pageshow or republish an unchanged costume.
+   const isSelection=value?.kind==='selection'&&typeof value.value==='string';
+   if(isSelection&&value.value===lastOutfitNotice)return;
+   if(isSelection)lastOutfitNotice=value.value;
    window.dispatchEvent(new Event('tivvig-inventory-changed'));
-   if(current==="wardrobe.html")window.dispatchEvent(new Event("pageshow"));
-   window.dispatchEvent(new CustomEvent("tivvig-outfit-changed",{detail:{id:value?.value||null}}));
+   if(isSelection)window.dispatchEvent(new CustomEvent('tivvig-outfit-changed',{detail:{id:value.value}}));
    return;
  }
  if(type==="teacherCursor"||type==="studentCursor"){showRemoteCursor(value);return;}
