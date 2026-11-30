@@ -9,7 +9,7 @@
  overflow:hidden;isolation:isolate;
  transition:filter .22s ease;
 }
-.nat-cinema .nat-cinematic-canvas.nat-react{filter:brightness(1.07) saturate(1.07)}
+.nat-cinema .nat-cinematic-canvas.nat-react{filter:none}
 .nat-cinema .nat-display{display:none!important}
 .nat-cinema .nat-action{display:none!important}
 .nat-cinema .nat-seals{z-index:7;top:.6%;gap:clamp(4px,.6vw,9px)}
@@ -112,7 +112,7 @@
 /* Storyboard v4: native hotspots and focused illustration, with no extra pop-ups. */
 .nat-cinematic-canvas .nat-scene-veil{
  position:absolute;inset:0;z-index:1;pointer-events:none;
- background:rgba(19,15,27,.67);backdrop-filter:blur(2px);
+ background:rgba(19,15,27,.67);
 }
 .nat-cinematic-canvas .nat-single-panel{
  position:absolute;z-index:3;left:23%;top:17%;width:54%;height:62%;
@@ -140,7 +140,7 @@
 }
 .nat-cinematic-canvas .nat-object-collected{
  position:absolute;z-index:4;border-radius:25%;background:#48372cb3;
- backdrop-filter:blur(8px) brightness(.45);pointer-events:none;
+ pointer-events:none;
 }
 .nat-cinematic--1 #natTreasureChest.is-activated{
  background:radial-gradient(ellipse,#ffe39e78,#fff3b108 75%);
@@ -149,7 +149,7 @@
 .nat-cinematic--3 .nat-single-panel{
  left:20%;top:15%;width:60%;height:63%;border-radius:18px;
 }
-.nat-cinematic--4 .nat-scene-veil{background:#231e29df;backdrop-filter:blur(5px);}
+.nat-cinematic--4 .nat-scene-veil{background:#231e29df;}
 .nat-hand-demo{position:absolute;z-index:4;left:26%;top:17%;width:48%;height:63%;
  display:grid;place-items:center;pointer-events:none;}
 .nat-paper-sheet{
