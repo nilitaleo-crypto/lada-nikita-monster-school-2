@@ -38,14 +38,27 @@
   }
   function unlocked(id){return id==='default'||(id==='mermaid'&&checkUnlock().unlocked)||(id==='stars'&&get(STARS)==='unlocked')||(id==='monankaka'&&get(MONANKAKA)==='unlocked')||(id==='hecate'&&get(HECATE)==='unlocked')||(id==='egyptMoon'&&egyptMoonUnlocked())}
   function selected(){const id=get(SELECTED)||'default';return unlocked(id)?id:'default'}
-  function select(id){if(!CATALOG.some(x=>x.id===id)||!unlocked(id))return false;set(SELECTED,id);window.dispatchEvent(new CustomEvent('tivvig-outfit-changed',{detail:{id}}));return true}
+  function select(id){
+    if(!CATALOG.some(x=>x.id===id)||!unlocked(id))return false;
+    // Wearing the same outfit again must not retrigger the room/avatar update chain.
+    if(get(SELECTED)===id)return true;
+    if(!set(SELECTED,id))return false;
+    window.dispatchEvent(new CustomEvent('tivvig-outfit-changed',{detail:{id}}));
+    return true;
+  }
   function equip(container){
     if(!container)return;
     const img=container.querySelector('[data-outfit-layer]');
     if(!img)return;
-    const current=CATALOG.find(o=>o.id===selected());
-    if(current&&current.src){img.src=current.src;img.hidden=false}
-    else{img.hidden=true;img.removeAttribute('src')}
+    const id=selected(),current=CATALOG.find(o=>o.id===id);
+    // Setting src to its existing value may trigger needless image decoding on iPad.
+    if(current&&current.src){
+      if(img.getAttribute('src')!==current.src)img.setAttribute('src',current.src);
+      if(img.hidden)img.hidden=false;
+    }else{
+      if(!img.hidden)img.hidden=true;
+      if(img.hasAttribute('src'))img.removeAttribute('src');
+    }
     // Preserve the photograph's face and hair above the star cloak or winged armor.
     const isStar=current?.id==='stars'||current?.id==='monankaka';
     let face=container.querySelector('[data-outfit-face]');
@@ -64,7 +77,7 @@
     if(img)img.style.zIndex='3';
     // Hecate's approved illustration has a transparent face aperture.
     // The existing real Lada cutout beneath it remains the face, not a replacement character.
-    container.dataset.outfit=selected();
+    if(container.dataset.outfit!==id)container.dataset.outfit=id;
   }
   function rememberChapter(){const status=checkUnlock();return status}
   window.TivvigWardrobe={CATALOG,CHAPTER,checkUnlock,isChapterComplete,unlocked,selected,select,equip,rememberChapter};
