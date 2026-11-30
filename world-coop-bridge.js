@@ -129,6 +129,9 @@ window.addEventListener("message",e=>{
  if(e.source!==window.parent||e.origin!==location.origin||e.data?.from!=="tivvig-parent")return;
  const {type,value}=e.data;
  if(type==="role"){role=value==="teacher"?"teacher":"student";return;}
+ if(type==="natalyaRestore"&&current==="egypt-natalya-prison.html"){
+  window.TivvigNatalyaDebug?.restore(value);return;
+ }
  if(type==="inventory"){
    window.dispatchEvent(new Event('tivvig-inventory-changed'));
    if(current==="wardrobe.html")window.dispatchEvent(new Event("pageshow"));
