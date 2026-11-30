@@ -1,0 +1,56 @@
+/* Natalia scene v3: crisp, stable, no blurry magnification or fake object erasure. */
+.nat-v3-mode .nat-v3-stage{background-position:center;background-repeat:no-repeat;background-size:100% 100%;overflow:hidden;isolation:isolate}
+.nat-v3-mode .nat-v3-stage.nat-v3-mirror{animation:nat-v3-arrival .38s ease-out both}
+.nat-v3-mirror .nat-v3-mirror-spark{position:absolute;pointer-events:none;z-index:2;inset:10% 16% 16%;border-radius:50%;
+ background:radial-gradient(ellipse at center,transparent 32%,#fff3ce00 55%,#ffecac24 72%,transparent 85%);
+ box-shadow:inset 0 0 18px #ffd88f60;animation:nat-v3-magical 4.5s ease-in-out infinite}
+.nat-v3-mirror.nat-v3-speaking{animation:nat-v3-voice .65s ease-in-out 2}
+.nat-v3-mode .nat-v3-hotspot{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;
+ min-width:44px;min-height:44px;z-index:4;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nat-v3-mode .nat-v3-hotspot:focus-visible{outline:3px solid #fff2a2;outline-offset:2px;border-radius:12px}
+.nat-v3-mode .nat-v3-hotspot:hover{box-shadow:none;background:#fff3aa10;border-radius:26px}
+.nat-v3-mode .nat-v3-item{position:absolute;z-index:5;border:0;background:none;outline:0;overflow:visible;padding:0;margin:0;
+ transform:translate(-50%,-50%);min-width:45px;min-height:45px;cursor:pointer;touch-action:manipulation;
+ filter:drop-shadow(0 6px 5px #3d20209c);-webkit-tap-highlight-color:transparent;
+ transition:filter .16s ease;will-change:transform,opacity}
+.nat-v3-mode .nat-v3-item img{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.nat-v3-mode .nat-v3-item:hover{filter:drop-shadow(0 1px 10px #ffe8a9)}
+.nat-v3-mode .nat-v3-item:focus-visible{outline:3px solid #fff3a7;border-radius:24px}
+.nat-v3-mode .nat-v3-item.nat-v3-no{animation:nat-v3-no .37s ease 1}
+.nat-v3-chest.nat-v3-chest-flash::after{content:'';position:absolute;pointer-events:none;z-index:4;
+ top:29%;left:37%;width:31%;height:16%;border-radius:50%;background:#ffd88025;
+ box-shadow:0 0 30px 10px #ffe1a05f;animation:nat-v3-chest-glow 1s ease-out both}
+.nat-v3-mode .nat-v3-fresco{background-color:#392b29;background-size:100% 100%}
+.nat-v3-mode .nat-v3-fresco-focus{position:absolute;z-index:3;left:50%;top:49%;width:34%;height:56%;transform:translate(-50%,-50%);
+ background-repeat:no-repeat;border:4px solid #fae1a4;border-radius:14px;
+ box-shadow:0 9px 24px #130b17bd,0 0 0 7px #96714cd6,0 0 21px #f9d89777;
+ pointer-events:none;animation:nat-v3-fresco-in .33s ease-out both}
+.nat-v3-mode .nat-v3-fresco-full{background-position:center;background-size:contain}
+.nat-v3-mode .nat-v3-story-full{background-position:center;background-size:contain;background-color:#382724}
+.nat-v3-mode .nat-v3-fingers{position:absolute;left:22%;top:23%;width:56%;height:50%;display:flex;gap:10px;align-items:center;justify-content:center;
+ background:#342c3bc0;border:2px solid #efdaa0;border-radius:22px;pointer-events:none}
+.nat-v3-mode .nat-v3-finger{font-size:clamp(54px,9vw,120px);filter:drop-shadow(0 3px 14px #281b26)}
+.nat-v3-mode .nat-v3-expander{position:absolute;left:39%;top:24%;width:22%;aspect-ratio:1;border:clamp(20px,4vw,48px) solid #c0ad6c;
+ border-radius:50%;box-shadow:0 0 22px #fff6c162,inset 0 2px 9px #58462a;pointer-events:none}
+.nat-v3-mode .nat-v3-gesture .nat-v3-expander{animation:nat-v3-squeeze .55s ease-in-out 4 alternate}
+.nat-v3-mode .nat-v3-pose-focus{position:absolute;z-index:4;left:50%;top:50%;width:24%;height:60%;transform:translate(-50%,-50%);
+ border:4px solid #e4c490;border-radius:18px;box-shadow:0 9px 24px #1d1023d3;background-repeat:no-repeat;pointer-events:none}
+.nat-v3-mode .nat-cinematic--3 .nat-v3-hotspot{box-shadow:none!important;background:transparent!important}
+.nat-v3-mode .nat-scene-reaction{top:19%;z-index:8;max-width:40%;left:30%;right:30%;background:#24182bbd;border-radius:12px;padding:4px 10px}
+@keyframes nat-v3-arrival{from{opacity:.4;filter:brightness(1.4)}to{opacity:1;filter:brightness(1)}}
+@keyframes nat-v3-magical{0%,100%{opacity:.27;transform:scale(1)}50%{opacity:.7;transform:scale(1.025)}}
+@keyframes nat-v3-voice{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25) saturate(1.12)}}
+@keyframes nat-v3-chest-glow{from{opacity:.9;transform:scale(.7)}to{opacity:0;transform:scale(1.6)}}
+@keyframes nat-v3-no{25%,75%{margin-left:-5px}50%{margin-left:5px}}
+@keyframes nat-v3-fresco-in{from{opacity:0;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes nat-v3-squeeze{to{transform:scaleX(.56)}}
+@media(max-width:680px){
+ .nat-v3-mode .nat-v3-item{min-height:35px;min-width:35px}
+ .nat-v3-mode .nat-v3-fresco-focus{width:42%;height:48%;border-width:2px}
+ .nat-v3-mode .nat-v3-fingers{left:12%;width:76%;height:39%;top:28%}
+ .nat-v3-mode .nat-v3-finger{font-size:clamp(35px,10vw,85px)}
+ .nat-v3-mode .nat-scene-reaction{left:18%;right:18%;max-width:64%}
+}
+@media(prefers-reduced-motion:reduce){
+ .nat-v3-mode .nat-v3-mirror,.nat-v3-mode .nat-v3-fresco-focus,.nat-v3-mode .nat-v3-mirror-spark{animation:none!important}
+}
