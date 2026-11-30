@@ -20,3 +20,24 @@
 @media(max-width:440px){
  .school .school-natalya-entry{top:16%;right:1%;width:28%;min-height:58px;font-size:13px}
 }
+
+/* Once freed, the fourth teacher appears as her own illustrated game model. */
+.school .school-natalya-entry.is-free{
+ min-height:150px;padding-top:91px;
+ background:linear-gradient(180deg,#1e434385,#245555c5 56%,#21463b);
+ border-color:#e6d99e;box-shadow:0 0 22px #d1ffb36e,0 4px 8px #131d23a0;
+}
+.school .school-natalya-entry.is-free::before{
+ content:'';position:absolute;left:4%;right:4%;top:-2%;height:96px;
+ background:url('images/natalya-free-portrait.webp') bottom center/contain no-repeat;
+ filter:drop-shadow(0 3px 4px #18141b88);pointer-events:none;
+}
+.school .school-natalya-entry.is-free small{color:#d5ffc5}
+@media(max-width:850px){
+ .school .school-natalya-entry.is-free{min-height:117px;padding-top:66px}
+ .school .school-natalya-entry.is-free::before{height:76px}
+}
+@media(max-width:440px){
+ .school .school-natalya-entry.is-free{min-height:94px;padding-top:55px}
+ .school .school-natalya-entry.is-free::before{height:63px}
+}
