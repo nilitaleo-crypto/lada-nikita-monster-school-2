@@ -17,9 +17,9 @@ const AI=window.TivvigNatalyaAI||{};
 const ANIMALS=[
  {name:'обезьянка',x:37,y:27,w:16,h:24},
  {name:'крокодил',x:61,y:25,w:19,h:23},
- {name:'бегемот',x:70,y:51,w:17,h:22},
  {name:'зайчик',x:30,y:47,w:15,h:23},
  {name:'львёнок',x:50,y:47,w:18,h:24},
+ {name:'бегемот',x:70,y:51,w:17,h:22},
  {name:'слонёнок',x:40,y:70,w:18,h:24}
 ];
 const THINGS=[
