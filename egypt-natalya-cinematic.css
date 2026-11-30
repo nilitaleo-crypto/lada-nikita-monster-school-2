@@ -1,0 +1,110 @@
+/* Tivvig: full-resolution Egyptian story pictures replace painted SVG symbols.
+   The only overlay affordances are gentle, accessible touch zones on the art itself.
+ */
+.nat-quest.nat-cinema{background-color:#332834;background-image:none;isolation:isolate}
+.nat-quest.nat-cinema::before{background:none}
+.nat-cinema .nat-cinematic-canvas{
+ position:absolute;inset:0;z-index:2;
+ background-size:100% 100%;background-repeat:no-repeat;background-position:center;
+ overflow:hidden;isolation:isolate;
+ transition:filter .22s ease;
+}
+.nat-cinema .nat-cinematic-canvas.nat-react{filter:brightness(1.07) saturate(1.07)}
+.nat-cinema .nat-display{display:none!important}
+.nat-cinema .nat-action{display:none!important}
+.nat-cinema .nat-seals{z-index:7;top:.6%;gap:clamp(4px,.6vw,9px)}
+.nat-cinema .nat-seal{width:clamp(20px,2.6vw,36px);background:#37243cd7;
+ border-color:#f3e0b28a;font-size:clamp(15px,1.5vw,22px)}
+.nat-cinema .nat-top{z-index:7;top:8.2%;left:2%;right:2.4%;align-items:center}
+.nat-cinema .nat-level-name{font-size:clamp(18px,2.2vw,33px);
+ text-shadow:0 2px 7px #1b101d,0 0 13px #22131dcc}
+.nat-cinema .nat-sub{background:#302332b8;font-size:clamp(11px,1.2vw,15px);padding:4px 9px}
+.nat-cinema .nat-command{z-index:7;bottom:13%;left:9%;right:9%;
+ font:700 clamp(15px,1.75vw,23px)/1.17 Georgia,serif;
+ text-shadow:0 2px 6px #241119,0 0 9px #251d22,0 0 20px #1b0c17;
+ color:#fff5d5}
+.nat-cinema .nat-guide{z-index:8;left:1.9%;bottom:1.8%;max-width:60%;
+ background:#201d24d1;border:1px solid #d9bc8a73;border-radius:11px;
+ font:500 clamp(11px,1vw,14px)/1.23 system-ui,sans-serif;
+ padding:7px 10px;color:#fff2df;text-shadow:0 1px 3px #17111f}
+.nat-cinema .nat-controls{z-index:8;right:2%;bottom:2%;gap:5px}
+.nat-cinema .nat-controls button{min-height:44px;padding:7px 12px;
+ font:700 clamp(12px,1.15vw,16px) Georgia,serif}
+.nat-cinema .nat-controls .nat-pause{background:#374b51df}
+.nat-scene-zone{position:absolute;z-index:3;
+ transform:translate(-50%,-50%);border:0;border-radius:36%;
+ background:transparent;cursor:pointer;touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;min-width:40px;min-height:40px;
+ box-shadow:none;transition:box-shadow .2s ease,background .2s ease,filter .2s ease;
+}
+.nat-scene-zone.is-target{z-index:6;
+ background:radial-gradient(ellipse closest-side,#ffe8a510 28%,#ffe4a70b 65%,transparent 84%);
+ box-shadow:inset 0 0 0 2px #ffe3a474,0 0 12px #fef2b761;
+ animation:nat-soft-glow 3s ease-in-out infinite;
+}
+.nat-scene-zone:hover,.nat-scene-zone:focus-visible{z-index:7;
+ box-shadow:inset 0 0 0 3px #fff4c7e3,0 0 18px #f5e1a6;
+ outline:none;background:#ffeaac11}
+.nat-scene-zone:active{filter:brightness(1.16)}
+.nat-scene-zone.is-activated{z-index:8;
+ box-shadow:inset 0 0 0 4px #fff5b5,0 0 27px #fff4a7;
+ background:radial-gradient(ellipse,#fff0a427,transparent 73%)}
+.nat-scene-zone.is-mistake{box-shadow:inset 0 0 0 2px #fff2e89a}
+.nat-scene-reaction{position:absolute;z-index:8;top:16%;left:23%;right:23%;
+ color:#fff7d8;text-shadow:0 2px 7px #1d1829,0 0 13px #241527;
+ font:700 clamp(12px,1.4vw,18px)/1.16 Georgia,serif;
+ text-align:center;pointer-events:none;opacity:.95;
+}
+.nat-scene-reaction:empty{display:none}
+.nat-cinema .nat-cinematic--0 .nat-scene-zone{border-radius:50%}
+.nat-cinema .nat-cinematic--1 .nat-scene-zone{border-radius:28%}
+.nat-cinema .nat-cinematic--2 .nat-scene-zone{border-radius:48%}
+.nat-cinema .nat-cinematic--3 .nat-scene-zone{border-radius:12%;box-shadow:inset 0 0 0 2px #fff0ab9c}
+.nat-cinema .nat-cinematic--3 .nat-scene-zone.is-activated{box-shadow:inset 0 0 0 5px #fff2bd,0 0 20px #ffe6a2}
+.nat-cinema .nat-cinematic--4 .nat-scene-zone{border-radius:26%}
+.nat-cinema .nat-cinematic--5 .nat-scene-zone{border-radius:16%}
+.nat-cinema[data-trial="2"] .nat-command{font:700 clamp(18px,2.4vw,30px) Georgia,serif;color:#fff8eb}
+.nat-cinema[data-trial="3"] .nat-command{font-size:clamp(17px,1.8vw,25px)}
+.nat-cinema[data-trial="4"] .nat-command{bottom:13%}
+.nat-cinema[data-trial="5"] .nat-command{bottom:13%}
+/* The finale is the user's actual AI scene: Lada and Natalia holding hands. */
+.scene-wrap .nat-freed{background-image:url('images/nat-finale-lada-cinematic.webp');
+ background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+.scene-wrap .nat-freed::before{background:linear-gradient(180deg,#1a162957 0%,transparent 25%,transparent 65%,#211a20a3 100%);
+ animation:none}
+.scene-wrap .nat-freed-portrait{display:none!important}
+.scene-wrap .nat-freed-title{font-size:clamp(25px,3vw,46px);top:4.7%;
+ left:15%;right:15%;text-shadow:0 2px 6px #1c151d,0 0 10px #1a0b26}
+.scene-wrap .nat-freed-actions{bottom:3%;right:3%;z-index:4}
+.scene-wrap .nat-freed-actions a{min-height:47px}
+@keyframes nat-soft-glow{50%{box-shadow:inset 0 0 0 2px #fff0acb5,0 0 23px #ffecad8e}}
+@media(max-width:650px){
+ .nat-cinema{background:#2b2630!important}
+ .nat-cinema .nat-cinematic-canvas{
+  inset:auto;top:21%;left:0;width:100%;height:auto;aspect-ratio:1672/941;
+  background-size:100% 100%;background-position:center;
+ }
+ .nat-cinema .nat-seals{top:3.2%;gap:4px}
+ .nat-cinema .nat-seal{width:29px;height:29px;font-size:16px}
+ .nat-cinema .nat-top{top:11%;left:3%;right:3%}
+ .nat-cinema .nat-level-name{font-size:19px!important;max-width:66%}
+ .nat-cinema .nat-sub{font-size:10px}
+ .nat-cinema .nat-command,.nat-cinema[data-trial="2"] .nat-command{
+  position:absolute;top:53%;bottom:auto;left:5%;right:5%;font-size:17px!important;
+  line-height:1.25;text-align:center}
+ .nat-cinema .nat-guide{bottom:11.4%;left:3%;right:3%;max-width:none;
+  max-height:17%;overflow:auto;padding:7px 9px;font-size:11px;line-height:1.18}
+ .nat-cinema .nat-controls{bottom:2.5%;right:3%;left:3%;justify-content:space-between;gap:3px}
+ .nat-cinema .nat-controls button{min-height:45px;padding:7px 10px;font-size:14px}
+ .nat-cinema .nat-controls .nat-pause{font-size:13px}
+ .nat-scene-zone{min-width:41px;min-height:41px}
+ .nat-scene-zone.is-target{box-shadow:inset 0 0 0 2px #fff4c6c3,0 0 10px #ffde99a6}
+ .nat-scene-reaction{top:60%;left:7%;right:7%;font-size:12px}
+ .scene-wrap .nat-freed{background-size:100% auto;background-position:center 28%;background-color:#241e24}
+ .scene-wrap .nat-freed-title{font-size:27px;top:7%;left:3%;right:3%}
+ .scene-wrap .nat-freed-actions{left:4%;right:4%;bottom:4%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){
+ .nat-scene-zone,.nat-scene-zone.is-target{animation:none!important;transition:none!important}
+ .nat-cinema .nat-cinematic-canvas{transition:none!important}
+}
