@@ -97,14 +97,18 @@ const LEVELS=[
 let phase='prison',level=0,step=0,inspections=0,signal='',revealed=false,finished=false;
 const saved=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE)||'null')}catch{return null}})();
 const already=(()=>{try{return localStorage.getItem(REWARD)==='unlocked'}catch{return false}})();
-// A rescued teacher stays unlocked, but her exercise games can be played again.
-const replay=new URLSearchParams(location.search).get('replay')==='1';
-if(replay){phase='trial';level=0;step=0;finished=already;}
-else if(already){phase='freed';finished=true;}
-else if(saved&&saved.started&&Number.isInteger(saved.level)&&saved.level>=0&&saved.level<6){
- phase=saved.paused?'prison':'trial';level=saved.level;step=Math.max(0,Math.min(LEVELS[level].steps.length-1,saved.step|0));
+const params=new URLSearchParams(location.search);
+const shared=params.get('coop')==='1', replay=params.get('replay')==='1';
+// Completion is a permanent reward, NOT a gate that disables future exercises.
+// In co-op, only this room's Firebase action history can restore a session.
+if(replay || (shared&&already)){phase='trial';finished=already;}
+else if(shared){phase='prison';}
+else if(saved&&saved.started&&Number.isInteger(saved.level)&&saved.level>=0&&saved.level<LEVELS.length){
+ phase=saved.paused?'prison':'trial';level=saved.level;step=Math.max(0,Math.min(LEVELS[level].steps.length-1,saved.step|0));finished=already;
 }
+else if(already){phase='trial';finished=true;}
 function persist(paused=false){
+ if(shared)return; // Do not mix old local checkpoints with the active online room.
  try{localStorage.setItem(STORAGE,JSON.stringify({started:phase==='trial'||paused,paused,level,step}))}catch{}
 }
 function message(t){
@@ -192,6 +196,27 @@ function gestureSvg(type){
 }
 function renderArt(){
  const current=LEVELS[level],item=current.steps[step];
+ // Cinematic hotspots are the actual game. Avoid building and discarding legacy
+ // SVG scenes (hundreds of nodes) on every click, especially on tablets.
+ if(window.TivvigNatalyaVisuals){
+  $('natTitle').textContent=current.name;
+  $('natSub').textContent=(level+1)+' / 6 · '+(step+1)+' / '+current.steps.length;
+  $('natQuest').dataset.trial=String(level);
+  $('natSeals').replaceChildren();
+  for(let i=0;i<LEVELS.length;i++){
+   const token=document.createElement('span');
+   token.className='nat-seal'+(i<level?' is-broken':i===level?' is-current':'');
+   token.textContent=i<level?'✦':i===level?'✧':'◆';
+   token.setAttribute('aria-label','Печать '+(i+1)+(i<level?' разрушена':''));
+   $('natSeals').append(token);
+  }
+  $('natGuide').textContent='Выполните упражнение вместе. Затем нажмите «Выполнили».';
+  $('natDone').textContent=step===current.steps.length-1?'Снять печать ›':'Выполнили ›';
+  $('natBackStep').disabled=level===0&&step===0;
+  window.TivvigNatalyaVisuals.render({level,step,quest:q,art:$('natArt'),hero:$('natHero'),item,command:$('natCommand')});
+  return;
+ }
+
  $('natTitle').textContent=current.name;
  $('natSub').textContent=(level+1)+' / 6 · '+(step+1)+' / '+current.steps.length;
  $('natQuest').dataset.trial=String(level);
@@ -268,6 +293,19 @@ function begin(){
  if(phase==='freed')return;
  phase='trial';persist();render();
 }
+// Called only by the co-op parent after reconstructing this room's action history.
+function restore(checkpoint){
+ if(!shared||!checkpoint||!['prison','trial','freed'].includes(checkpoint.phase))return;
+ if(!Number.isInteger(checkpoint.level)||checkpoint.level<0||checkpoint.level>=LEVELS.length)return;
+ if(!Number.isInteger(checkpoint.step)||checkpoint.step<0||checkpoint.step>=LEVELS[checkpoint.level].steps.length)return;
+ phase=checkpoint.phase;level=checkpoint.level;step=checkpoint.step;
+ finished=already||phase==='freed';
+ render();
+}
+function repeat(){
+ phase='trial';level=0;step=0;finished=already;
+ persist();render();
+}
 function next(){
  if(phase!=='trial')return;
  const n=LEVELS[level].steps.length;
@@ -300,10 +338,9 @@ function unlock(){
  render();
 }
 function reset(){
- try{localStorage.removeItem(STORAGE)}catch{}
+ if(!shared)try{localStorage.removeItem(STORAGE)}catch{}
  level=0;step=0;
- let free=false;try{free=localStorage.getItem(REWARD)==='unlocked'}catch{}
- phase=free?'freed':'prison';inspections=0;signal='';render();
+ phase=already?'trial':'prison';inspections=0;signal='';render();
 }
 $('natalyaLock').addEventListener('click',inspect);
 $('natalyaLook').addEventListener('click',inspect);
@@ -313,6 +350,7 @@ $('natalyaStart').addEventListener('click',begin);
 $('natBackStep').addEventListener('click',back);
 $('natPause').addEventListener('click',pause);
 $('natDone').addEventListener('click',next);
+$('natReplay').addEventListener('click',repeat);
 $('natVisualButton').addEventListener('click',()=>{
  if(phase!=='trial')return;
  revealed=!revealed;$('natVisualButton').classList.toggle('is-reacting',revealed);
@@ -322,7 +360,7 @@ window.TivvigNatalyaDebug=Object.freeze({
  inspections,lastMessage:signal,level,step,finished,
  asset:'images/egypt-natalya-prison-scene-hq.avif',
  steps:LEVELS.map(x=>x.steps.length),reward:REWARD}),
- begin,next,back,pause,inspect,reset
+ begin,next,back,pause,inspect,reset,restore,repeat
 });
 render();
 })();
