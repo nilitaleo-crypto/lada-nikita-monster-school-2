@@ -113,7 +113,13 @@ function showFresco(canvas,step,item,command){
  canvas.classList.add('nat-v3-fresco');
  const pic=FRESCO[step];
  if(pic.full){
-  canvas.style.backgroundImage='url("'+pic.full+'")';
+  const backdrop=ASSET['base-fresco']||BG.oldFresco2;
+  // Preserve the original scene's aspect ratio and detail; high-res Egyptian
+  // fresco fills the surrounding screen without stretching the story art.
+  canvas.style.backgroundImage='url("'+pic.full+'"),url("'+backdrop+'")';
+  canvas.style.backgroundSize='auto 82%,100% 100%';
+  canvas.style.backgroundPosition='center,center';
+  canvas.style.backgroundRepeat='no-repeat,no-repeat';
   canvas.classList.add('nat-v3-fresco-full');
  }else{
   canvas.style.backgroundImage='url("'+(ASSET['base-fresco']||BG.oldFresco2)+'")';
