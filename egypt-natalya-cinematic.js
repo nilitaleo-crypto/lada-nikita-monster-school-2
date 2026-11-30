@@ -1,7 +1,6 @@
-/* Egyptian Natalia rescue: high-resolution authored story art and scene-native hotspots.
-   Pure visual extension: six original therapist levels, confirmation, persistence,
-   unlocking and co-op room authority are owned by egypt-natalya-rescue.js.
- */
+/* Natalia rescue v4: scene-native, lightweight, one action per screen.
+   A single image region is shown per exercise; all buttons retain stable IDs
+   for room-authoritative Firebase click mirroring. */
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
@@ -9,13 +8,12 @@ const IMG={
  mirror:'images/nat-mirror-cinematic.webp',
  objects:'images/nat-chest-cinematic.webp',
  snow:[1,2,3,4].map(n=>'images/nat-snow-'+n+'.webp'),
+ first:'images/nat-fresco-verbs-a.webp',
  fresco:'images/nat-fresco-cinematic.webp',
- frescoFirst:'images/nat-fresco-verbs-a.webp',
  strength:'images/nat-strength-cinematic.webp',
- pharaoh:'images/nat-pharaoh-cinematic.webp',
- finale:'images/nat-finale-lada-cinematic.webp'
+ pharaoh:'images/nat-pharaoh-cinematic.webp'
 };
-const MIRROR=[
+const ANIMALS=[
  {name:'обезьянка',x:37,y:27,w:16,h:24},
  {name:'крокодил',x:61,y:25,w:19,h:23},
  {name:'бегемот',x:70,y:51,w:17,h:22},
@@ -23,7 +21,6 @@ const MIRROR=[
  {name:'львёнок',x:50,y:47,w:18,h:24},
  {name:'слонёнок',x:40,y:70,w:18,h:24}
 ];
-// These are directly drawn objects in the supplied full-frame treasure scene.
 const THINGS=[
  {name:'Мангал',x:13,y:51,w:17,h:18},
  {name:'Лопата',x:29,y:51,w:12,h:28},
@@ -36,130 +33,201 @@ const THINGS=[
  {name:'Лыжи',x:83,y:70,w:18,h:32},
  {name:'Ластик',x:75,y:84,w:13,h:12}
 ];
-const SQUIRRELS=[
- {x:39,y:38,w:30,h:47},
- {x:41,y:43,w:28,h:48},
- {x:37,y:49,w:28,h:48},
- {x:41,y:36,w:31,h:51}
-];
-// Mural coordinates correspond to actual painted scenes, top/middle/bottom friezes.
 const FRESCO=[
- {name:'плавает',x:20,y:26,w:19,h:18},
- {name:'работает с тканью',x:20,y:75,w:16,h:23},
- {name:'гуляет с собакой',x:19,y:50,w:20,h:23},
- {name:'читает',x:40,y:27,w:16,h:19},
- {name:'поёт',x:57,y:25,w:12,h:19},
- {name:'играет',x:72,y:25,w:15,h:19},
- {name:'наблюдает за птицами',x:53,y:76,w:17,h:22},
- {name:'занимается хозяйством',x:21,y:76,w:16,h:21},
- {name:'движется',x:63,y:53,w:20,h:22},
- {name:'разговаривает',x:57,y:25,w:13,h:21},
- {name:'подметает',x:83,y:27,w:17,h:20},
- {name:'смотрит представление',x:71,y:53,w:22,h:22},
- {name:'покупает фрукты',x:39,y:52,w:22,h:22},
- {name:'спит',x:84,y:52,w:15,h:23},
- {name:'играет с мячом',x:75,y:75,w:19,h:21},
- {name:'танцует',x:65,y:52,w:19,h:24}
+ // Each of the first eight images depicts the EXACT corresponding action.
+ ...Array.from({length:8},(_,i)=>({
+  src:IMG.first,spot:{x:12.5+(i%4)*25,y:i<4?29:70,w:24,h:43}
+ })),
+ {src:IMG.first,spot:{x:37.5,y:70,w:24,h:43}}, // Running towards a ball
+ {src:IMG.first,spot:{x:87.5,y:29,w:24,h:43},extra:'phone'},
+ {src:IMG.fresco,spot:{x:82,y:25,w:18,h:22}},
+ {src:IMG.fresco,spot:{x:52,y:48,w:25,h:25},extra:'movie'},
+ {src:IMG.fresco,spot:{x:37,y:51,w:25,h:24}},
+ {src:IMG.fresco,spot:{x:82,y:51,w:22,h:23}},
+ {src:IMG.first,spot:{x:37.5,y:70,w:24,h:43},extra:'swing'},
+ {src:IMG.fresco,spot:{x:63,y:51,w:28,h:25}}
 ];
-const STRENGTH=[
- {name:'камень и руки',x:18,y:49,w:29,h:57},
- {name:'положение пальцев',x:49,y:50,w:24,h:40},
- {name:'тренировка кисти',x:79,y:48,w:23,h:50}
+const POSES=[
+ {x:24,y:49,w:11,h:55},
+ {x:32,y:49,w:11,h:55},
+ {x:43,y:49,w:11,h:55},
+ {x:55,y:49,w:11,h:55},
+ {x:67,y:49,w:11,h:55},
+ {x:32,y:49,w:11,h:55},
+ {x:79,y:49,w:11,h:55},
+ {x:55,y:49,w:11,h:55}
 ];
-const PHARAOH=[
- {name:'руки вверх',x:23,y:52,w:13,h:53},
- {name:'одна рука вверх',x:32,y:52,w:13,h:52},
- {name:'руки вперёд',x:43,y:52,w:13,h:52},
- {name:'руки вниз',x:55,y:52,w:13,h:52},
- {name:'руки в стороны',x:67,y:52,w:13,h:52},
- {name:'руки за спину',x:79,y:52,w:13,h:52}
-];
-let state={level:-1,step:-1,src:'',hotspots:0,active:0,selected:false};
-let flashHandle=0;
-function zone(canvas,id,spot,label,isActive,handler){
- const b=document.createElement('button');b.type='button';b.id=id;
- b.className='nat-scene-zone'+(isActive?' is-target':'');
+let state={level:-1,step:-1,src:'',hotspots:0,selected:false};
+let flash=0;
+function el(tag,cls,parent){
+ const node=document.createElement(tag);node.className=cls;
+ if(parent)parent.append(node);return node;
+}
+function putMessage(canvas,button,text,good){
+ state.selected=!!good;
+ const msg=$('natSceneReaction');if(msg)msg.textContent=text;
+ if(button){button.classList.remove('is-activated','is-mistake');button.classList.add(good?'is-activated':'is-mistake');}
+ canvas.classList.remove('nat-react');void canvas.offsetWidth;canvas.classList.add('nat-react');
+ clearTimeout(flash);
+ flash=setTimeout(()=>{canvas.classList.remove('nat-react');if(button)button.classList.remove('is-mistake');},700);
+}
+function zone(canvas,id,spot,label,active,callback){
+ const b=el('button','nat-scene-zone'+(active?' is-target':''),canvas);
+ b.id=id;b.type='button';b.setAttribute('aria-label',label);
  b.style.left=spot.x+'%';b.style.top=spot.y+'%';
  b.style.width=spot.w+'%';b.style.height=spot.h+'%';
- b.setAttribute('aria-label',label);
- if(isActive)b.setAttribute('aria-current','step');
- b.addEventListener('click',()=>handler(b));
- canvas.append(b);state.hotspots++;
- return b;
+ b.addEventListener('click',()=>callback(b));
+ state.hotspots++;return b;
 }
-function visualResponse(canvas,button,text,correct){
- state.active++;state.selected=!!correct;
- const h=$('natSceneReaction');
- if(h)h.textContent=text;
- canvas.querySelectorAll('.nat-scene-zone').forEach(el=>el.classList.remove('is-activated','is-mistake'));
- button.classList.add(correct?'is-activated':'is-mistake');
- canvas.classList.remove('nat-react');void canvas.offsetWidth;canvas.classList.add('nat-react');
- if(flashHandle)clearTimeout(flashHandle);
- flashHandle=setTimeout(()=>{canvas.classList.remove('nat-react');button.classList.remove('is-mistake');},680);
+function crop(parent,src,spot,cls){
+ const d=el('div',cls,parent);
+ // Isolate an exact crop of existing hand-made AI scene art without recoding pixels.
+ const bx=(spot.x-spot.w/2)/(100-spot.w)*100;
+ const by=(spot.y-spot.h/2)/(100-spot.h)*100;
+ Object.assign(d.style,{
+  backgroundImage:'url("'+src+'")',
+  backgroundSize:(10000/spot.w)+'% '+(10000/spot.h)+'%',
+  backgroundPosition:bx+'% '+by+'%',
+  backgroundRepeat:'no-repeat'
+ });
+ return d;
+}
+function veil(canvas){
+ el('div','nat-scene-veil',canvas);
+}
+function panel(canvas,src,spot,cls){
+ veil(canvas);
+ return crop(canvas,src,spot,'nat-single-panel '+(cls||''));
+}
+function flyIntoChest(canvas,spot,src){
+ const shard=crop(canvas,src,spot,'nat-flying-item');
+ Object.assign(shard.style,{
+  left:(spot.x-spot.w/2)+'%',top:(spot.y-spot.h/2)+'%',
+  width:spot.w+'%',height:spot.h+'%'
+ });
+ const dx=(52-spot.x)*canvas.clientWidth/100;
+ const dy=(37-spot.y)*canvas.clientHeight/100;
+ if(shard.animate){
+  const a=shard.animate([
+   {transform:'translate(0,0) scale(1)',opacity:1},
+   {transform:'translate('+dx*.5+'px,'+(dy-55)+'px) scale(.83) rotate(-8deg)',opacity:1,offset:.55},
+   {transform:'translate('+dx+'px,'+dy+'px) scale(.13) rotate(12deg)',opacity:0}
+  ],{duration:930,easing:'cubic-bezier(.22,.7,.24,1)',fill:'forwards'});
+  a.onfinish=()=>shard.remove();
+ }else{shard.style.opacity='0';setTimeout(()=>shard.remove(),950);}
+ const chest=canvas.querySelector('#natTreasureChest');
+ chest?.classList.add('is-activated');
+ setTimeout(()=>chest?.classList.remove('is-activated'),900);
 }
 function render({level,step,quest,art,hero,item,command}){
- if(!quest)return;
+ if(!quest||level<0||level>5)return;
  quest.classList.add('nat-cinema');
  art.replaceChildren();hero.textContent='';
- const visual=$('natVisualButton');if(visual)visual.hidden=true;
- if(flashHandle)clearTimeout(flashHandle);
+ const legacy=$('natVisualButton');if(legacy)legacy.hidden=true;
+ clearTimeout(flash);
  let canvas=$('natCinematicCanvas');
- if(!canvas){canvas=document.createElement('div');canvas.id='natCinematicCanvas';canvas.className='nat-cinematic-canvas';
-  const reaction=document.createElement('span');reaction.id='natSceneReaction';reaction.className='nat-scene-reaction';reaction.setAttribute('role','status');reaction.setAttribute('aria-live','polite');
-  quest.insertBefore(canvas,quest.firstChild);quest.append(reaction);
+ if(!canvas){
+  canvas=document.createElement('div');canvas.id='natCinematicCanvas';canvas.className='nat-cinematic-canvas';
+  quest.insertBefore(canvas,quest.firstChild);
+  const response=el('span','nat-scene-reaction',quest);response.id='natSceneReaction';
+  response.setAttribute('role','status');response.setAttribute('aria-live','polite');
  }
  canvas.replaceChildren();canvas.className='nat-cinematic-canvas nat-cinematic--'+level;
- let src=[IMG.mirror,IMG.objects,IMG.snow[step],step<8?IMG.frescoFirst:IMG.fresco,IMG.strength,IMG.pharaoh][level]||IMG.mirror;
- state={level,step,src,hotspots:0,active:0,selected:false};
+ const src=[IMG.mirror,IMG.objects,IMG.snow[Math.min(step,3)],
+   FRESCO[step]?.src||IMG.first,IMG.strength,IMG.pharaoh][level];
+ state={level,step,src,hotspots:0,selected:false};
  canvas.style.backgroundImage='url("'+src+'")';
  quest.style.backgroundImage='none';
  const reaction=$('natSceneReaction');if(reaction)reaction.textContent='';
- // Different touchable characters inside one true full-bleed cinematic picture.
  if(level===0){
-  command.textContent=item.instruction;
-  MIRROR.forEach((spot,i)=>zone(canvas,'natMirrorAnimal'+i,spot,
-   'Повторить движение вместе с персонажем: '+spot.name,i===step,b=>{
-    const ok=i===step;visualResponse(canvas,b,ok?'Повтори движение за '+spot.name+'!':'Сейчас упражнение: '+item.name,ok);
-   }));
+  const spot=ANIMALS[step];
+  const frame=panel(canvas,src,spot,'nat-animal-panel nat-animal-'+step);
+  const jaw=crop(frame,src,spot,'nat-jaw nat-jaw-'+step);
+  const b=zone(canvas,'natMirrorAnimal'+step,{x:50,y:49,w:55,h:66},
+   'Повтори упражнение за '+spot.name,true,node=>{
+    frame.classList.remove('nat-animal-repeat');void frame.offsetWidth;
+    frame.classList.add('nat-animal-repeat');
+    putMessage(canvas,node,'Повтори движение вместе с '+spot.name+'.',true);
+  });
+  frame.setAttribute('aria-hidden','true');command.textContent=item.instruction;
  }else if(level===1){
-  command.textContent='Найди '+item[0].toLowerCase()+'. Для чего он нужен?';
-  THINGS.forEach((spot,i)=>zone(canvas,'natTreasure'+i,spot,'Рассмотреть предмет: '+spot.name,i===step,b=>{
-   const ok=i===step;
-   visualResponse(canvas,b,ok?'Вот '+item[0].toLowerCase()+'! Расскажи, для чего он нужен.':'Это '+spot.name.toLowerCase()+'. А где '+item[0].toLowerCase()+'?',ok);
-  }));
-  // The open painted treasure chest is also physically clickable.
-  zone(canvas,'natTreasureChest',{x:52,y:33,w:28,h:40},'Исследовать большой египетский сундук',false,b=>{
-   visualResponse(canvas,b,'Сундук полон вещей. Найди '+item[0].toLowerCase()+'.',false);
+  // Collect one familiar object at a time; completed items fade from the floor.
+  for(let i=0;i<step;i++){
+   const p=THINGS[i];
+   const mask=el('div','nat-object-collected',canvas);
+   Object.assign(mask.style,{left:(p.x-p.w/2)+'%',top:(p.y-p.h/2)+'%',
+    width:p.w+'%',height:p.h+'%'});
+  }
+  THINGS.forEach((p,i)=>{
+   if(i<step)return;
+   zone(canvas,'natTreasure'+i,p,'Найти предмет: '+p.name,i===step,node=>{
+    const good=i===step;
+    putMessage(canvas,node,good?'Верно! '+item[2]:'Нужен другой предмет.',good);
+    if(good&&!node.dataset.packed){
+     node.dataset.packed='true';flyIntoChest(canvas,p,src);
+    }
+   });
   });
+  zone(canvas,'natTreasureChest',{x:52,y:33,w:27,h:41},
+   'Большой египетский сундук',false,node=>
+    putMessage(canvas,node,'Назови предмет и положи его в сундук.',false));
+  command.textContent='Найди: '+item[0]+'. Для чего он нужен?';
  }else if(level===2){
-  const p=SQUIRRELS[step];
+  const spot={x:39,y:43,w:29,h:51};
+  zone(canvas,'natSnowSquirrel',spot,'Белка и Апоп',true,node=>
+   putMessage(canvas,node,'Повтори строку.',true));
   command.textContent=item[0];
-  zone(canvas,'natSnowSquirrel',p,'Белка против Апопа — оживить зимний бой',true,b=>{
-   visualResponse(canvas,b,'Белка атакует Апопа! Повторите строку.',true);
-  });
-  zone(canvas,'natSnowApop',{x:78,y:53,w:28,h:63},'Посмотреть, как Апоп уворачивается от белки',false,b=>{
-   visualResponse(canvas,b,'Апоп не сдаётся. Белка снова атакует!',false);
-  });
  }else if(level===3){
+  const frameData=FRESCO[step];
+  panel(canvas,frameData.src,frameData.spot,'nat-fresco-panel');
+  if(frameData.extra==='phone'){
+   el('div','nat-prop-phone',canvas).setAttribute('aria-hidden','true');
+  }else if(frameData.extra==='movie'){
+   const picture=el('div','nat-prop-movie',canvas);
+   picture.setAttribute('aria-hidden','true');
+   crop(picture,IMG.first,{x:37.5,y:70,w:24,h:43},'nat-screen-picture');
+  }else if(frameData.extra==='swing'){
+   el('div','nat-prop-swing',canvas).setAttribute('aria-hidden','true');
+  }
+  zone(canvas,'natFrescoScene',{x:50,y:49,w:61,h:66},
+   'Рассмотреть действие: '+item[0],true,node=>
+    putMessage(canvas,node,'Расскажи: '+item[0],true));
   command.textContent=item[0];
-  const p=step<8?{x:12.5+(step%4)*25,y:step<4?26:73,w:23,h:39}:(FRESCO[step]||FRESCO[0]);
-  zone(canvas,'natFrescoScene',p,'Оживить сцену египетской фрески: '+item[0],true,b=>{
-   visualResponse(canvas,b,'Скажи целиком: '+item[0],true);
-  });
-  // All other murals stay part of the generated masonry, not UI buttons.
  }else if(level===4){
-  const p=STRENGTH[step];
-  STRENGTH.forEach((spot,i)=>zone(canvas,'natStrongman'+i,spot,
-   'Египетский силач: '+spot.name,step===i,b=>{
-    const ok=i===step;visualResponse(canvas,b,ok?'Силач помогает! А теперь сделай упражнение.':'Попробуем упражнение '+item.name+'.',ok);
-   }));
- }else if(level===5){
-  const poses=step===0?[0,1,2,3]:step===1?[4,5,2,3]:[2,3,4];
+  veil(canvas);
+  const demo=el('div','nat-hand-demo nat-hand-'+step,canvas);
+  if(step===0){
+   el('div','nat-paper-sheet',demo).setAttribute('aria-hidden','true');
+  }else if(step===1){
+   for(let i=0;i<3;i++){
+    const hand=el('div','nat-finger-gesture nat-gesture-'+i,demo);
+    hand.textContent=['☝','✌','🖐'][i];hand.setAttribute('aria-hidden','true');
+   }
+  }else{
+   el('div','nat-expander',demo).setAttribute('aria-hidden','true');
+  }
+  zone(canvas,'natHandPractice'+step,{x:50,y:50,w:60,h:65},
+   'Повторить упражнение: '+item.name,true,node=>{
+    demo.classList.remove('nat-demo-play');void demo.offsetWidth;
+    demo.classList.add('nat-demo-play');
+    putMessage(canvas,node,item.instruction,true);
+  });
   command.textContent=item.instruction;
-  poses.forEach((pose,i)=>zone(canvas,'natPharaohPose'+i,PHARAOH[pose],
-    'Поза фараона: '+PHARAOH[pose].name,true,b=>{
-     visualResponse(canvas,b,step===2?'Птички клюют: три точки в круге.':'Повтори движение: '+PHARAOH[pose].name,true);
-    }));
+ }else if(level===5){
+  if(step<8){
+   panel(canvas,src,POSES[step],'nat-pose-panel nat-pose-'+step);
+   zone(canvas,'natPharaohPose'+step,{x:50,y:49,w:58,h:68},
+    'Повторить движение '+item.name,true,node=>
+     putMessage(canvas,node,item.instruction,true));
+  }else{
+   veil(canvas);
+   const paper=el('div','nat-peck-paper',canvas);
+   for(let i=0;i<3;i++)el('i','nat-peck-dot nat-peck-dot-'+i,paper);
+   zone(canvas,'natPharaohPose'+step,{x:50,y:50,w:60,h:67},
+    'Поставить три точки в круге',true,node=>
+     putMessage(canvas,node,'Поставь три точки в круге!',true));
+  }
+  command.textContent=item.instruction;
  }
 }
 window.TivvigNatalyaVisuals=Object.freeze({render,images:IMG,debug:()=>({...state})});
