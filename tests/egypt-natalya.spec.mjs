@@ -24,6 +24,12 @@ async function play(page){
  await page.locator('#natalyaStart').click();
  assert.equal((await state()).scene,'trial');
  assert.equal(await page.locator('#natSeals .nat-seal').count(),6);
+ await page.locator('#natPause').click();
+ assert.equal((await state()).scene,'prison','Adult may take a break after two or three daily exercises');
+ await page.reload({waitUntil:'load'});
+ assert.equal((await state()).scene,'prison','Paused progress persists across sessions');
+ await page.locator('#natalyaStart').click();
+ assert.equal((await state()).scene,'trial','Resuming returns to the same exercise');
  for(let lvl=0;lvl<STEPS.length;lvl++){
   const bg=await page.locator('#natQuest').evaluate(el=>getComputedStyle(el).backgroundImage);
   assert.ok(bg.includes(lvl===5?'egypt-natalya-prison-scene-hq.avif':[
