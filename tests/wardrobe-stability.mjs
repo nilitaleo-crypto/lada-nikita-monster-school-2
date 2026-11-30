@@ -1,0 +1,73 @@
+/* Regression tests: selecting costumes must not recursively reload the page. */
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+const body=fs.readFileSync('wardrobe.js','utf8');
+const bridge=fs.readFileSync('world-coop-bridge.js','utf8');
+const coop=fs.readFileSync('coop.js','utf8');
+const html=fs.readFileSync('wardrobe.html','utf8');
+const store=new Map([['tivvig_outfit_stars_unlocked_v1','unlocked']]);
+const events=[];
+let writes=0,sourceChanges=0,faceCount=0;
+const localStorage={
+  getItem(k){return store.get(k)??null},
+  setItem(k,v){writes++;store.set(k,String(v))}
+};
+const layer={
+  attrs:new Map(),hidden:true,style:{},
+  getAttribute(k){return this.attrs.get(k)??null},
+  hasAttribute(k){return this.attrs.has(k)},
+  setAttribute(k,v){sourceChanges++;this.attrs.set(k,v)},
+  removeAttribute(k){this.attrs.delete(k)}
+};
+let face=null;
+const container={
+  dataset:{},
+  querySelector(s){
+    if(s==='[data-outfit-layer]')return layer;
+    if(s==='[data-outfit-face]')return face;
+    return null;
+  },
+  appendChild(el){face=el;faceCount++}
+};
+class CustomEvent{constructor(type,options={}){this.type=type;this.detail=options.detail}}
+const window={
+  localStorage,
+  dispatchEvent(e){events.push(e.type)}
+};
+const document={
+  createElement(tag){return {tagName:tag,style:{},setAttribute(){},hidden:false}}
+};
+vm.runInNewContext(body,{window,document,CustomEvent,console});
+const api=window.TivvigWardrobe;
+assert(api&&Array.isArray(api.CATALOG),'Wardrobe must initialize');
+assert.equal(api.selected(),'default');
+api.equip(container);
+assert.equal(layer.hidden,true,'Default outfit has no second image layer');
+assert.equal(api.select('stars'),true);
+assert.equal(events.filter(e=>e==='tivvig-outfit-changed').length,1);
+api.equip(container);
+assert.equal(layer.getAttribute('src'),'images/star-outfit.webp');
+api.equip(container);
+assert.equal(sourceChanges,1,'An unchanged costume must not trigger a second image load');
+assert.equal(faceCount,1,'The real Lada face overlay is created once');
+assert.equal(api.select('stars'),true);
+assert.equal(events.filter(e=>e==='tivvig-outfit-changed').length,1,'Choosing worn costume is a no-op');
+assert.equal(api.select('hecate'),false,'A locked costume cannot be equipped');
+assert.equal(api.select('default'),true);
+api.equip(container);
+assert.equal(layer.hidden,true);
+assert.equal(layer.hasAttribute('src'),false);
+assert.equal(face.hidden,true);
+const count=events.length;
+assert.equal(api.select('default'),true);
+assert.equal(events.length,count,'Repeated default selection is not rebroadcast');
+assert.equal(writes,2,'Only actual outfit changes persist');
+assert(!/dispatchEvent\(new Event\(["']pageshow["']\)\)/.test(bridge),'Firebase inventory cannot fake pageshow');
+assert(bridge.includes('lastOutfitNotice'),'Co-op bridge must coalesce duplicate costume notifications');
+assert(bridge.includes('if(page!==current)send("navigate",page)'),'Same-page links cannot trigger new iframe epochs');
+assert(coop.includes('if(path===currentPage)return;'),'The parent must reject recursive navigation');
+assert(coop.includes('if(value!==currentPage)navigate(value);'),'The iframe navigation message must not reload its own page');
+assert(/src=["']wardrobe\.js\?v=8["']/.test(html),'Wardrobe must load the fixed script version');
+console.log('WARDROBE STABILITY PASS: repeated costume selection, source decode, face overlays, co-op dedup and self-links');
