@@ -21,7 +21,7 @@ async function play(browser,label,viewport,mobile,order){
   assert.equal(await page.locator('.hall .scene-bg').evaluate(i=>i.complete&&i.naturalWidth>100),true);
   assert.equal(await page.locator('#schoolRoom').isVisible(),false);
   const ids={math:'schoolGoMath',writing:'schoolGoWriting',reading:'schoolGoReading'};
-  const expected={math:14,writing:4,reading:12};
+  const expected={math:3,writing:4,reading:12}; // Three math adventures, two rounds each.
   for(const room of order){
    await page.locator('#'+ids[room]).click();
    assert.equal(await page.locator('#schoolStage').getAttribute('data-phase'),room);
@@ -43,7 +43,32 @@ async function play(browser,label,viewport,mobile,order){
    for(let n=0;n<expected[room];n++){
     const task=await page.evaluate(([name,i])=>TivvigSchoolDebug.getTask(name,i),[room,n]);
     assert.equal(await page.evaluate(()=>TivvigSchoolDebug.state().step),n);
-    if(room==='writing'){
+    if(room==='math'){
+     const rounds=await page.evaluate(type=>TivvigMathAdventure.rounds[type],task.type);
+     assert.equal(rounds.length,2,'Each mathematics adventure contains two rounds');
+     for(let round=0;round<rounds.length;round++){
+      const challenge=rounds[round];
+      if(task.type==='mathScale'){
+       if(round===0){
+        const wrong=(challenge.ok+1)%challenge.values.length;
+        await page.locator('#schoolMathChoice'+wrong).click();
+        assert.equal(await page.locator('#schoolTeacherFigure').getAttribute('data-mood'),'wrong');
+       }
+       await page.locator('#schoolMathChoice'+challenge.ok).click();
+      }else if(task.type==='mathChest'){
+       for(let index=0;index<challenge.total;index++)await page.locator('#schoolMathChoice'+index).click();
+      }else if(task.type==='mathBridge'){
+       if(round===0){
+        const wrong=challenge.order.findIndex((_,i)=>i!==challenge.order[0]);
+        await page.locator('#schoolMathChoice'+wrong).click();
+        assert.equal(await page.locator('#schoolTeacherFigure').getAttribute('data-mood'),'wrong');
+       }
+       for(const choice of challenge.order)await page.locator('#schoolMathChoice'+choice).click();
+      }
+      const state=await page.evaluate(()=>TivvigMathAdventure.state());
+      assert.equal(state.finished,round===rounds.length-1,'Math task completion mismatch');
+     }
+    }else if(room==='writing'){
      assert.equal(await page.locator('#schoolPrint').isVisible(),true);
      if(n===0){await page.locator('#schoolOpt0').click();assert.equal(await page.locator('#schoolTeacherFigure').getAttribute('data-mood'),'wrong');
      assert.equal(await page.locator('#schoolTeacherImg').getAttribute('src'),`images/egypt-school-${room}-wrong.webp`,'Incorrect answer must show the wrong-expression asset');}
@@ -77,7 +102,7 @@ async function play(browser,label,viewport,mobile,order){
   await page.locator('#schoolAgain').click();
   assert.equal(await page.evaluate(()=>TivvigSchoolDebug.state().phase),'hall');
   assert.equal(await page.locator('.door:visible').count(),3);
-  count++;console.log('PASS',label,viewport.width,order.join('>'),'3 rooms, 30 tasks, reactions, board, reward, reset');
+  count++;console.log('PASS',label,viewport.width,order.join('>'),'3 rooms, 19 lessons and 6 math rounds, reactions, board, reward, reset');
  }finally{await ctx.close()}
 }
 async function print(browser,label){
