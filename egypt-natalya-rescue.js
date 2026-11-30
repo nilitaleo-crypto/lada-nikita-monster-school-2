@@ -285,6 +285,10 @@ function render(){
  const trial=phase==='trial',free=phase==='freed';
  q.hidden=!trial;$('natFreed').hidden=!free;
  scene.classList.toggle('nat-at-intro',phase==='prison');
+ if(phase==='prison'&&window.TivvigNatalyaAIExtra?.intro){
+  scene.style.backgroundImage='url("'+window.TivvigNatalyaAIExtra.intro+'")';
+  scene.style.backgroundSize='100% 100%';
+ }
  $('natalyaStart').hidden=trial||free;
  $('natalyaStart').textContent=level>0||step>0?'Продолжить спасение ›':'Помочь Наталье ›';
  for(const id of ['natalyaLock','natalyaLook','natalyaSpeak','natalyaApop'])$(id).disabled=trial||free;
