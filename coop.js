@@ -50,7 +50,7 @@ function reconstructNatalya(events){
   switch(e.value.selector){
    case '#natReplay':phase='trial';level=step=0;break;
    case '#natalyaStart':if(phase!=='freed')phase='trial';break;
-   case '#natPause':if(phase==='trial')phase='prison';break;
+   case '#natPause':if(phase===null||phase==='trial')phase='prison';break;
    case '#natBackStep':
     if(phase===null)phase='trial';
     if(phase!=='trial')break;
