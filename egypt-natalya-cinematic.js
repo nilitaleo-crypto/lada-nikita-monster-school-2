@@ -67,7 +67,8 @@ function showMirror(canvas,step,item,command){
  const key=ANIMAL_KEYS[step],src=ASSET[key];
  if(src)canvas.style.backgroundImage='url("'+src+'")';
  else canvas.style.backgroundImage='url("images/nat-mirror-cinematic.webp")';
- canvas.classList.add('nat-v3-mirror');
+ // Force a new entrance animation when the next character takes the mirror.
+ void canvas.offsetWidth;canvas.classList.add('nat-v3-mirror');
  const glow=el('div','nat-v3-mirror-spark',canvas);glow.setAttribute('aria-hidden','true');
  zone(canvas,'natMirrorAnimal'+step,{x:50,y:46,w:55,h:69},'Повтори за '+ANIMAL_NAMES[step],()=>{
   active.correct=true;
