@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#201b23">
+<meta name="description" content="Лада находит Наталью, заточённую Апопом в египетской темнице.">
+<title>Наталья в плену у Апопа · Тиввиг</title>
+<link rel="preload" as="image" href="images/egypt-natalya-prison-scene.avif" type="image/avif">
+<style>
+:root{font-family:Georgia,serif;color:#ffedc9;background:#1b1721}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;overflow-x:hidden}
+body{min-height:100svh;background:radial-gradient(ellipse at center,#5d3933,#13151e)}
+button,a{font:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid #fff1a0;outline-offset:2px}
+main{width:100%;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;isolation:isolate}
+.scene-wrap{position:relative;width:min(100vw,calc(100svh * 1672 / 941));aspect-ratio:1672/941;max-height:100svh;
+background:#242132 url('images/egypt-natalya-prison-scene.avif') center/100% 100% no-repeat;
+box-shadow:0 0 26px #030308a9;overflow:hidden;isolation:isolate}
+.scene-wrap::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse,#0000 55%,#180e2188);
+pointer-events:none;z-index:1}
+.hotspot{position:absolute;z-index:3;border:0;background:transparent;border-radius:50%;padding:0;margin:0;
+cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.hotspot:hover{box-shadow:0 0 15px #ffe2a258}
+.back{left:1%;top:1%;width:7%;height:12%;min-width:42px;min-height:42px}
+.next{right:1%;top:1%;width:7%;height:12%;min-width:42px;min-height:42px}
+.lock{left:47%;top:39%;width:13%;height:23%;border-radius:35%;min-width:55px;min-height:70px}
+.person{left:24%;top:29%;width:19%;height:42%;border-radius:32%;min-width:70px}
+.snake{left:73%;top:14%;width:23%;height:41%;border-radius:38%;min-width:80px}
+.message{position:absolute;z-index:5;left:17%;right:17%;bottom:2.5%;margin:auto;text-align:center;
+font:700 clamp(13px,2vw,22px)/1.2 Georgia,serif;color:#fff4d8;text-shadow:0 2px 5px #0c0e17,0 0 11px #101525;
+pointer-events:none;min-height:1.25em}
+.message:empty{display:none}
+.lock.is-listened{filter:drop-shadow(0 0 13px #ffe4b6)}
+.scene-wrap.is-attention .message{animation:appear .4s ease}
+.game-connection:not(:empty){position:fixed;z-index:10;bottom:1%;left:1%;max-width:80%;padding:4px 8px;border-radius:9px;
+background:#291920b8;font:12px system-ui,sans-serif}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:680px){
+ .message{left:7%;right:7%;font-size:clamp(11px,3.1vw,17px);bottom:1%}
+ .lock{min-height:44px}
+ .person{min-width:50px}
+ .snake{min-width:58px}
+}
+@media(prefers-reduced-motion:reduce){.scene-wrap.is-attention .message{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="scene-wrap" id="natalyaScene" role="group" aria-label="Египетская темница: грустная Наталья сидит полностью за решёткой, рядом огромный Апоп">
+<a class="hotspot back" id="natalyaBack" href="egypt-school.html" aria-label="Вернуться в египетскую школу" title="В школу"></a>
+<button class="hotspot next" id="natalyaLook" type="button" aria-label="Осмотреть замок темницы" title="Осмотреть замок"></button>
+<button class="hotspot lock" id="natalyaLock" type="button" aria-label="Исследовать золотой замок клетки" title="Золотой замок"></button>
+<button class="hotspot person" id="natalyaSpeak" type="button" aria-label="Обратиться к Наталье" title="Наталья"></button>
+<button class="hotspot snake" id="natalyaApop" type="button" aria-label="Осмотреть Апопа" title="Апоп"></button>
+<div class="message" id="natalyaMessage" role="status" aria-live="polite"></div>
+</div>
+</main>
+<div class="game-connection" id="gameConnection" role="status"></div>
+<script src="egypt-natalya-prison.js?v=1"></script>
+<script src="game-runtime.js?v=6" defer></script>
+</body>
+</html>
