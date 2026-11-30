@@ -69,3 +69,54 @@
 .nat-v3-mode .nat-top{left:3.5%;right:2.5%;top:9%;z-index:8;}
 .nat-v3-mode .nat-level-name{max-width:75%;font-size:clamp(18px,2.1vw,32px);white-space:normal;}
 .nat-v3-mode .nat-sub{flex:none}
+
+
+/* Grouped motor fresco v4: exactly two screens, not individual character crops. */
+.nat-v3-mode .nat-v4-sequences,
+.nat-v3-mode .nat-v4-points{
+ background-position:center!important;
+ background-repeat:no-repeat!important;
+ background-size:contain!important;
+ background-color:#8e5428;
+}
+.nat-v3-mode .nat-v4-sequences .nat-v4-pose-hit{
+ background:transparent!important;
+ border:0!important;box-shadow:none!important;
+ border-radius:16px;
+ z-index:5;
+}
+.nat-v3-mode .nat-v4-sequences .nat-v4-pose-hit.nat-v4-pose-active{
+ animation:nat-v4-pose-confirm .65s ease-out;
+}
+.nat-v3-mode .nat-v4-sequences .nat-v4-pose-hit:focus-visible{
+ outline:3px solid #ffedac;outline-offset:-3px;
+}
+.nat-v3-mode .nat-v4-row-tag{
+ position:absolute;left:1.2%;z-index:6;pointer-events:none;
+ background:#302844ce;border:1.5px solid #ffdf92;
+ color:#ffecaf;min-width:35px;min-height:35px;border-radius:50%;
+ display:grid;place-items:center;
+ font:bold clamp(15px,1.8vw,26px) Georgia,serif;
+ box-shadow:0 3px 12px #190e27ba;
+}
+.nat-v3-mode .nat-v4-first{top:25%}
+.nat-v3-mode .nat-v4-second{top:67%}
+.nat-v3-mode .nat-v4-points.nat-v4-point-feedback{
+ animation:nat-v4-complete .6s ease-in-out 1;
+}
+.nat-v3-mode .nat-v4-sequences ~ .nat-command,
+.nat-v3-mode .nat-v4-points ~ .nat-command{background:#291c2a95}
+@keyframes nat-v4-pose-confirm {
+  0%{box-shadow:inset 0 0 0 2px #fff4bb00,0 0 6px #fff3b300}
+  45%{box-shadow:inset 0 0 0 4px #fff4bbc5,0 0 25px #ffeab7c4}
+  100%{box-shadow:inset 0 0 0 2px #fff4bb00,0 0 6px #fff3b300}
+}
+@keyframes nat-v4-complete{50%{filter:brightness(1.13)}}
+@media(max-width:680px){
+ .nat-v3-mode .nat-v4-row-tag{min-width:25px;min-height:25px;left:1%}
+ .nat-v3-mode .nat-v4-first{top:24%}
+ .nat-v3-mode .nat-v4-second{top:67%}
+}
+@media(prefers-reduced-motion:reduce){
+ .nat-v4-pose-active,.nat-v4-point-feedback{animation:none!important}
+}
