@@ -152,16 +152,39 @@ function showMotor(canvas,step,item,command){
  command.textContent=item.instruction;
 }
 function showPose(canvas,step,item,command){
- const pic=step===0?EXTRA['gesture-up']:step===2?EXTRA['gesture-forward']:step===8?AI['circle-miss']:null;
- if(pic){canvas.style.backgroundImage='url("'+pic+'")';canvas.classList.add('nat-v3-story-full');}
- else if(step===8){canvas.style.backgroundImage='url("'+BG.pharaoh+'")';}
- else{
-  canvas.style.backgroundImage='url("'+BG.pharaoh+'")';
-  const focus=el('div','nat-v3-pose-focus',canvas),p=POSES[step];
-  const bx=(p.x-p.w/2)/(100-p.w)*100,by=(p.y-p.h/2)/(100-p.h)*100;
-  Object.assign(focus.style,{backgroundImage:'url("'+BG.pharaoh+'")',backgroundSize:(10000/p.w)+'% '+(10000/p.h)+'%',backgroundPosition:bx+'% '+by+'%'});
+ const source=window.TivvigNatalyaMovementFresco||{};
+ if(step===0){
+  // Both complete four-movement chains stay visible on ONE full-resolution page.
+  canvas.style.backgroundImage='url("'+(source.poses||BG.pharaoh)+'")';
+  canvas.classList.add('nat-v4-sequences');
+  for(const [n,label] of [
+   'Обе руки вверх','Правая вверх, левая на пояс','Обе руки вперёд','Обе руки вниз',
+   'Левая в сторону','Обе руки на пояс','Правая в сторону, левая за спину','Обе руки вниз'
+  ].entries()){
+   const col=n%4,row=Math.floor(n/4);
+   const btn=zone(canvas,'natMovement'+n,{x:20.2+col*19.95,y:29.8+row*39.5,w:18,h:34},'Движение '+(n+1)+': '+label,()=>{
+    active.correct=true;
+    btn.classList.remove('nat-v4-pose-active');void btn.offsetWidth;
+    btn.classList.add('nat-v4-pose-active');
+    cue(label);
+   });
+   btn.classList.add('nat-v4-pose-hit');
+  }
+  const first=el('span','nat-v4-row-tag nat-v4-first',canvas);first.textContent='1';
+  first.setAttribute('aria-label','Первая цепочка, верхний ряд');
+  const second=el('span','nat-v4-row-tag nat-v4-second',canvas);second.textContent='2';
+  second.setAttribute('aria-label','Вторая цепочка, нижний ряд');
+ }else{
+  canvas.style.backgroundImage='url("'+(source.points||BG.pharaoh)+'")';
+  canvas.classList.add('nat-v4-points');
+  zone(canvas,'natPharaohPose1',{x:55,y:51,w:62,h:70},
+   'Три точки в круге',()=>{
+    active.correct=true;
+    cue('Три точки в круге — повтори пять раз!');
+    canvas.classList.remove('nat-v4-point-feedback');void canvas.offsetWidth;
+    canvas.classList.add('nat-v4-point-feedback');
+   });
  }
- zone(canvas,'natPharaohPose'+step,{x:50,y:48,w:64,h:67},'Повтори: '+item.instruction,()=>{active.correct=true;cue(item.instruction);});
  command.textContent=item.instruction;
 }
 function render({level,step,quest,art,hero,item,command}){
