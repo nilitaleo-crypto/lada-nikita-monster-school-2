@@ -147,7 +147,7 @@
  .nat-command{bottom:20%;font-size:clamp(13px,2vw,20px)}
 }
 @media(max-width:650px){
- .scene-wrap{width:100%;height:min(92svh,770px);min-height:610px;max-height:none;aspect-ratio:auto;
+ .scene-wrap{width:100%;height:min(100svh,770px);min-height:0;max-height:100svh;aspect-ratio:auto;
  background-size:cover;background-position:50% 50%}
  .scene-wrap .nat-start{bottom:8%;font-size:15px;padding:10px 15px;min-width:170px}
  .nat-quest{background-size:cover;background-position:center}
@@ -201,4 +201,12 @@
 }
 @media(prefers-reduced-motion:reduce){
  .nat-freed-lada{animation:none!important}
+}
+
+/* Prevent phone-safe-area clipping without changing scene coordinates or gameplay. */
+@media(max-width:650px){
+ .nat-cinema .nat-controls,.nat-controls{
+  bottom:max(2.5%,env(safe-area-inset-bottom,0px));
+ }
+ .nat-freed-actions{bottom:max(4%,env(safe-area-inset-bottom,0px))}
 }
