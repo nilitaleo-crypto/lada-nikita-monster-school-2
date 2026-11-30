@@ -7,6 +7,8 @@ function sync(){
  let free=false;
  try{free=localStorage.getItem('tivvig_reward_natalya_freed_v1')==='unlocked'}catch{}
  link.classList.toggle('is-free',free);
+ // The rescued teacher's door must open playable exercises, not a locked finale.
+ link.href=free?'egypt-natalya-prison.html?replay=1':'egypt-natalya-prison.html';
  link.setAttribute('aria-label',free?'Наталья освобождена: зайти к четвёртой учительнице':'Наталья в плену у Апопа: отправиться на спасение');
  const small=link.querySelector('small');
  if(small)small.textContent=free?'Свободна!':'В плену у Апопа';
