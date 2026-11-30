@@ -99,7 +99,7 @@ header h1{font-size:clamp(18px,2.1vw,28px);font-weight:normal;margin:0;text-alig
 }
 @media(max-width:440px){.school{min-height:670px;max-height:825px}.board{top:33%;bottom:4%;padding:9px}.teacher-figure{top:9%;height:27%}.board h2{font-size:22px}.board-art{font-size:25px}.answer{min-height:46px}.board-bottom{gap:4px}.little-button{font-size:11px}.next-button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.hall,.room,.reaction,.teacher-figure img{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="egypt-school-integrated.css?v=7"><link rel="stylesheet" href="egypt-school-math-adventure.css?v=4"></head>
+</style><link rel="stylesheet" href="egypt-school-integrated.css?v=7"><link rel="stylesheet" href="egypt-school-math-adventure.css?v=4"><link rel="stylesheet" href="egypt-natalya-portal.css?v=1"></head>
 <body>
 <main>
 <header><a class="nav" href="egypt-motion-temple.html">← Храм ибиса</a><h1>Египетская школа</h1><a class="nav" href="index.html">⌂ Карта</a></header>
@@ -111,6 +111,7 @@ header h1{font-size:clamp(18px,2.1vw,28px);font-weight:normal;margin:0;text-alig
   <button class="door" id="schoolGoMath" data-room="math" type="button" data-tivvig-sound="manual"><span class="seal">◈</span>МатематиКатя<span class="stamp" id="schoolStampMath" hidden>✓</span></button>
   <button class="door" id="schoolGoWriting" data-room="writing" type="button" data-tivvig-sound="manual"><span class="seal">☾</span>Злая Уэнсдей<span class="stamp" id="schoolStampWriting" hidden>✓</span></button>
   <button class="door" id="schoolGoReading" data-room="reading" type="button" data-tivvig-sound="manual"><span class="seal">✿</span>Миссис Пухлис<span class="stamp" id="schoolStampReading" hidden>✓</span></button>
+  <a class="school-natalya-entry" id="schoolNatalyaEntry" href="egypt-natalya-prison.html" aria-label="Наталья, четвёртая учительница, пока в плену у Апопа">Наталья<small>В плену у Апопа</small></a>
   <span id="hallHint">Нажми на имя учительницы</span>
  </div>
  <div class="room" id="schoolRoom" hidden>
@@ -136,7 +137,7 @@ header h1{font-size:clamp(18px,2.1vw,28px);font-weight:normal;margin:0;text-alig
   <div class="teacher-figure" id="schoolTeacherFigure" data-mood="neutral" role="img" aria-label="Учительница реагирует на ответ"><img id="schoolTeacherImg" src="images/egypt-school-math-neutral.webp" alt=""><span class="reaction" id="schoolReaction" aria-hidden="true"></span></div>
   <div class="room-lada" id="schoolRoomLada" role="img" aria-label="Лада"><img src="images/lada-cutout.webp" alt=""><img data-outfit-layer hidden alt=""></div>
  </div>
- <div class="complete-cover" id="schoolEnding" hidden><div class="complete-card"><h2>Диплом Лады!</h2><img src="images/egypt-school-diploma.svg" alt="Золотой школьный диплом"><p>Все три учительницы гордятся тобой!</p><div class="complete-actions"><button id="schoolAgain" type="button">В школу ещё раз</button><a href="collection.html">В коллекцию →</a><a href="egypt-zoo.html">🐾 В зоопарк Нафири →</a></div></div></div>
+ <div class="complete-cover" id="schoolEnding" hidden><div class="complete-card"><h2>Диплом Лады!</h2><img src="images/egypt-school-diploma.svg" alt="Золотой школьный диплом"><p>Все три учительницы гордятся тобой!</p><div class="complete-actions"><button id="schoolAgain" type="button">В школу ещё раз</button><a href="collection.html">В коллекцию →</a><a href="egypt-zoo.html">🐾 В зоопарк Нафири →</a><a href="egypt-natalya-prison.html">Узнать о Наталье →</a></div></div></div>
 </section>
 <p id="gameConnection" role="status"></p>
 </main>
