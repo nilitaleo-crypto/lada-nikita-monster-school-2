@@ -63,6 +63,24 @@
       "caption": "Нильский крокодил отдыхает с открытой пастью",
       "fact": "Крокодил может раскрывать пасть, чтобы охладиться.",
       "source": "https://commons.wikimedia.org/wiki/File:Nile%20crocodile%20with%20jaws%20open.jpg"
+    },
+    "hippo-family": {
+      "filename": "Mother hippo with her baby.jpg",
+      "author": "Nash dvd",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Public_domain",
+      "caption": "Бегемотиха с детёнышем в воде",
+      "fact": "Маленькие бегемоты держатся рядом с матерью.",
+      "source": "https://commons.wikimedia.org/wiki/File:Mother_hippo_with_her_baby.jpg"
+    },
+    "hippo-mouth": {
+      "filename": "Hippo mouth opening.jpg",
+      "author": "Jon Connell",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "caption": "Бегемот широко открыл пасть",
+      "fact": "Бегемоты могут раскрывать пасть очень широко.",
+      "source": "https://commons.wikimedia.org/wiki/File:Hippo_mouth_opening.jpg"
     }
   }
 }
