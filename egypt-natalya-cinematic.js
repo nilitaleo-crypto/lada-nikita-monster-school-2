@@ -4,7 +4,6 @@
 const $=id=>document.getElementById(id);
 const ASSET=window.TivvigNatalyaV3||{};
 const AI=window.TivvigNatalyaAI||{};
-const EXTRA=window.TivvigNatalyaAIExtra||{};
 const BG={
  snow:[1,2,3,4].map(i=>'images/nat-snow-'+i+'.webp'),
  oldFresco:'images/nat-fresco-verbs-a.webp',
