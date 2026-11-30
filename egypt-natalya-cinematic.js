@@ -34,6 +34,23 @@ const THINGS=[
  {name:'Лыжи',x:83,y:70,w:18,h:32},
  {name:'Ластик',x:75,y:84,w:13,h:12}
 ];
+const CLEAN_FLOOR=[
+ {x:14,y:90},{x:50,y:61},{x:50,y:89},{x:50,y:90},{x:53,y:90},
+ {x:54,y:89},{x:72,y:35},{x:53,y:66},{x:63,y:90},{x:56,y:89}
+];
+function coverCollected(canvas,spot,index,src){
+ const sample=CLEAN_FLOOR[index]||{x:50,y:80};
+ const pad=1.6;
+ const W=Math.min(100,spot.w+2*pad),H=Math.min(100,spot.h+2*pad);
+ const target=el('div','nat-object-cleared',canvas);
+ Object.assign(target.style,{
+  left:(spot.x-W/2)+'%',top:(spot.y-H/2)+'%',width:W+'%',height:H+'%',
+  backgroundImage:'url("'+src+'")',backgroundRepeat:'no-repeat',
+  backgroundSize:(10000/W)+'% '+(10000/H)+'%',
+  backgroundPosition:((sample.x-W/2)/(100-W)*100)+'% '+((sample.y-H/2)/(100-H)*100)+'%'
+ });
+ return target;
+}
 const FRESCO=[
  // Each of the first eight images depicts the EXACT corresponding action.
  ...Array.from({length:8},(_,i)=>({
@@ -100,8 +117,10 @@ function panel(canvas,src,spot,cls){
  veil(canvas);
  return crop(canvas,src,spot,'nat-single-panel '+(cls||''));
 }
-function flyIntoChest(canvas,spot,src){
+function flyIntoChest(canvas,spot,src,index){
  const shard=crop(canvas,src,spot,'nat-flying-item');
+ shard.style.maskImage='radial-gradient(ellipse,black 44%,transparent 77%)';
+ shard.style.webkitMaskImage='radial-gradient(ellipse,black 44%,transparent 77%)';
  Object.assign(shard.style,{
   left:(spot.x-spot.w/2)+'%',top:(spot.y-spot.h/2)+'%',
   width:spot.w+'%',height:spot.h+'%'
@@ -114,8 +133,8 @@ function flyIntoChest(canvas,spot,src){
    {transform:'translate('+dx*.5+'px,'+(dy-55)+'px) scale(.83) rotate(-8deg)',opacity:1,offset:.55},
    {transform:'translate('+dx+'px,'+dy+'px) scale(.13) rotate(12deg)',opacity:0}
   ],{duration:930,easing:'cubic-bezier(.22,.7,.24,1)',fill:'forwards'});
-  a.onfinish=()=>shard.remove();
- }else{shard.style.opacity='0';setTimeout(()=>shard.remove(),950);}
+  a.onfinish=()=>{shard.remove();coverCollected(canvas,spot,index,src);};
+ }else{shard.style.opacity='0';setTimeout(()=>{shard.remove();coverCollected(canvas,spot,index,src);},950);}
  const chest=canvas.querySelector('#natTreasureChest');
  chest?.classList.add('is-activated');
  setTimeout(()=>chest?.classList.remove('is-activated'),900);
@@ -151,20 +170,16 @@ function render({level,step,quest,art,hero,item,command}){
   });
   frame.setAttribute('aria-hidden','true');command.textContent=item.instruction;
  }else if(level===1){
-  // Collect one familiar object at a time; completed items fade from the floor.
-  for(let i=0;i<step;i++){
-   const p=THINGS[i];
-   const mask=el('div','nat-object-collected',canvas);
-   Object.assign(mask.style,{left:(p.x-p.w/2)+'%',top:(p.y-p.h/2)+'%',
-    width:p.w+'%',height:p.h+'%'});
-  }
+  // Completed objects are gone from the source scene, replaced by
+  // feather-blended floor texture rather than any solid covering rectangles.
+  for(let i=0;i<step;i++)coverCollected(canvas,THINGS[i],i,src);
   THINGS.forEach((p,i)=>{
    if(i<step)return;
    zone(canvas,'natTreasure'+i,p,'Найти предмет: '+p.name,i===step,node=>{
     const good=i===step;
     putMessage(canvas,node,good?'Верно! '+item[2]:'Нужен другой предмет.',good);
     if(good&&!node.dataset.packed){
-     node.dataset.packed='true';flyIntoChest(canvas,p,src);
+     node.dataset.packed='true';flyIntoChest(canvas,p,src,i);
     }
    });
   });
