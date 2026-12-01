@@ -1,124 +1,251 @@
-/* Тиввиг: МатематиКатя в доисторическом парке.
-   Stable HTML button IDs, deterministic tasks and no randomness: the co-op Firebase
-   click stream can rebuild the same state on desktop and tablet after reconnect. */
+/* Тиввиг — математическая школа динозавров. Stable IDs and deterministic state:
+   shared Firebase replay on tablet/PC can reconstruct every step from button clicks.
+   11–20: counting/ordering only. Addition/subtraction/comparison: within 10. */
 (()=>{
 'use strict';
-const $=id=>document.getElementById(id), stage=$('stage'),zones=$('zones');
+const $=id=>document.getElementById(id),stage=$('stage'),zones=$('zones');
 if(!stage||!zones||window.TivvigDinoMath)return;
-const path='images/dino-school/';
+const asset='images/dino-school/';
 const dinos=['dino-green-dab','dino-orange','dino-blue','dino-green-shout','dino-gray','dino-purple','dino-pink','dino-red-wings','dino-spino','dino-happy'];
-const backgrounds=['dino-meadow','dino-compare','dino-bridge','dino-berries','dino-cave','dino-parade'];
-// Warm the remaining environments and reusable sprite images without blocking the lesson.
-const warmed=[];for(const key of backgrounds){const img=new Image();img.decoding='async';img.src=path+key+'.webp';warmed.push(img)}
-for(const key of dinos){const img=new Image();img.decoding='async';img.src=path+key+'.webp';warmed.push(img)}
-const labels=['Перепись малышей','Сравни две стаи','Пропущенные числа','Ягоды на завтрак','Пещера следов','Большой парад'];
-const prompts=['Нажимай на динозавриков и считай','8 и 6 — поставь знак','Какие числа пропущены?','Сначала посмотри в обе корзины','9 − 3 = ?','Сколько динозавров в каждой команде?'];
-const positions=Array.from({length:20},(_,i)=>({x:34+(i%5)*12.2+(Math.floor(i/5)%2)*1.3,y:26+Math.floor(i/5)*17.5+(i%2)*1.5}));
-let lesson=0,sub=0,solved=false,counted=new Set(),picked=new Set(),wrongKey='';
-function sound(type){try{window.TivvigHadesSounds?.play(type)}catch{}}
+const scenes=[
+ {bg:'dino-meadow',title:'Сосчитай всех двадцать маленьких динозавров!',baked:false},
+ {bg:'dino-compare',title:'Слева 8, справа 6. Какой знак на камне?',baked:true},
+ {bg:'dino-bridge',title:'Помоги восстановить каменную тропу: найди 14',baked:true},
+ {bg:'dino-berries',title:'Загляни в обе корзины с ягодами',baked:true},
+ {bg:'dino-cave',title:'По тропе убежали три динозавра. Найди их следы',baked:true},
+ {bg:'dino-eggs',title:'В гнёздах 3 и 5 яиц. Какой знак подходит?',baked:true},
+ {bg:'dino-runaways',title:'Семь малышей играют. Отправь двух за куст!',baked:false},
+ {bg:'dino-parade',title:'Парад: проверь обе команды по пять динозавров',baked:true}
+];
+const spots20=Array.from({length:20},(_,i)=>({x:34+(i%5)*12.65+(Math.floor(i/5)%2)*.65,y:42+Math.floor(i/5)*11.4+(i%2)*.3}));
+const spots7=[{x:39,y:60},{x:50,y:59},{x:61,y:60},{x:73,y:60},{x:45,y:77},{x:57,y:77},{x:70,y:77}];
+let lesson=0,sub=0,solved=false,seen=new Set(),picked=new Set(),wrongKey='',finished=false;
+const clip=(v,a,b)=>Math.max(a,Math.min(b,v));
+const audioUrls=[
+ 'https://sfxmint.com/dl/dinosaur-roar-03.mp3', // CC0 kids cartoon roar
+ 'https://sfxmint.com/dl/dinosaur-roar-08.mp3', // CC0 short wet snarl
+ 'https://sfxmint.com/dl/dinosaur-roar-09.mp3', // CC0 snort
+ 'https://sfxmint.com/dl/cartoon-squeak-04.mp3'  // CC0 short squeak
+];
+let audioContext=null,audioEnabled=true,audioReady=false,soundButtonUsed=false,voiceTick=0;
+const audioPool=audioUrls.map(url=>{const a=new Audio();a.preload='none';a.src=url;return a});
+function unlockAudio(){
+ try{
+  if(!audioContext)audioContext=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+  audioReady=true;
+ }catch{}
+}
+// An actual user touch on EACH device is necessary for iPad Safari audio.
+// The Firebase room mirrors clicks, but mirrored clicks alone cannot unlock audio.
+window.addEventListener('pointerdown',e=>{if(e.isTrusted)unlockAudio()},{capture:true,passive:true});
+function fallbackChirp(index=0){
+ if(!audioContext||audioContext.state!=='running'||!audioEnabled)return;
+ try{
+  const t=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();
+  osc.type=index%2?'triangle':'sawtooth';
+  osc.frequency.setValueAtTime(index%3===0?195:460,t);
+  osc.frequency.exponentialRampToValueAtTime(index%3===0?72:210,t+.2);
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.10,t+.02);gain.gain.exponentialRampToValueAtTime(.0001,t+.28);
+  osc.connect(gain);gain.connect(audioContext.destination);osc.start(t);osc.stop(t+.3);
+ }catch{}
+}
+function dinoVoice(index=0){
+ if(!audioEnabled)return;
+ const kind=Math.abs(index)%4;
+ try{
+  const base=audioPool[kind],clipAudio=base.cloneNode();
+  clipAudio.volume=kind===0?.22:kind===3?.22:.14;
+  clipAudio.playbackRate=kind===0?clip(1.18+(index%5)*.12,.8,1.9):kind===1?1.42:kind===2?1.06:1.0;
+  const p=clipAudio.play();if(p&&p.catch)p.catch(()=>fallbackChirp(index));
+ }catch{fallbackChirp(index)}
+}
+function tapSound(){fallbackChirp(++voiceTick)}
 function dress(){try{window.TivvigWardrobe?.equip($('ladaWrap'))}catch{}}
-function setFeedback(message){$('sceneFeedback').textContent=message||''}
-function point(el,x,y,w,h){el.style.left=x+'%';el.style.top=y+'%';el.style.width=w+'%';el.style.height=h+'%';return el;}
-function button(id,cls,x,y,w,h,text,fn){
- const el=document.createElement('button');el.type='button';el.id=id;el.className=cls;
- el.setAttribute('aria-label',text);el.title=text;point(el,x,y,w,h);el.addEventListener('click',fn);zones.append(el);return el;
+function feedback(text){$('sceneFeedback').textContent=text||''}
+function pt(el,x,y,w,h){el.style.left=x+'%';el.style.top=y+'%';el.style.width=w+'%';el.style.height=h+'%';return el}
+function zone(id,x,y,w,h,label,fn,cls='hotspot'){
+ const b=document.createElement('button');b.id=id;b.type='button';b.className=cls;
+ b.setAttribute('aria-label',label);b.title='';pt(b,x,y,w,h);b.addEventListener('click',fn);zones.append(b);return b;
 }
-function stone(id,value,x,y,fn,opts={}){
- const b=button(id,'stone'+(wrongKey===id?' is-wrong':''),x,y,opts.w||8.8,opts.h||10.2,String(value),fn);
- b.textContent=String(value);return b;
+function stamp(id,x,y,text,cls='stamp'){
+ const el=document.createElement('span');el.id=id;el.className=cls;el.textContent=String(text);pt(el,x,y,9,12);zones.append(el);return el;
 }
-function spot(id,x,y,w,h,label,fn){return button(id,'spot spot--hit',x,y,w,h,label,fn)}
-function complete(msg){solved=true;setFeedback(msg||'Получилось!');sound('success'); $('dinoNext').hidden=false;$('dinoSkip').hidden=true}
-function fail(id,msg){wrongKey=id;setFeedback(msg||'Попробуй ещё — динозавры тебе помогут.');sound('wrong');const el=$(id);if(el){el.classList.remove('is-wrong');void el.offsetWidth;el.classList.add('is-wrong')}}
+function sparkle(id,x,y){const el=stamp(id,x,y,'✦','sparkle');el.setAttribute('aria-hidden','true')}
+function win(message){if(solved)return;solved=true;feedback(message||'Отлично!');
+ $('dinoNext').hidden=false;$('dinoSkip').hidden=true;dinoVoice(lesson);}
+function fail(id,message){wrongKey=id;feedback(message||'Попробуй ещё раз.');dinoVoice(2);const el=$(id);
+ if(el){el.classList.remove('is-wrong');void el.offsetWidth;el.classList.add('is-wrong')}
+}
+function resetScene(){sub=0;solved=false;seen.clear();picked.clear();wrongKey='';feedback('')}
 function draw(){
- stage.dataset.lesson=String(lesson);$('bg').src=path+backgrounds[lesson]+'.webp';$('bg').alt=labels[lesson];
- $('progressLabel').textContent=(lesson+1)+' / 6';$('prompt').textContent=prompts[lesson];
- $('dinoNext').hidden=!solved;$('dinoNext').textContent=lesson===5?'Завершить →':'Дальше →';$('dinoSkip').hidden=solved;
- $('counter').hidden=lesson!==0;zones.replaceChildren();$('endScreen').hidden=true;
- if(lesson===0)drawCount();else if(lesson===1)drawCompare();else if(lesson===2)drawBridge();else if(lesson===3)drawBerries();else if(lesson===4)drawCave();else if(lesson===5)drawParade();
+ const scene=scenes[lesson];stage.dataset.lesson=String(lesson);stage.dataset.baked=scene.baked?'true':'false';
+ $('bg').src=asset+scene.bg+'.webp';$('bg').alt=scene.title;
+ $('prompt').textContent=scene.title;
+ $('progressLabel').textContent=(lesson+1)+' / '+scenes.length;
+ $('dinoNext').hidden=!solved;$('dinoNext').textContent=lesson===scenes.length-1?'Завершить →':'Дальше →';
+ $('dinoSkip').hidden=solved;
+ $('counter').hidden=true;zones.replaceChildren();$('endScreen').hidden=!finished;
+ if(lesson===0)drawCount();
+ else if(lesson===1)drawCompare();
+ else if(lesson===2)drawBridge();
+ else if(lesson===3)drawBerries();
+ else if(lesson===4)drawCave();
+ else if(lesson===5)drawEggs();
+ else if(lesson===6)drawRunaways();
+ else if(lesson===7)drawParade();
+}
+function countDino(id,idx,x,y,w,h,onClick,selected=false){
+ const b=zone(id,x,y,w,h,'Маленький динозавр '+(idx+1),onClick,'count-dino'+(selected?' is-found':''));
+ const img=document.createElement('img');img.src=asset+dinos[idx%dinos.length]+'.webp';img.alt='';img.draggable=false;
+ const mark=document.createElement('span');mark.className='foundNumber';mark.textContent=String([...seen].indexOf(idx)+1);
+ b.append(img,mark);if(selected)b.disabled=true;
+ return b;
 }
 function drawCount(){
- $('counter').textContent=counted.size+' / 20';
+ $('counter').hidden=false;$('counter').textContent=seen.size+' / 20';
  for(let i=0;i<20;i++){
-   const p=positions[i];const el=button('dinoCount'+i,'spot spot--dino'+(counted.has(i)?' is-found':''),p.x,p.y,9.3,17,'Динозавр '+(i+1),()=>{
-     if(solved||counted.has(i))return;counted.add(i);sound('tap');setFeedback('Посчитано: '+counted.size);draw();
-     if(counted.size===20)setFeedback('Все найдены! Сколько динозавров?');
-   });
-   const img=document.createElement('img');img.src=path+dinos[(i*7)%dinos.length]+'.webp';img.alt='';img.draggable=false;
-   const number=document.createElement('span');number.className='foundNumber';number.textContent=String([...counted].indexOf(i)+1);
-   el.append(img,number);if(counted.has(i))el.disabled=true;
+  const p=spots20[i];countDino('dinoCount'+i,i,p.x,p.y,7.7,11.7,()=>{
+   if(solved||seen.has(i))return;seen.add(i);dinoVoice(i);
+   feedback(seen.size===20?'Все нашли свои номера. Сколько их всего?':'Уже '+seen.size);
+   draw();
+  },seen.has(i));
  }
- if(counted.size===20){$('prompt').textContent='Сколько всего динозавров?';[18,20,21].forEach((n,i)=>stone('dinoTotal'+n,n,42+i*15.7,89,()=>{
-    if(solved)return;if(n===20)complete('Верно! Всего 20 весёлых динозавров.');else fail('dinoTotal'+n,'Пересчитай тех, кого отметила.');
- },{w:12}));}
+ if(seen.size===20){$('prompt').textContent='Сколько маленьких динозавров?';
+  [18,20,21].forEach((n,i)=>zone('dinoTotal'+n,48+i*13,88,9,15,'Ответ '+n,()=>{
+   if(solved)return;if(n===20){win('Двадцать! Теперь идём сравнивать стаи.');sparkle('doneCount',60,75)}
+   else fail('dinoTotal'+n,'Пересчитай номера на динозавриках.');
+  },'egg-choice')); 
+  // Number text belongs to the eggs themselves, never to extra floating buttons.
+  [18,20,21].forEach(n=>{const b=$('dinoTotal'+n);if(b)b.textContent=String(n)});
+ }
 }
 function drawCompare(){
- if(sub===0){$('prompt').textContent='8 и 6 — поставь знак';['>','<','='].forEach((s,i)=>spot('dinoSign'+i,44.5+i*17.1,87,15.5,19,'Выбрать знак '+s,()=>{
-   if(solved)return;if(i!==0){fail('dinoSign'+i,'8 больше, чем 6. Попробуй знак ещё раз.');return}
-   sub=1;wrongKey='';sound('success');setFeedback('8 больше 6. А на сколько?');draw();
- }));}
- else{$('prompt').textContent='На сколько 8 больше 6?';[1,2,3].forEach((n,i)=>stone('dinoDifference'+n,n,43+i*17,87,()=>{
-   if(solved)return;if(n===2)complete('Правильно! Восемь больше шести на два.');else fail('dinoDifference'+n,'Составь пары: двое останутся без пары.');
- },{w:11}));}
+ if(sub===0){$('prompt').textContent='8 динозавров и 6. Выбери знак на камне';
+  [['>',44.9],['<',62.0],['=',78.3]].forEach(([s,x],i)=>{
+   zone('dinoSign'+i,x,91,13.2,16.5,'Камень со знаком '+s,()=>{
+    if(solved)return;if(i!==0){fail('dinoSign'+i,'Слева больше: восемь больше шести.');return;}
+    sub=1;dinoVoice(1);feedback('8 больше 6. Найди двух малышей без пары!');draw();
+   });
+  });
+ }else{
+  $('prompt').textContent='Нажми на двух динозавров слева без пары';
+  [{x:40,y:69},{x:43,y:82}].forEach((p,i)=>{
+   const id='dinoExtra'+i;const b=zone(id,p.x,p.y,9.5,13,'Лишний динозавр '+(i+1),()=>{
+    if(solved||picked.has(i))return;picked.add(i);dinoVoice(i);draw();
+    if(picked.size===2){win('8 больше 6 на 2: два малыша остались без пары.');sparkle('compareSpark',52,65)}
+   }); if(picked.has(i)){b.classList.add('is-selected');b.disabled=true}
+  });
+ }
 }
 function drawBridge(){
- const correct=sub===0?14:17;
- $('prompt').textContent=sub===0?'Какое число идёт после 13?':'Какое число идёт после 16?';
- if(sub>0){const a=document.createElement('div');a.className='stamp';point(a,51.8,46.3,7,9);a.textContent='14';zones.append(a)}
- if(solved){const a=document.createElement('div');a.className='stamp';point(a,70,28,7,9);a.textContent='17';zones.append(a)}
+ const target=sub===0?14:17;
+ $('prompt').textContent=solved?'Два потерянных числа вернулись на камни!':'На тропе пропущено '+target+'. Нажми яйцо с этим числом';
+ if(sub>0)stamp('bridge14',52.7,43.5,'14');if(solved)stamp('bridge17',72.6,34.5,'17');
  [14,17].forEach((n,i)=>{
-   const el=spot('dinoEgg'+n,i===0?41.9:53.4,87,13.4,20,'Яйцо с числом '+n,()=>{
-      if(solved)return;
-      if(n!==correct){fail('dinoEgg'+n,'Посмотри на соседние камни.');return}
-      if(sub===0){sub=1;wrongKey='';sound('success');setFeedback('14 найдено. Ищем следующее число.');draw()}
-      else{complete('14 и 17 вернулись на свои места!');draw()}
-   });
-   if((sub>0&&n===14)||solved)el.classList.add('touched');
+  const x=i===0?43.7:55.5;const b=zone('dinoEgg'+n,x,88,9.9,16.2,'Яйцо '+n,()=>{
+   if(solved)return;
+   if(n!==target){fail('dinoEgg'+n,'Соседние камни подскажут число.');return;}
+   if(sub===0){sub=1;dinoVoice(n);feedback('14 на месте. Ищем семнадцать.');draw()}
+   else{win('14 и 17 вернулись на числовую тропу!');draw()}
+  });if(sub>0&&n===14)b.classList.add('is-selected');
  });
 }
 function drawBerries(){
- if(sub===0){$('prompt').textContent='Нажми на обе корзины';[[42,45],[68.5,44]].forEach(([x,y],i)=>{
-   const e=spot('dinoBasket'+i,x,y,17,25,'Корзина '+(i+1),()=>{
-     if(picked.has(i)||solved)return;picked.add(i);sound('tap');setFeedback('Корзин осмотрено: '+picked.size+' / 2');
-     if(picked.size===2){sub=1;setFeedback('Три ягодки и ещё четыре. Сколько всего?');sound('success')};draw();
-   });if(picked.has(i))e.classList.add('touched');
- });}
- else{$('prompt').textContent='3 + 4 = ?';[6,7,8].forEach((n,i)=>spot('dinoBerry'+n,40.4+i*16.3,87,14.4,23,'Ответ '+n,()=>{
-   if(solved)return;if(n===7)complete('Семь ягод! Три и четыре — это семь.');else fail('dinoBerry'+n,'Пересчитай ягодки в обеих корзинах.');
- }));}
+ if(sub===0){$('prompt').textContent='Дотронься до двух корзинок: 3 и 4 ягоды';
+  [{x:41.6,y:42.0},{x:66.7,y:41.3}].forEach((p,i)=>{
+   const b=zone('dinoBasket'+i,p.x,p.y,12.5,20,'Корзина динозавра '+(i+1),()=>{
+    if(solved||picked.has(i))return;picked.add(i);dinoVoice(i);draw();
+    if(picked.size===2){sub=1;feedback('Три и четыре. Найди итоговый камень!');draw()}
+   });if(picked.has(i))b.classList.add('is-selected');
+  });
+ }else{
+  $('prompt').textContent='На пеньке 3 + 4. Нажми камень с ответом';
+  [6,7,8].forEach((n,i)=>zone('dinoBerry'+n,39.2+i*16.9,91,13.7,14.2,'Камень '+n,()=>{
+   if(solved)return;if(n!==7)fail('dinoBerry'+n,'Три в одной корзине, четыре в другой — пересчитай.');
+   else{win('3 + 4 = 7. Семь ягод для малышей!');sparkle('berrySpark',55.8,73)}
+  }));
+ }
 }
 function drawCave(){
- $('prompt').textContent=sub===0?'9 − 3 = ?':'Если ещё один убежит, сколько останется?';
- const options=sub===0?[5,6,7]:[4,5,6];
- options.forEach((n,i)=>{
-   const x=40+i*16.5;
-   const cb=()=>{
-      if(solved)return;
-      const ok=sub===0?6:5;
-      if(n!==ok){fail('dinoCave'+i,'Посчитай, сколько динозавров осталось.');return}
-      if(sub===0){sub=1;wrongKey='';sound('success');setFeedback('Осталось 6. Ещё один убежал — сколько теперь?');draw()}
-      else complete('Верно! 9 − 3 = 6, потом 6 − 1 = 5.');
-   };
-   if(sub===0)spot('dinoCave'+i,x,86.2,14.1,20,'Ответ '+n,cb);
-   else stone('dinoCave'+i,n,x,86,cb,{w:11});
+ if(sub===0){$('prompt').textContent='Найди три отпечатка лап на дорожке';
+  [{x:66.7,y:72.4},{x:71.1,y:66.7},{x:75.4,y:61.8}].forEach((p,i)=>{
+   const b=zone('dinoFoot'+i,p.x,p.y,8,11,'След убежавшего динозавра '+(i+1),()=>{
+    if(solved||picked.has(i))return;picked.add(i);dinoVoice(i);draw();
+    if(picked.size===3){sub=1;feedback('Трое убежали. Сколько осталось от девяти?');draw()}
+   });if(picked.has(i))b.classList.add('is-selected');
+  });
+ }else{
+  $('prompt').textContent='9 − 3 = ? Нажми правильный камень';
+  [5,6,7].forEach((n,i)=>zone('dinoCave'+n,39.3+i*16.5,90.2,13.2,15.3,'Камень '+n,()=>{
+   if(solved)return;
+   if(n!==6)fail('dinoCave'+n,'Девять минус три: пересчитай оставшихся.');
+   else{win('9 − 3 = 6. Шесть динозавров остались!');sparkle('caveSpark',55,73)}
+  }));
+ }
+}
+function drawEggs(){
+ if(sub===0){$('prompt').textContent='Сравни гнёзда: 3 яйца и 5 яиц';
+  [['<',45.0],['=',58.7],['>',70.8]].forEach(([s,x],i)=>zone('dinoNestSign'+i,x,88.6,7.8,12,'Знак '+s,()=>{
+   if(solved)return;
+   if(i!==0){fail('dinoNestSign'+i,'В левом гнезде три, в правом — пять.');return;}
+   sub=1;dinoVoice(1);feedback('Три меньше пяти. Как сделать поровну?');draw();
+  }));
+ }else{
+  $('prompt').textContent='Переложи ОДНО яйцо из правого гнезда в левое';
+  const b=zone('dinoMoveEgg',65.6,77,15,18,'Перенести одно яйцо справа налево',()=>{
+   if(solved)return;sub=2;dinoVoice(0);win('Теперь в обоих гнёздах по 4 яйца!');draw();
+  });
+  if(solved){b.hidden=true;stamp('eggLeftLabel',43.2,70,'4');stamp('eggRightLabel',73.8,69,'4');
+    const egg=document.createElement('span');egg.className='moving-egg';pt(egg,49.4,73.8,3.4,7.4);zones.append(egg);
+  }
+ }
+}
+function drawRunaways(){
+ $('counter').hidden=false;$('counter').textContent=(7-seen.size)+' / 7';
+ $('prompt').textContent=solved?'Семь минус два — осталось пять!':'Нажми на любых двух малышей, чтобы они спрятались';
+ spots7.forEach((p,i)=>{
+  if(seen.has(i))return;
+  countDino('dinoRun'+i,i,p.x,p.y,9.2,17,()=>{
+   if(solved||seen.has(i))return;seen.add(i);dinoVoice(i);draw();
+   if(seen.size===2){win('7 − 2 = 5. Пять малышей осталось на поляне.');sparkle('runSpark',66,83)}
+  });
  });
 }
 function drawParade(){
- $('prompt').textContent='В двух командах поровну. Сколько в каждой?';
- [4,5,6].forEach((n,i)=>stone('dinoParade'+n,n,40+i*16.3,87,()=>{
-   if(solved)return;if(n===5)complete('Пять и пять — это десять! Парад начинается.');else fail('dinoParade'+n,'Раздели десятку на две равные части.');
- },{w:11}));
+ $('prompt').textContent='В каждой команде по 5. Проверь обе группы!';
+ [{x:44.3,y:64},{x:74.2,y:64}].forEach((p,i)=>{
+  const b=zone('dinoParadeTeam'+i,p.x,p.y,17.3,23,'Команда из пяти динозавров '+(i+1),()=>{
+   if(solved||picked.has(i))return;picked.add(i);dinoVoice(i);draw();
+   if(picked.size===2){win('Пять и пять — десять! Парад готов.');sparkle('paradeSpark',59,72)}
+  });if(picked.has(i))b.classList.add('is-selected');
+ });
 }
-function resetState(){lesson=0;sub=0;solved=false;counted=new Set();picked=new Set();wrongKey='';setFeedback('');draw();dress();}
 function next(){
- if(!solved)return;
- if(lesson===5){$('endScreen').hidden=false;$('dinoNext').hidden=true;$('dinoSkip').hidden=true;setFeedback('Отличная работа!');sound('finish');try{localStorage.setItem('tivvig_dino_math_completed_v1','yes')}catch{}return}
- lesson++;sub=0;solved=false;picked.clear();counted.clear();wrongKey='';setFeedback('');draw();sound('tap')
+ if(!solved||finished)return;
+ if(lesson===scenes.length-1){
+  finished=true;try{localStorage.setItem('tivvig_dino_math_completed_v1','yes')}catch{}
+  $('endScreen').hidden=false;$('dinoNext').hidden=true;$('dinoSkip').hidden=true;
+  feedback('Все восемь испытаний пройдены!');dinoVoice(0);return;
+ }
+ lesson++;resetScene();draw();dress();tapSound();
 }
-$('dinoSkip').addEventListener('click',()=>{if(solved)return;complete('Пропускаем и идём дальше.');});
+function restart(){lesson=0;finished=false;resetScene();draw();dress()}
 $('dinoNext').addEventListener('click',next);
-$('dinoRestart').addEventListener('click',resetState);
-window.addEventListener('pageshow',dress);window.addEventListener('tivvig-outfit-changed',dress);window.addEventListener('tivvig-inventory-changed',dress);
-window.TivvigDinoMath=Object.freeze({state:()=>({lesson,sub,solved,counted:counted.size,picked:[...picked]}),restart:resetState,next});
-resetState();
+$('dinoSkip').addEventListener('click',()=>{if(!solved&&!finished)win('Это испытание пропущено. Можно двигаться дальше.')});
+$('dinoRestart').addEventListener('click',restart);
+$('soundToggle').addEventListener('click',()=>{
+ unlockAudio();if(!soundButtonUsed){soundButtonUsed=true;audioEnabled=true;}else audioEnabled=!audioEnabled;
+ $('soundToggle').textContent=audioEnabled?'Звук ✓':'Звук ×';
+ $('soundToggle').setAttribute('aria-label',audioEnabled?'Выключить звуки':'Включить звуки');
+ if(audioEnabled)dinoVoice(0);
+});
+window.addEventListener('pageshow',dress);
+window.addEventListener('tivvig-outfit-changed',dress);
+window.addEventListener('tivvig-inventory-changed',dress);
+window.TivvigDinoMath=Object.freeze({
+ state:()=>({lesson,sub,solved,seen:[...seen],picked:[...picked],finished}),
+ restart,next,sceneCount:scenes.length,
+});
+restart();
 })();
