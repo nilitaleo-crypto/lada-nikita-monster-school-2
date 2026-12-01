@@ -144,9 +144,10 @@ function finishRound(){
  if(solved||finished)return;
  effectAt(lastTarget,'hit');audio(true);picked=[];wrongCount=0;round++;
  if(round>=scenes[scene].rounds.length){
-  solved=true;round=scenes[scene].rounds.length-1;paintScene();
-  feedback('Готово!','good');
-  $('caveNext').hidden=false;$('caveSkip').hidden=true;
+  // Advance in the same authoritative answer action on both devices.
+  solved=true;round=scenes[scene].rounds.length-1;
+  next();
+  if(!finished)feedback('','good');
  }else{paintScene();feedback('','good')}
 }
 function check(index,correct){
@@ -265,7 +266,7 @@ function paintScene(){
  $('sceneCount').textContent=(scene+1)+' / '+scenes.length;
  $('sceneTitle').textContent=scenes[scene].title.replace(/^\d+ · /,'');
  $('caveFinal').hidden=true;
- $('caveNext').hidden=!solved;$('caveSkip').hidden=solved;
+ $('caveNext').hidden=true;$('caveSkip').hidden=solved;
  zones.replaceChildren();
  updateRoundLights();
  if(solved){progressPrompt('');}else painters[scenes[scene].id]();
@@ -287,8 +288,7 @@ function next(){
 }
 function skip(){
  if(finished||solved)return;
- skipped=true;solved=true;clearEffects();paintScene();feedback('','neutral');
- $('caveNext').hidden=false;$('caveSkip').hidden=true;
+ skipped=true;solved=true;next();
 }
 function restart(){scene=0;finished=false;preloadedRoom=-1;$('caveRounds').hidden=false;$('caveSound').hidden=false;clearProgress();paintScene();dress()}
 function dress(){try{window.TivvigWardrobe?.equip($('caveLada'))}catch{}}

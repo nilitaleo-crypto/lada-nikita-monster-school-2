@@ -33,7 +33,7 @@ async function test(browser,name,viewport){
   const srcs=[];
   for(let i=0;i<10;i++){
    const state=await page.evaluate(()=>TivvigDinoReading.state());
-   assert.equal(state.scene,i,'Scene changed without next');
+   assert.equal(state.scene,i,'Auto-advance did not enter expected scene');
    assert.equal(await page.locator('#caveStage').getAttribute('data-scene'),String(i));
    const svg=await page.locator('#caveBackdrop').evaluate(async img=>{
     await img.decode();return {src:img.src,ok:img.complete&&img.naturalWidth>=1400&&img.naturalHeight>=900};
@@ -53,7 +53,7 @@ async function test(browser,name,viewport){
     assert.equal(await page.evaluate(()=>TivvigDinoReading.state().round),0);
    }
    let n=0;
-   while(!(await page.evaluate(()=>TivvigDinoReading.state().solved))){
+   while(await page.evaluate(i=>{const s=TivvigDinoReading.state();return s.scene===i&&!s.finished},i)){
     if(n++>12)throw Error('Scene '+i+' never completes');
     const task=await page.evaluate(()=>TivvigDinoReading.task());
     if(i===1){
@@ -88,18 +88,15 @@ async function test(browser,name,viewport){
      await b.click();
     }
    }
-   assert.equal(await page.locator('#caveNext').isVisible(),true,'No next button for scene '+i);
-   assert.equal(await page.locator('#caveZones button:not(:disabled)').count(),0,'Solved scene still accepts answers');
-   assert.equal(await page.locator('#caveZones > *').count(),0,'Completed room repeats previous task');
-   assert.equal(await page.locator('#scenePrompt').textContent(),'','Completed room repeats prompt');
-   assert.equal(await page.locator('#caveRounds .lit').count(),3,'Room progress incomplete');
-   assert.equal(await page.locator('#caveStage').getAttribute('data-solved'),'true');
-   assert.equal(await page.locator('#caveSkip').isHidden(),true,'Skip overlaps next');
-   const stage=await page.locator('#caveStage').boundingBox();
-   const next=await page.locator('#caveNext').boundingBox();
-   assert(next.x>=stage.x&&next.x+next.width<=stage.x+stage.width+2,'Next button outside scene');
-   assert(next.y>=stage.y&&next.y+next.height<=stage.y+stage.height+2,'Next below scene');
-   await page.locator('#caveNext').click();
+   const completed=await page.evaluate(()=>TivvigDinoReading.state());
+   assert.equal(await page.locator('#caveNext').isHidden(),true,'Manual next screen still appears');
+   if(i<9){
+    assert.equal(completed.scene,i+1,'Last answer did not automatically advance');
+    assert.equal(completed.round,0,'Next room did not reset');
+    assert.equal(await page.locator('#caveRounds .lit').count(),0,'Old progress leaked into new room');
+    assert(await page.locator('#caveZones button').count()>0,'Next room is blank');
+    assert(await page.locator('#scenePrompt').textContent(),'Next room has no instruction');
+   }else assert(completed.finished,'Last answer did not automatically award completion');
   }
   assert.equal(new Set(srcs).size,10,'Scenes reuse the same background, contradicting art brief');
   assert.equal(await page.evaluate(()=>TivvigDinoReading.state().finished),true,'Ten scenes did not finish');
@@ -111,10 +108,10 @@ async function test(browser,name,viewport){
   await page.locator('#caveRestart').click();
   assert.equal(await page.evaluate(()=>TivvigDinoReading.state().scene),0,'Restart does not reset');
   await page.locator('#caveSkip').click();
-  assert.equal(await page.locator('#caveNext').isVisible(),true,'Skip cannot proceed');
+  assert.equal(await page.locator('#caveNext').isHidden(),true,'Skip unexpectedly requires another click');
   assert.equal(await page.locator('#caveRounds .lit').count(),0,'Skip incorrectly counted as three correct answers');
-  await page.locator('#caveNext').click();
   assert.equal(await page.evaluate(()=>TivvigDinoReading.state().scene),1);
+  assert(await page.locator('#caveZones button').count()>0,'Skip left an empty room');
   const actualWidth=await page.evaluate(()=>document.documentElement.scrollWidth);
   assert(actualWidth<=viewport.width+2,'Horizontal overflow on device');
   outcomes.push(name+' '+viewport.width+'x'+viewport.height);
@@ -145,9 +142,11 @@ async function replayCheck(browser){
   await replay('#readingChoice1');
   for(const f of frames())await f.waitForFunction(()=>TivvigDinoReading.state().round===2);
   await replay('#readingChoice2');
-  for(const f of frames())await f.waitForFunction(()=>TivvigDinoReading.state().solved);
+  for(const f of frames())await f.waitForFunction(()=>TivvigDinoReading.state().scene===1&&TivvigDinoReading.state().round===0);
+  // A legacy replayed Next must not advance the already-open second room.
   await replay('#caveNext');
-  for(const f of frames())await f.waitForFunction(()=>TivvigDinoReading.state().scene===1);
+  await replay('#readingChoice0');
+  for(const f of frames())await f.waitForFunction(()=>TivvigDinoReading.state().scene===1&&TivvigDinoReading.state().round===1);
   assert.deepEqual(await frames()[0].evaluate(()=>TivvigDinoReading.state()),await frames()[1].evaluate(()=>TivvigDinoReading.state()),'Room replay diverged');
  }finally{await ctx.close()}
 }
