@@ -117,7 +117,7 @@ function replayNext(){
  const task=replayQueue[0],el=elementFor(task.selector);
  // Older reading-room histories contain a manual Next action. Auto-advance
  // already consumed that transition; acknowledge the obsolete click without waiting.
- if(current==="dino-school-reading.html"&&task.selector==="#caveNext"&&document.getElementById("caveStage")?.dataset.readingBuild==="9"){
+ if(current==="dino-school-reading.html"&&task.selector==="#caveNext"&&Number(document.getElementById("caveStage")?.dataset.readingBuild)>=9){
    replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,70);return;
  }
  // Never replay a room-supplied CSS selector against arbitrary links/elements.

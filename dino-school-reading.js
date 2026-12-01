@@ -208,9 +208,9 @@ function decorateEggs(){
  progressPrompt('Найди рисунок');
 }
 function decoratePaint(){
- const r=rdata(),pos=[[47,48],[85,48],[47,73],[85,73]];
- writing(r.sound,66,55,14,15);
- r.icons.forEach((n,i)=>mark(n,...pos[i],17,22,i,()=>{
+ const r=rdata(),pos=[[48,43],[78,43],[48,73],[78,73]];
+ writing(r.sound,63,29,20,12,'emblem-letter');
+ r.icons.forEach((n,i)=>addButton(i,iconNames[n],...pos[i],15,22.5,'paint cave-emblem',n,()=>{
   if(picked.includes(i))return;
   if(!r.pair.includes(i)){wrong('Другой рисунок');return}
   picked.push(i);

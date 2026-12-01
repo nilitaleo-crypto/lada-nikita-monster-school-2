@@ -69,6 +69,14 @@ async function test(browser,name,viewport){
      const letters=await page.locator('.engraved-letter').evaluateAll(bs=>bs.map(b=>({x:b.style.left,y:b.style.top,bg:getComputedStyle(b).backgroundImage})));
      assert.deepEqual(letters,[{x:'44%',y:'68%',bg:'none'},{x:'63%',y:'68%',bg:'none'},{x:'82%',y:'68%',bg:'none'}],'Extra rock sprites or wrong stone positions');
     }
+    if(i===6){
+     const emblems=await page.locator('.cave-emblem').evaluateAll(bs=>bs.map(b=>{
+      const r=b.getBoundingClientRect(),im=b.querySelector('img').getBoundingClientRect(),style=getComputedStyle(b);
+      return {bg:style.backgroundImage,round:style.borderRadius,centered:Math.abs(r.x+r.width/2-im.x-im.width/2)<1&&Math.abs(r.y+r.height/2-im.y-im.height/2)<1};
+     }));
+     assert.equal(emblems.length,4,'Four contrast emblems required');
+     assert(emblems.every(b=>b.bg.includes('gradient')&&b.round==='50%'&&b.centered),'Emblems blend into background or drift');
+    }
     if(i===7){
      assert.deepEqual(task.a,['НОРА','ГОРА','ЛАПА'],'Gate words must match permanent background');
      assert.equal(task.ok,{mountain:1,burrow:0,paw:2}[task.icon]);
