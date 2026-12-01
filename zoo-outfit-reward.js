@@ -34,7 +34,15 @@ function finishedCount(){return flags.filter(granted).length;}
 function ready(){return flags.every(granted);}
 function ensureUnlocked(){
  if(!ready())return false;
- awardKey(PRIZE);
+ // Award only once. The first completed zoo visit puts the new costume on Lada.
+ // Subsequent visits must never override the outfit the child chose in wardrobe.
+ const firstAward=awardKey(PRIZE);
+ if(firstAward){
+  const selected='tivvig_outfit_selected_v1';
+  if(set(selected,'hippomath')){
+   window.dispatchEvent(new CustomEvent('tivvig-outfit-changed',{detail:{id:'hippomath'}}));
+  }
+ }
  syncPending();
  return true;
 }
