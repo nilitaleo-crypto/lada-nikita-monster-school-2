@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#244e39"><title>МатематиКатя · Динозавровая математика</title>
-<link rel="preload" as="image" href="images/dino-school/dino-meadow.webp">
+<link rel="preload" as="image" href="images/dino-school/dino-meadow-hq.webp">
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#fff9de;background:#174539}
 *{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:hidden;min-height:100%}
@@ -74,7 +74,7 @@ header a{color:#f8eabf;text-decoration:none;background:#1c5044;border:1px solid 
  .scene-sprite.fleeing{animation:fleeDino .68s ease-in both}
 @keyframes fleeDino{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(170%,-80%) scale(.48)}}
 @keyframes runBack{from{opacity:0;transform:translate(65%,-50%) scale(.72)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-.food-image{position:absolute;z-index:7;transform:translate(-50%,-50%);object-fit:cover;border-radius:46%;border:2px solid #d2b568;box-shadow:0 3px 8px #21392380;pointer-events:none}
+.food-image{position:absolute;z-index:7;transform:translate(-50%,-50%);object-fit:contain;filter:drop-shadow(0 3px 3px #35271399);pointer-events:none}
 .stone-digit,.rock-text,.nest-digit,.quiet-counter{position:absolute;z-index:9;transform:translate(-50%,-50%);display:grid;place-items:center;text-align:center;font-weight:900;pointer-events:none;color:#523522;text-shadow:0 1px 1px #ffedc3;line-height:1.08}
 .stone-digit{font-size:clamp(18px,2.4vw,33px)}
 .rock-text{font-size:clamp(15px,1.85vw,28px)}
@@ -93,10 +93,20 @@ header a{color:#f8eabf;text-decoration:none;background:#1c5044;border:1px solid 
 #stage[data-lesson="4"] #teacherWrap,#stage[data-lesson="5"] #teacherWrap{width:16%;left:0%;height:70%}
 #stage[data-lesson="4"] #ladaWrap,#stage[data-lesson="5"] #ladaWrap{width:9%;left:15%;height:40%}
 @media(max-width:950px){.rock-text{font-size:clamp(13px,2.5vw,21px)}#stage[data-lesson="1"] .rock-text{font-size:clamp(11px,2.0vw,18px)}}
+
+/* High-quality food illustrations sit in baskets; no detached, white-background stock photos. */
+.produce-basket{position:absolute;z-index:6;transform:translate(-50%,-50%);pointer-events:none;border-radius:46% 46% 43% 43%;border:5px ridge #986332;box-shadow:inset 0 -8px 10px #5c341d80,0 8px 12px #1826116b;
+ background:repeating-linear-gradient(8deg,#c98c4d 0 5px,#7a4b2a 6px 9px,#d8a660 10px 13px);}
+.egg-arrived{position:absolute;z-index:7;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 2px 3px #34251e9a);animation:arrive .35s ease-out both}
+.loose-egg{position:absolute;z-index:8;padding:0;border:0;display:grid;place-items:center;background:none;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 5px #352918ad);}
+.loose-egg img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+@keyframes arrive{from{opacity:.6;transform:translate(-50%,10%) scale(.8)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#stage[data-lesson="6"] #ladaWrap{display:block;left:28%;bottom:5%;height:37%;width:10%}
+#stage[data-lesson="6"] #sceneFeedback{top:10%}
 </style></head><body>
 <main><header><a href="egypt-school.html">← Школа</a><div>МатематиКатя · школа динозавров</div><a href="index.html">Карта</a></header>
-<div id="stageScroll"><section id="stage" data-lesson="0" data-baked="false" aria-label="Восемь математических игр со сквозной историей">
-<img id="bg" src="images/dino-school/dino-meadow.webp" alt="Доисторическая долина" draggable="false">
+<div id="stageScroll"><section id="stage" data-lesson="0" data-baked="false" aria-label="Восемь математических игр с динозаврами">
+<img id="bg" src="images/dino-school/dino-meadow-hq.webp" alt="Доисторическая долина" draggable="false">
 <div id="teacherWrap"><img src="images/dino-school/teacher-pink.webp" alt="МатематиКатя"></div>
 <div id="ladaWrap" role="img" aria-label="Лада"><img src="images/lada-cutout.webp" alt=""><img data-outfit-layer hidden alt=""></div>
 <div id="hud"><span id="prompt" aria-live="polite"></span><span id="progressLabel">1 / 8</span></div>
@@ -107,6 +117,6 @@ header a{color:#f8eabf;text-decoration:none;background:#1c5044;border:1px solid 
 </main>
 <script src="wardrobe.js?v=8" defer></script>
 <script src="game-registry.js?v=7" defer></script>
-<script src="dino-school-math.js?v=5" defer></script>
+<script src="dino-school-math.js?v=6" defer></script>
 <script src="world-coop-bridge.js?v=16" defer></script>
 </body></html>
