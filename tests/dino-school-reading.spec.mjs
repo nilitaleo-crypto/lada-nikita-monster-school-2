@@ -28,14 +28,19 @@ async function test(browser,name,viewport){
   const teacher=await page.locator('#puhlisFace').evaluate(i=>({ok:i.complete&&i.naturalWidth>600,src:i.getAttribute('src')}));
   assert(teacher.ok,'Original Puhlis model not loaded');
   assert.equal(teacher.src,'images/egypt-school-reading-neutral.webp','Do not swap Puhlis with an AI woman');
-  assert.equal(await page.locator('#puhlis .outfit').evaluate(i=>i.complete&&i.naturalWidth>600),true,'Prehistoric Puhlis outfit missing');
+  const cloak=await page.locator('#puhlis .outfit').evaluate(async i=>{
+   await i.decode();return {complete:i.complete,width:i.naturalWidth};
+  });
+  assert(cloak.complete&&cloak.width>600,'Prehistoric Puhlis outfit missing '+name+' '+viewport.width+'px '+JSON.stringify(cloak));
   assert.equal(await page.locator('#caveLada img[src="images/lada-cutout.webp"]').count(),1,'Original real Lada model missing');
   const srcs=[];
   for(let i=0;i<10;i++){
    const state=await page.evaluate(()=>TivvigDinoReading.state());
    assert.equal(state.scene,i,'Scene changed without next');
    assert.equal(await page.locator('#caveStage').getAttribute('data-scene'),String(i));
-   const svg=await page.locator('#caveBackdrop').evaluate(img=>({src:img.src,ok:img.complete&&img.naturalWidth>=1400&&img.naturalHeight>=900}));
+   const svg=await page.locator('#caveBackdrop').evaluate(async img=>{
+    await img.decode();return {src:img.src,ok:img.complete&&img.naturalWidth>=1400&&img.naturalHeight>=900};
+   });
    assert(svg.ok,'Scene '+i+' background is broken or low-resolution');
    srcs.push(svg.src);
    assert.equal(await page.locator('#caveFinal').isHidden(),true,'Final visible before completion');
@@ -67,7 +72,7 @@ async function test(browser,name,viewport){
   assert.equal(await page.evaluate(()=>TivvigDinoReading.state().finished),true,'Ten scenes did not finish');
   assert.equal(await page.locator('#caveFinal').isVisible(),true,'Finished mural missing');
   assert.equal(await page.evaluate(()=>localStorage.getItem('tivvig_reward_dino_reading_v1')),'unlocked','Reward not saved');
-  assert.equal(await page.locator('#caveFinal img').evaluate(i=>i.complete&&i.naturalWidth>=1000),true,'Final fresco image broken');
+  assert.equal(await page.locator('#caveFinal img').evaluate(async i=>{await i.decode();return i.naturalWidth>=1000}),true,'Final fresco image broken');
   assert.deepEqual(errors,[],'Uncaught browser exceptions');
   assert.deepEqual(missing,[],'Broken asset URLs');
   await page.locator('#caveRestart').click();
