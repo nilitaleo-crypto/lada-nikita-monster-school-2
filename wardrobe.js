@@ -21,7 +21,7 @@
     {id:'monankaka',name:'Доспехи ночных крыльев',description:'Кузница Вулкана в Дубовом квартале',src:'images/monankaka-armor.svg',available:'monankaka'},
     {id:'hecate',name:'Наряд Гекаты с лирой',description:'Книга Орфея и Эвридики',src:'images/hecate-lyre-costume-layer.webp',available:'hecate'},
     {id:'egyptMoon',name:'Лунная принцесса Нила',description:'Награда за «Ночную тайну Нила»',src:'images/lada-egypt-moon-dress-layer.webp',available:'egyptMoon'},
-    {id:'hippomath',name:'Наряд Бегематкатики',description:'Награда за семь вольеров зоопарка Нафири',src:'images/lada-hippomath-layer.webp',available:'hippomath'}
+    {id:'hippomath',name:'Наряд Бегематкатики',description:'Награда за семь вольеров зоопарка Нафири',src:'images/lada-hippomath-fitted.webp',available:'hippomath'}
   ];
   function get(key){try{return window.localStorage.getItem(key)}catch(e){return null}}
   function set(key,value){try{window.localStorage.setItem(key,value);return true}catch(e){return false}}
@@ -77,6 +77,24 @@
       });
     }
     if(img)img.style.zIndex='3';
+    // Some older scenes crop outfits below the chin; the hippo hood must remain visible.
+    img.style.clipPath=id==='hippomath'?'none':'';
+    // The fitted hippo garment has a real transparent face aperture.
+    // Restore Lada's original hands above the tunic instead of covering them.
+    let hands=container.querySelector('[data-outfit-hands]');
+    if(id==='hippomath'&&!hands){
+      hands=document.createElement('img');hands.setAttribute('data-outfit-hands','');
+      hands.setAttribute('aria-hidden','true');hands.alt='';hands.draggable=false;
+      hands.src='images/lada-cutout.webp';container.appendChild(hands);
+    }
+    if(hands){
+      hands.hidden=id!=='hippomath';
+      if(id==='hippomath')Object.assign(hands.style,{
+        position:'absolute',inset:'0',width:'100%',height:'100%',
+        objectFit:'contain',zIndex:'5',pointerEvents:'none',
+        clipPath:'ellipse(12% 8.5% at 50% 52.5%)'
+      });
+    }
     // Hecate's approved illustration has a transparent face aperture.
     // The existing real Lada cutout beneath it remains the face, not a replacement character.
     if(container.dataset.outfit!==id)container.dataset.outfit=id;
@@ -84,4 +102,14 @@
   function rememberChapter(){const status=checkUnlock();return status}
   window.TivvigWardrobe={CATALOG,CHAPTER,checkUnlock,isChapterComplete,unlocked,selected,select,equip,rememberChapter};
   checkUnlock();egyptMoonUnlocked();
+  // One-time fit migration: put the earned hippo outfit on the base model
+  // if Lada is still wearing default. Never override an explicit other costume.
+  const fitKey='tivvig_hippomath_fitted_once_v1';
+  if(get(HIPPO_MATH)==='unlocked'&&get(fitKey)!=='yes'){
+    set(fitKey,'yes');
+    if((get(SELECTED)||'default')==='default'){
+      set(SELECTED,'hippomath');
+      window.dispatchEvent(new CustomEvent('tivvig-outfit-changed',{detail:{id:'hippomath'}}));
+    }
+  }
 })();

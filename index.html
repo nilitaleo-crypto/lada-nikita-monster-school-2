@@ -159,7 +159,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #f5cb77;outline-offset:3p
   <p class="credit">Книжный ассет: MELLE (Melissa Krautheim), <a href="https://opengameart.org/content/epic-collection-book">CC0</a>.</p>
 </main>
 
-<script src="wardrobe.js?v=8"></script>
+<script src="wardrobe.js?v=10"></script>
 <script>
 window.addEventListener("tivvig:registry-ready",()=>{
 
@@ -167,7 +167,7 @@ window.addEventListener("tivvig:registry-ready",()=>{
  'use strict';
  const status=document.getElementById('mapStatus');
  const setOutfit=()=>window.TivvigWardrobe?.equip(document.getElementById('homeLada'));
- setOutfit();window.addEventListener('pageshow',setOutfit);window.addEventListener('tivvig-outfit-changed',setOutfit);
+ setOutfit();window.addEventListener('pageshow',setOutfit);window.addEventListener('tivvig-outfit-changed',setOutfit);window.addEventListener('tivvig-inventory-changed',setOutfit);
 
  const places={
   astraluna:'Астралуна пока ждёт исследователей.',

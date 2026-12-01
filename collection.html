@@ -27,7 +27,9 @@ h1{font:700 clamp(35px,6vw,66px) Georgia,serif;text-align:center;margin:9px 0}
 .page h2{font:700 clamp(22px,2.6vw,30px) Georgia,serif;margin:11px 0 6px}
 .page p{line-height:1.4;font-size:14px;margin:5px 0 12px}
 .art-thumb{cursor:pointer;width:100%;border:5px ridge #956b44;border-radius:7px;background:#b18e60;padding:5px;display:block}
-.art-thumb img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+.art-thumb img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}.art-thumb.hippo-preview{position:relative;aspect-ratio:3/2;display:grid;place-items:center;background:radial-gradient(#fff0cc,#b99071)}
+.art-thumb.hippo-preview img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;pointer-events:none}
+.art-thumb.hippo-preview .hippo-preview-hands{clip-path:ellipse(12% 8.5% at 50% 52.5%)}
 .art-thumb:focus-visible,.close:focus-visible{outline:4px solid #0088be;outline-offset:3px}
 .sealed{display:grid;place-items:center;aspect-ratio:3/2;border:7px ridge #a8885f;background:repeating-linear-gradient(32deg,#b2a084 0 5px,#a69375 5px 10px);font:700 clamp(80px,11vw,145px) Georgia,serif;color:#6b5749}
 .note{font-size:12px;color:#6f5849;line-height:1.5;text-align:center;margin:30px 0 0}
@@ -212,7 +214,14 @@ window.addEventListener("tivvig:registry-ready",()=>{
    const opened=document.createElement("article");opened.id="extra-"+r.id+"-opened";opened.className="page";opened.hidden=true;
    const note=document.createElement("div");note.className="status";note.textContent="✦ Открыто · Ладабург";
    const button=document.createElement("button");button.type="button";button.className="art-thumb";button.dataset.openReward=r.id;
-   const image=document.createElement("img");image.src=r.image;image.alt=r.alt||r.title;button.append(image);
+   const image=document.createElement("img");image.src=r.image;image.alt=r.alt||r.title;
+   if(r.id==='hippomath-outfit'){
+     button.classList.add('hippo-preview');
+     const base=document.createElement('img');base.src='images/lada-cutout.webp';base.alt='';
+     const hands=document.createElement('img');hands.src='images/lada-cutout.webp';hands.alt='';
+     hands.className='hippo-preview-hands';
+     button.append(base,image,hands);
+   }else button.append(image);
    const title=document.createElement("h2");title.textContent=r.title;
    opened.append(note,button,title);
    if(r.description){const info=document.createElement('p');info.textContent=r.description;opened.append(info)}
