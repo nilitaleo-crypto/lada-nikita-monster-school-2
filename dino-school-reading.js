@@ -31,7 +31,7 @@ const scenes=[
   {word:'РОГА',icons:['paw','mountain','horns'],ok:2}]},
  {id:'paint',title:'7 · Две краски одного звука',rounds:[
   {sound:'Л',icons:['moon','horns','burrow','paw'],pair:[0,3]},
-  {sound:'Р',icons:['flower','cat','horns','mother'],pair:[0,2]},
+  {sound:'Р',icons:['hand','cat','horns','mother'],pair:[0,2]},
   {sound:'М',icons:['mother','moon','berry','paw'],pair:[0,2]}]},
  {id:'gates',title:'8 · Врата трёх пещер',rounds:[
   {icon:'mountain',a:['НОРА','ГОРА','ЛАПА'],ok:1},
@@ -57,8 +57,8 @@ const art={
  berry:'<circle cx="27" cy="45" r="14"/><circle cx="49" cy="37" r="14"/><circle cx="68" cy="49" r="14"/><circle cx="39" cy="60" r="14"/><circle cx="58" cy="69" r="14"/><path d="M44 19Q54 0 75 12Q64 21 44 19Q23 9 14 23Q27 27 44 19Z"/>',
  flower:'<circle cx="49" cy="48" r="11" fill="#efcc90"/><ellipse cx="49" cy="21" rx="12" ry="20"/><ellipse cx="49" cy="76" rx="12" ry="20"/><ellipse cx="22" cy="48" rx="20" ry="12"/><ellipse cx="76" cy="48" rx="20" ry="12"/><path d="M49 88V104M49 95Q29 80 20 97" stroke="currentColor" stroke-width="5" fill="none"/>'
 };
-const iconNames={paw:'лапа',burrow:'нора',horns:'рога',moon:'луна',mountain:'гора',cat:'кот',mother:'мама',dino:'динозавр',berry:'малина',flower:'роза'};
-const iconHtml=(name)=>'<svg viewBox="0 0 100 104" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor">'+(art[name]||art.dino)+'</svg>';
+const iconNames={paw:'лапа',burrow:'нора',horns:'рога',moon:'луна',mountain:'гора',cat:'кот',mother:'мама',dino:'динозавр',berry:'малина',flower:'роза',hand:'рука'};
+const iconHtml=(name)=>window.TivvigCaveArt?.icons?.[name]?'<img class="paint-art" src="'+window.TivvigCaveArt.icons[name]+'" alt="" draggable="false">':'<svg viewBox="0 0 100 104" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor">'+(art[name]||art.dino)+'</svg>';
 let scene=0,round=0,solved=false,finished=false,picked=[],wrongCount=0,ctx=null;
 const get=key=>{try{return localStorage.getItem(key)}catch{return null}};
 const set=(key,value)=>{try{localStorage.setItem(key,value)}catch{}};
@@ -79,7 +79,7 @@ function coords(node,x,y,w,h){
 }
 function addButton(id,label,x,y,w,h,className,text,action,selected=false){
  const b=document.createElement('button');b.type='button';b.id='readingChoice'+id;b.className=className;
- b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(selected));coords(b,x,y,w,h);
+ b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(selected));b.disabled=solved||finished;coords(b,x,y,w,h);
  if(className.includes('paint'))b.innerHTML=iconHtml(text);else b.textContent=text;
  b.addEventListener('click',action);zones.appendChild(b);return b;
 }
@@ -103,7 +103,9 @@ function choices(items,callback,{x=48,y=55,gap=19,w=15,h=12,cls='stone'}={}){
 function mood(type){
  const teacher=$('puhlis');
  teacher.dataset.mood=type||'neutral';
- $('puhlisFace').src='images/egypt-school-reading-'+(type==='good'?'good':type==='wrong'?'wrong':'neutral')+'.webp';
+ // The full prehistoric outfit is part of the new character art. Keep the same model in all moods.
+ teacher.classList.remove('react-good','react-wrong');
+ if(type==='good'||type==='wrong'){void teacher.offsetWidth;teacher.classList.add('react-'+type)}
  $('caveFeedback').dataset.mood=type||'neutral';
 }
 function feedback(msg,type){$('caveFeedback').textContent=msg||'';mood(type)}
@@ -114,6 +116,7 @@ function wrong(hint){
 }
 function clearProgress(){picked=[];wrongCount=0;solved=false;round=0;resetMood()}
 function finishRound(){
+ if(solved||finished)return;
  audio(true);picked=[];wrongCount=0;round++;
  if(round>=scenes[scene].rounds.length){
   solved=true;round=scenes[scene].rounds.length-1;paintScene();
@@ -122,6 +125,7 @@ function finishRound(){
  }else{paintScene();feedback('Верно!','good')}
 }
 function check(index,correct){
+ if(solved||finished)return;
  if(index===correct){finishRound()}
  else wrong('Посмотри внимательнее');
 }
@@ -134,7 +138,7 @@ function decorateCount(){
 function decorateFirst(){
  const r=rdata();writing(r.sound,64,37,24,14);
  r.icons.forEach((n,i)=>mark(n,50+i*19,59,16,22,i,()=>check(i,r.ok)));
- progressPrompt('С какого рисунка начинается звук '+r.sound+'?');
+ progressPrompt('Найди рисунок на '+r.sound);
 }
 function decorateRunes(){
  const r=rdata();writing(r.sound,66,35,23,15);
@@ -157,12 +161,12 @@ function decoratePath(){
 function decorateRestore(){
  const r=rdata();writing(r.missing,66,36,49,14);
  choices(r.a,i=>check(i,r.ok),{x:49,y:62,gap:18.5,w:15,h:16});
- progressPrompt('Какая буква пропала из слова?');
+ progressPrompt('Какая буква пропала?');
 }
 function decorateEggs(){
  const r=rdata();writing(r.word,69,34,36,13,'written-small');
  r.icons.forEach((n,i)=>mark(n,49+i*19,63,16,19,i,()=>check(i,r.ok)));
- progressPrompt('Прочитай слово. Найди его рисунок');
+ progressPrompt('Найди рисунок');
 }
 function decoratePaint(){
  const r=rdata();
@@ -175,12 +179,12 @@ function decoratePaint(){
   }else {paintScene();feedback('Первый найден!','neutral')}
  },picked.includes(i)));
  writing(r.sound,72,35,20,14);
- progressPrompt('Найди ДВА рисунка на звук '+r.sound);
+ progressPrompt('Два рисунка на '+r.sound);
 }
 function decorateGates(){
  const r=rdata();mark(r.icon,76,32,14,16);
  r.a.forEach((word,i)=>addButton(i,'Врата '+word,40+i*20.5,60,18,27,'stone door-word rockword',word,()=>check(i,r.ok)));
- progressPrompt('Прочитай и открой нужные врата');
+ progressPrompt('Открой нужные врата');
 }
 function decorateSentence(){
  const r=rdata();
@@ -201,10 +205,15 @@ function decorateStory(){
 const painters={hands:decorateCount,first:decorateFirst,runes:decorateRunes,path:decoratePath,restore:decorateRestore,eggs:decorateEggs,paint:decoratePaint,gates:decorateGates,sentence:decorateSentence,story:decorateStory};
 function paintScene(){
  stage.dataset.scene=String(scene);
- $('caveBackdrop').src=window.TivvigCaveArt?.url(scene)||'';
+ const backdrop=$('caveBackdrop'),src=window.TivvigCaveArt.url(scene);
+ if(backdrop.getAttribute('src')!==src){
+  backdrop.onerror=()=>{backdrop.onerror=null;backdrop.src=window.TivvigCaveArt.fallback(scene)};
+  backdrop.src=src;
+ }
+ if(scene+1<scenes.length){const upcoming=new Image();upcoming.src=window.TivvigCaveArt.url(scene+1)}
  $('caveBackdrop').alt='Пещерный класс: '+scenes[scene].title;
  $('sceneCount').textContent=(scene+1)+' / '+scenes.length;
- $('sceneTitle').textContent=scenes[scene].title;
+ $('sceneTitle').textContent=scenes[scene].title.replace(/^\d+ · /,'');
  $('caveFinal').hidden=true;
  $('caveNext').hidden=!solved;$('caveSkip').hidden=solved;
  zones.replaceChildren();
@@ -227,7 +236,7 @@ function next(){
  scene++;clearProgress();paintScene();dress();
 }
 function skip(){
- if(finished)return;
+ if(finished||solved)return;
  solved=true;paintScene();feedback('Переходим дальше','neutral');
  $('caveNext').hidden=false;$('caveSkip').hidden=true;
 }

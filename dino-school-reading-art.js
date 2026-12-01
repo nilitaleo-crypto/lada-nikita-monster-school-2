@@ -59,5 +59,8 @@ function svg(i){
  s+='<path d="M0 910Q350 860 795 932T1440 900V960H0Z" fill="'+shadow+'" opacity=".46"/>';
  s+='</svg>';return s;
 }
-window.TivvigCaveArt=Object.freeze({url:i=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(i)),svg,shapeNames:Object.keys(glyphs)});
+const root='images/dino-school/reading-hq/';
+const rooms=Object.freeze(Array.from({length:10},(_,i)=>root+'room-'+String(i+1).padStart(2,'0')+'.webp'));
+const icons=Object.freeze(Object.fromEntries(['berry','burrow','cat','dino','hand','horns','moon','mother','mountain','paw'].map(name=>[name,root+'icon-'+name+'.webp'])));
+window.TivvigCaveArt=Object.freeze({url:i=>rooms[Math.max(0,Math.min(9,Math.floor(i)))],rooms,icons,stone:root+'stone.webp',teacher:root+'puhlis.webp',fallback:i=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(i)),svg,shapeNames:Object.keys(glyphs)});
 })();

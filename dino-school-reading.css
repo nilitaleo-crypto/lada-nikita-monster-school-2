@@ -52,3 +52,24 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff3a3;outline-offset:3p
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 @media(max-width:700px){.cave{width:100vw;aspect-ratio:3/2}.scene-title{top:6%;font-size:12px}.scene-prompt{font-size:clamp(12px,3.25vw,24px)}.cave-zones .stone{font-size:clamp(16px,4.2vw,29px);border-width:2px;padding:3px}.cave-zones .rockword{font-size:clamp(13px,3.6vw,26px)}.cave-zones .cave-writing{font-size:clamp(17px,5vw,35px)}.cave-zones .cave-writing.story{font-size:clamp(16px,3.4vw,26px)}.cave-zones .written-small{font-size:clamp(16px,4vw,28px)}.scene-feedback{font-size:12px;bottom:14%;left:30%}.bottom-controls{gap:6px}.bottom-controls button{font-size:12px;padding:5px 7px;min-height:36px}.cave-hud .nav{min-width:36px;width:36px;height:36px}.scene-prompt{top:16%}.teacher{bottom:4%}.lada{bottom:4%}}
 @media(prefers-reduced-motion:reduce){.teacher,.cave-zones button{animation:none!important;transition:none!important}}
+
+/* High-resolution art pass: actual transparent PNG/WebP-style cutouts, no drawn cloak or flat icon overlays. */
+.cave .backdrop{object-fit:fill}
+.cave:after{background:linear-gradient(180deg,#21150f60,transparent 23%,transparent 84%,#1d140f44)}
+.teacher{left:1%;bottom:5%;width:29%;height:69%;filter:drop-shadow(0 8px 10px #1b17116b)}
+.teacher img{object-fit:contain;object-position:bottom center}
+.teacher.react-good{animation:teacherJoy .45s both}
+.teacher.react-wrong{animation:teacherThink .42s both}
+.cave-zones .paint-art{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
+.cave-zones .paint{padding:0;filter:drop-shadow(0 2px 3px #21150b70)}
+.cave-zones .paint:hover{filter:drop-shadow(0 0 6px #ffda85)}
+.cave-zones .stone{background:transparent url('images/dino-school/reading-hq/stone.webp') center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;color:#432a1b;text-shadow:0 1px 1px #f6d9a5;filter:drop-shadow(0 4px 4px #21150c64)}
+.cave-zones .door-word{background:transparent;border:0;box-shadow:none;color:#fff0c7;text-shadow:0 2px 4px #22160e,0 0 9px #241710;padding:0;align-items:center}
+.cave-zones .cave-writing{color:#fff2ce;text-shadow:0 2px 3px #24160f,0 0 8px #2d1c13}
+.cave-zones .cave-writing.story{background:none;border-radius:0;padding:0}
+.cave-zones button:disabled{cursor:default;pointer-events:none}
+.scene-title{font-size:clamp(11px,1.35vw,20px);opacity:.9;top:7%}
+.scene-prompt{font-size:clamp(16px,2.1vw,30px);top:15%}
+.cave-zones .paint[aria-pressed="true"],.cave-zones .stone[aria-pressed="true"]{filter:drop-shadow(0 0 7px #fff0a0) brightness(1.18)}
+@media(max-width:700px){.scene-title{font-size:11px}.scene-prompt{font-size:clamp(12px,3.1vw,24px)}.teacher{bottom:5%}.cave-zones .stone{padding:3px}.cave-zones .door-word{padding:0}}
+@media(prefers-reduced-motion:reduce){.teacher.react-good,.teacher.react-wrong{animation:none!important}}

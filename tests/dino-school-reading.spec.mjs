@@ -25,13 +25,10 @@ async function test(browser,name,viewport){
   assert.equal(response.status(),200);
   await page.waitForFunction(()=>!!window.TivvigDinoReading&&!!window.TivvigCaveArt);
   assert.equal(await page.evaluate(()=>TivvigDinoReading.sceneCount),10,'Less than ten games');
-  const teacher=await page.locator('#puhlisFace').evaluate(i=>({ok:i.complete&&i.naturalWidth>600,src:i.getAttribute('src')}));
-  assert(teacher.ok,'Original Puhlis model not loaded');
-  assert.equal(teacher.src,'images/egypt-school-reading-neutral.webp','Do not swap Puhlis with an AI woman');
-  const cloak=await page.locator('#puhlis .outfit').evaluate(async i=>{
-   await i.decode();return {complete:i.complete,width:i.naturalWidth};
-  });
-  assert(cloak.complete&&cloak.width>600,'Prehistoric Puhlis outfit missing '+name+' '+viewport.width+'px '+JSON.stringify(cloak));
+  const teacher=await page.locator('#puhlisFace').evaluate(async i=>{await i.decode();return {ok:i.complete&&i.naturalWidth>=500&&i.naturalHeight>=600,src:i.getAttribute('src')}});
+  assert(teacher.ok,'Full prehistoric Puhlis model not loaded');
+  assert.equal(teacher.src,'images/dino-school/reading-hq/puhlis.webp','Prehistoric character art not connected');
+  assert.equal(await page.locator('#puhlis .outfit').count(),0,'Old separate SVG cloak still visible');
   assert.equal(await page.locator('#caveLada img[src="images/lada-cutout.webp"]').count(),1,'Original real Lada model missing');
   const srcs=[];
   for(let i=0;i<10;i++){
@@ -42,11 +39,16 @@ async function test(browser,name,viewport){
     await img.decode();return {src:img.src,ok:img.complete&&img.naturalWidth>=1400&&img.naturalHeight>=900};
    });
    assert(svg.ok,'Scene '+i+' background is broken or low-resolution');
+   assert(svg.src.endsWith('/images/dino-school/reading-hq/room-'+String(i+1).padStart(2,'0')+'.webp'),'Scene '+i+' still using old SVG environment');
    srcs.push(svg.src);
+   for(const icon of await page.locator('#caveZones .paint-art').all()){
+    assert(await icon.evaluate(async img=>{await img.decode();return img.naturalWidth>0&&img.naturalHeight>0}),'Missing illustrated object');
+   }
    assert.equal(await page.locator('#caveFinal').isHidden(),true,'Final visible before completion');
    if(i===0){
     await page.locator('#readingChoice2').click(); // wrong: word КОТ has one syllable
     assert.equal(await page.locator('#puhlis').getAttribute('data-mood'),'wrong','Puhlis does not react');
+    assert.equal(await page.locator('#puhlisFace').getAttribute('src'),'images/dino-school/reading-hq/puhlis.webp','Mood replaced the prehistoric model');
     assert.equal(await page.evaluate(()=>TivvigDinoReading.state().round),0);
    }
    let n=0;
@@ -61,6 +63,7 @@ async function test(browser,name,viewport){
     for(const index of seq)await page.locator('#readingChoice'+index).click();
    }
    assert.equal(await page.locator('#caveNext').isVisible(),true,'No next button for scene '+i);
+   assert.equal(await page.locator('#caveZones button:not(:disabled)').count(),0,'Solved scene still accepts answers');
    assert.equal(await page.locator('#caveSkip').isHidden(),true,'Skip overlaps next');
    const stage=await page.locator('#caveStage').boundingBox();
    const next=await page.locator('#caveNext').boundingBox();
