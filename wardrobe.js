@@ -7,6 +7,7 @@
   const MONANKAKA='tivvig_outfit_monankaka_unlocked_v1';
   const HECATE='tivvig_outfit_hecate_unlocked_v1';
   const EGYPT_MOON='tivvig_outfit_egypt_moon_unlocked_v1';
+  const HIPPO_MATH='tivvig_outfit_hippomath_unlocked_v1';
   const NILE_CASE='tivvig_egypt_sphinx_investigation_v1';
   const CHAPTER=[
     'tivvig_reward_jungle_friends_v1',
@@ -19,7 +20,8 @@
     {id:'stars',name:'Звёздный наряд',description:'Пять испытаний в обсерватории',src:'images/star-outfit.webp',available:'stars'},
     {id:'monankaka',name:'Доспехи ночных крыльев',description:'Кузница Вулкана в Дубовом квартале',src:'images/monankaka-armor.svg',available:'monankaka'},
     {id:'hecate',name:'Наряд Гекаты с лирой',description:'Книга Орфея и Эвридики',src:'images/hecate-lyre-costume-layer.webp',available:'hecate'},
-    {id:'egyptMoon',name:'Лунная принцесса Нила',description:'Награда за «Ночную тайну Нила»',src:'images/lada-egypt-moon-dress-layer.webp',available:'egyptMoon'}
+    {id:'egyptMoon',name:'Лунная принцесса Нила',description:'Награда за «Ночную тайну Нила»',src:'images/lada-egypt-moon-dress-layer.webp',available:'egyptMoon'},
+    {id:'hippomath',name:'Наряд Бегематкатики',description:'Награда за семь вольеров зоопарка Нафири',src:'images/lada-hippomath-layer.webp',available:'hippomath'}
   ];
   function get(key){try{return window.localStorage.getItem(key)}catch(e){return null}}
   function set(key,value){try{window.localStorage.setItem(key,value);return true}catch(e){return false}}
@@ -36,7 +38,7 @@
     if(get(NILE_CASE)==='unlocked'){set(EGYPT_MOON,'unlocked');return true}
     return false;
   }
-  function unlocked(id){return id==='default'||(id==='mermaid'&&checkUnlock().unlocked)||(id==='stars'&&get(STARS)==='unlocked')||(id==='monankaka'&&get(MONANKAKA)==='unlocked')||(id==='hecate'&&get(HECATE)==='unlocked')||(id==='egyptMoon'&&egyptMoonUnlocked())}
+  function unlocked(id){return id==='default'||(id==='mermaid'&&checkUnlock().unlocked)||(id==='stars'&&get(STARS)==='unlocked')||(id==='monankaka'&&get(MONANKAKA)==='unlocked')||(id==='hecate'&&get(HECATE)==='unlocked')||(id==='egyptMoon'&&egyptMoonUnlocked())||(id==='hippomath'&&get(HIPPO_MATH)==='unlocked')}
   function selected(){const id=get(SELECTED)||'default';return unlocked(id)?id:'default'}
   function select(id){
     if(!CATALOG.some(x=>x.id===id)||!unlocked(id))return false;
