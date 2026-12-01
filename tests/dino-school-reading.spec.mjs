@@ -13,6 +13,8 @@ const rules=JSON.parse(fs.readFileSync('firebase.database.rules.json','utf8')).r
 assert(registry.includes('"path":"dino-school-reading.html"'),'Reading room absent from world registry');
 assert(registry.includes('"key":"tivvig_reward_dino_reading_v1"'),'Reading reward absent from registry');
 assert(rules.rooms['$roomId'].page.path['.validate'].includes('dino-school-reading.html'),'Firebase room page validation rejects reading room');
+const awardSvg=fs.readFileSync('images/dino-school/cave-reading-award.svg','utf8');
+assert.match(awardSvg,/<svg[^>]*viewBox="0 0 1200 800"/,'Award must retain its full vector canvas');
 const outcomes=[];
 async function test(browser,name,viewport){
  const touch=viewport.width<1100;
@@ -110,7 +112,11 @@ async function test(browser,name,viewport){
   assert.equal(await page.evaluate(()=>TivvigDinoReading.state().finished),true,'Ten scenes did not finish');
   assert.equal(await page.locator('#caveFinal').isVisible(),true,'Finished mural missing');
   assert.equal(await page.evaluate(()=>localStorage.getItem('tivvig_reward_dino_reading_v1')),'unlocked','Reward not saved');
-  assert.equal(await page.locator('#caveFinal img').evaluate(async i=>{await i.decode();return i.naturalWidth>=1000}),true,'Final fresco image broken');
+  const award=await page.locator('#caveFinal img').evaluate(async i=>{
+    await i.decode();const r=i.getBoundingClientRect();
+    return {complete:i.complete,naturalWidth:i.naturalWidth,naturalHeight:i.naturalHeight,width:r.width,height:r.height,src:i.getAttribute('src')};
+  });
+  assert(award.complete&&award.naturalWidth>0&&award.naturalHeight>0&&award.width>=70&&award.height>=45&&award.src==='images/dino-school/cave-reading-award.svg','Final fresco not decoded or visible '+name+' '+viewport.width+' '+JSON.stringify(award));
   assert.deepEqual(errors,[],'Uncaught browser exceptions');
   assert.deepEqual(missing,[],'Broken asset URLs');
   await page.locator('#caveRestart').click();
@@ -123,6 +129,7 @@ async function test(browser,name,viewport){
   const actualWidth=await page.evaluate(()=>document.documentElement.scrollWidth);
   assert(actualWidth<=viewport.width+2,'Horizontal overflow on device');
   outcomes.push(name+' '+viewport.width+'x'+viewport.height);
+  console.log('PASS reading',outcomes.at(-1),'30 tasks, auto transitions, award, restart, skip');
  }finally{await ctx.close()}
 }
 async function replayCheck(browser){
@@ -155,7 +162,26 @@ async function replayCheck(browser){
   await replay('#caveNext');
   await replay('#readingChoice0');
   for(const f of frames())await f.waitForFunction(()=>TivvigDinoReading.state().scene===1&&TivvigDinoReading.state().round===1);
-  assert.deepEqual(await frames()[0].evaluate(()=>TivvigDinoReading.state()),await frames()[1].evaluate(()=>TivvigDinoReading.state()),'Room replay diverged');
+  const state=()=>frames()[0].evaluate(()=>TivvigDinoReading.state());
+  const equalStates=async()=>assert.deepEqual(await frames()[0].evaluate(()=>TivvigDinoReading.state()),await frames()[1].evaluate(()=>TivvigDinoReading.state()),'Room replay diverged');
+  await equalStates();
+  // Continue all remaining rounds via the same replay protocol, including multi-tap answers.
+  for(let steps=0;steps<30;steps++){
+   const before=await state();if(before.finished)break;
+   const task=await frames()[0].evaluate(()=>TivvigDinoReading.task());
+   const i=before.scene,seq=i===0?[task.ok-1]:[3,8].includes(i)?task.order:i===6?task.pair:[task.ok];
+   for(const index of seq)await replay('#readingChoice'+index);
+   for(const f of frames())await f.waitForFunction(b=>{const s=TivvigDinoReading.state();return s.finished||s.scene!==b.scene||s.round!==b.round},before);
+   await equalStates();
+  }
+  assert((await state()).finished,'Co-op did not finish all rooms');
+  for(const f of frames())assert.equal(await f.locator('#caveFinal').isVisible(),true,'Co-op award not visible');
+  await replay('#caveRestart');
+  for(const f of frames())await f.waitForFunction(()=>TivvigDinoReading.state().scene===0&&!TivvigDinoReading.state().finished);
+  await replay('#caveSkip');
+  for(const f of frames())await f.waitForFunction(()=>TivvigDinoReading.state().scene===1);
+  await equalStates();
+  console.log('PASS reading co-op: full action replay, legacy Next, reward, restart, skip');
  }finally{await ctx.close()}
 }
 try{
