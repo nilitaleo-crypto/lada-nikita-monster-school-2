@@ -97,6 +97,37 @@ async function test(browser,name,viewport){
   outcomes.push(name+' '+viewport.width+'x'+viewport.height);
  }finally{await ctx.close()}
 }
+async function replayCheck(browser){
+ const ctx=await browser.newContext({viewport:{width:1280,height:860},reducedMotion:'reduce'});
+ const page=await ctx.newPage();
+ try{
+  await page.goto(ROOT+'dino-school-reading.html');
+  await page.evaluate(()=>{
+   document.body.replaceChildren();
+   ['teacher','student'].forEach(role=>{
+    const frame=document.createElement('iframe');frame.id=role;frame.src='dino-school-reading.html?coop=1&role='+role;frame.style.cssText='width:640px;height:430px';document.body.append(frame);
+   });
+  });
+  for(const role of ['teacher','student']){
+   const frame=page.frames().find(f=>f.url().includes('role='+role))||await (async()=>{await page.waitForFunction(r=>document.getElementById(r)?.contentWindow?.__tivvigWorldBridgeStarted,role);return page.frames().find(f=>f.url().includes('role='+role))})();
+   assert(frame,'Room iframe missing');
+   await frame.waitForFunction(()=>!!window.__tivvigWorldBridgeStarted);
+  }
+  const frames=()=>page.frames().filter(f=>f.url().includes('coop=1'));
+  async function replay(selector){
+   await page.evaluate(selector=>['teacher','student'].forEach(role=>document.getElementById(role).contentWindow.postMessage({from:'tivvig-parent',type:'click',value:{selector}},location.origin)),selector);
+  }
+  await replay('#readingChoice0');
+  for(const f of frames())await f.waitForFunction(()=>TivvigDinoReading.state().round===1);
+  await replay('#readingChoice1');
+  for(const f of frames())await f.waitForFunction(()=>TivvigDinoReading.state().round===2);
+  await replay('#readingChoice2');
+  for(const f of frames())await f.waitForFunction(()=>TivvigDinoReading.state().solved);
+  await replay('#caveNext');
+  for(const f of frames())await f.waitForFunction(()=>TivvigDinoReading.state().scene===1);
+  assert.deepEqual(await frames()[0].evaluate(()=>TivvigDinoReading.state()),await frames()[1].evaluate(()=>TivvigDinoReading.state()),'Room replay diverged');
+ }finally{await ctx.close()}
+}
 try{
  await ready();
  for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
@@ -104,6 +135,7 @@ try{
   try{
    for(const viewport of [{width:1280,height:860},{width:810,height:1080},{width:1080,height:810},{width:390,height:844}])
      await test(browser,name,viewport);
+   await replayCheck(browser);
   }finally{await browser.close()}
  }
 }finally{server.kill()}

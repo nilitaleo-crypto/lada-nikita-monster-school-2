@@ -127,3 +127,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff3a3;outline-offset:3p
 .cave[data-scene="9"] .teacher{height:62%}
 @media(max-width:700px){.cave-hud .nav{width:40px;height:40px}.scene-title{font-size:10px}.scene-prompt{font-size:clamp(12px,3cqw,21px)}.bottom-controls button{min-height:40px}.cave-final{top:18%;height:77%;gap:3px}.cave-final img{height:52%}.cave-final button,.cave-final a{font-size:12px;min-height:40px;padding:6px}.cave-zones .egg-choice{padding:5% 2% 2%}}
 @media(prefers-reduced-motion:reduce){.cave-effect,.cave[data-solved="true"] .cave-painting,.cave[data-solved="true"] .solved-writing,.teacher.react-good,.teacher.react-wrong{animation:none!important}.cave-effect{opacity:0}}
+
+/* Keep egg artwork readable: percentage padding would scale with the whole stage, not the egg. */
+.cave-zones .egg-choice{padding:0}
+.cave-zones .egg-choice .paint-art{width:70%;height:70%;transform:translateY(5%)}

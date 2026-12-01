@@ -157,7 +157,7 @@ function check(index,correct){
 function progressPrompt(msg){$('scenePrompt').textContent=msg}
 function decorateCount(){
  const r=rdata();
- mark(r.icon,67,39,18,22);writing(r.word,67,23,50,10,'written-small');
+ mark(r.icon,67,49,18,22);writing(r.word,67,32,50,10,'written-small');
  [1,2,3].forEach((n,i)=>{
   const b=addButton(i,n+' хлопка',47+i*20,68,18,20,'paint hand-count','hand',()=>check(i+1,r.ok));
   const count=document.createElement('span');count.className='hand-number';count.textContent=n;b.append(count);
