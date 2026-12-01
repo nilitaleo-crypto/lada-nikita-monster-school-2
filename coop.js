@@ -101,7 +101,7 @@ let skipLegacyRoomSelectionSave=false;
 // state snapshot must not cancel the latest selection on either device.
 let pendingWardrobeOutfit=null;
 let outfitWriteInFlight=null;
-const outfits=['default','mermaid','stars','monankaka','hecate','egyptMoon'];
+const outfits=['default','mermaid','stars','monankaka','hecate','egyptMoon','hippomath'];
 function profileRef(path=''){
  return ref(db,'teacherProfiles/'+uid+'/lada'+(path?'/'+path:''));
 }
