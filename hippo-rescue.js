@@ -220,6 +220,7 @@ function showPhoto(index){
 }
 function finish(){
  phase='reward';finished=true;busy=false;round=0;
+ window.TivvigZooReward?.markCompleted('hippo');
  scene.replaceChildren();
  const fig=el('figure','hippo-gallery',scene);fig.id='zooPhotoReward';
  fig.setAttribute('aria-label','Три фотографии настоящих бегемотов');
