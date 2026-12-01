@@ -90,6 +90,8 @@ async function test(browser,name,viewport){
    }
    assert.equal(await page.locator('#caveNext').isVisible(),true,'No next button for scene '+i);
    assert.equal(await page.locator('#caveZones button:not(:disabled)').count(),0,'Solved scene still accepts answers');
+   assert.equal(await page.locator('#caveZones > *').count(),0,'Completed room repeats previous task');
+   assert.equal(await page.locator('#scenePrompt').textContent(),'','Completed room repeats prompt');
    assert.equal(await page.locator('#caveRounds .lit').count(),3,'Room progress incomplete');
    assert.equal(await page.locator('#caveStage').getAttribute('data-solved'),'true');
    assert.equal(await page.locator('#caveSkip').isHidden(),true,'Skip overlaps next');

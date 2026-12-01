@@ -252,22 +252,6 @@ function decorateStory(){
  r.icons.forEach((n,i)=>mark(n,46+i*21,70,18,23,i,()=>check(i,r.ok)));
  progressPrompt(r.question);
 }
-function decorateSolved(){
- const r=rdata();
- const text=scene===0?readWord(r.word):scene===1||scene===6?r.sound:scene===2?r.sound:scene===8?readLine(r.sentence):scene===9?readLine(r.text.join(' ')):readWord(r.word||r.a?.[r.ok]||'');
- if(skipped)return;
- if(scene===7){
-  const p=gateAnchors[r.ok];
-  const b=mark(r.icon,61,33,19,22);b.className+=' gate-clue';
-  const name=writing(readWord(r.a[r.ok]),p[0],46,17,8,'gate-solved-name');
-  name.className+=' gate-solved-name';
-  const glow=document.createElement('span');glow.className='gate-open-glow';coords(glow,p[0],69,18,28);zones.append(glow);
-  return;
- }
- if(text)writing(text,67,43,58,16,'solved-writing');
- const icons=scene===6?r.pair.map(i=>r.icons[i]):[r.icon||r.icons?.[r.ok]].filter(Boolean);
- icons.forEach((icon,i)=>mark(icon,icons.length===2?54+i*25:67,68,23,27));
-}
 const painters={hands:decorateCount,first:decorateFirst,runes:decorateRunes,path:decoratePath,restore:decorateRestore,eggs:decorateEggs,paint:decoratePaint,gates:decorateGates,sentence:decorateSentence,story:decorateStory};
 function paintScene(){
  stage.dataset.scene=String(scene);stage.dataset.round=String(round);stage.dataset.solved=String(solved);
@@ -284,7 +268,7 @@ function paintScene(){
  $('caveNext').hidden=!solved;$('caveSkip').hidden=solved;
  zones.replaceChildren();
  updateRoundLights();
- if(solved){decorateSolved();progressPrompt('');}else painters[scenes[scene].id]();
+ if(solved){progressPrompt('');}else painters[scenes[scene].id]();
 }
 function grant(){
  set('tivvig_dino_reading_completed_v1','yes');
