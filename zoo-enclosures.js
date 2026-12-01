@@ -90,7 +90,9 @@ function complete(area,target){
  },1650);
 }
 function finish(){
- finished=true;drawProgress();controls.classList.remove('hidden');
+ finished=true;
+ window.TivvigZooReward?.markCompleted(animal);
+ drawProgress();controls.classList.remove('hidden');
  task.textContent='Все тайны раскрыты! Куда отправимся дальше?';
  fact.textContent=config.steps.at(-1).note;
  fact.classList.remove('hidden');
