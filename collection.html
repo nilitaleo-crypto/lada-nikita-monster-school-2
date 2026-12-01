@@ -29,7 +29,6 @@ h1{font:700 clamp(35px,6vw,66px) Georgia,serif;text-align:center;margin:9px 0}
 .art-thumb{cursor:pointer;width:100%;border:5px ridge #956b44;border-radius:7px;background:#b18e60;padding:5px;display:block}
 .art-thumb img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}.art-thumb.hippo-preview{position:relative;aspect-ratio:3/2;display:grid;place-items:center;background:radial-gradient(#fff0cc,#b99071)}
 .art-thumb.hippo-preview img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;pointer-events:none}
-.art-thumb.hippo-preview .hippo-preview-hands{clip-path:ellipse(12% 8.5% at 50% 52.5%)}
 .art-thumb:focus-visible,.close:focus-visible{outline:4px solid #0088be;outline-offset:3px}
 .sealed{display:grid;place-items:center;aspect-ratio:3/2;border:7px ridge #a8885f;background:repeating-linear-gradient(32deg,#b2a084 0 5px,#a69375 5px 10px);font:700 clamp(80px,11vw,145px) Georgia,serif;color:#6b5749}
 .note{font-size:12px;color:#6f5849;line-height:1.5;text-align:center;margin:30px 0 0}
@@ -38,6 +37,9 @@ h1{font:700 clamp(35px,6vw,66px) Georgia,serif;text-align:center;margin:9px 0}
 .viewer-bar{width:min(1120px,100%);display:flex;align-items:center;justify-content:space-between;gap:12px}
 .viewer-bar strong{color:#f9dfb7;font:700 clamp(16px,2.2vw,26px) Georgia,serif}
 .viewer .large{width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 130px);object-fit:contain;box-shadow:0 0 0 4px #b99864,0 15px 70px #0009}
+.viewer-hippo[hidden]{display:none!important}
+.viewer-hippo{position:relative;height:min(72dvh,calc(100dvh - 130px));max-width:100%;aspect-ratio:1056/1448;filter:drop-shadow(0 15px 24px #0009)}
+.viewer-hippo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .close{min-height:48px;padding:11px 16px;border-radius:12px;border:2px solid #b78b5c;background:#f2dab3;color:#3c2a2a;font-weight:900;cursor:pointer}
 .viewer-hint{color:#d6bea3;font-size:12px;text-align:center}
 body.viewing{overflow:hidden}
@@ -201,6 +203,7 @@ body.viewing{overflow:hidden}
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Иллюстрация на весь экран" hidden>
   <div class="viewer-bar"><strong id="viewerTitle">✦ Апофеоз вулкана Эмпедокла</strong><button type="button" class="close" id="close">✕ Закрыть</button></div>
   <img class="large" id="viewerImage" src="images/empedocles-olympians.webp" alt="Шесть олимпийских богов Тиввига">
+  <div class="viewer-hippo" id="viewerHippo" role="img" aria-label="Лада в наряде Бегематкатики" hidden><img src="images/lada-cutout.webp" alt=""><img src="images/lada-hippomath-fitted.webp" alt=""></div>
   <span class="viewer-hint">Нажми «Закрыть» или коснись фона, чтобы вернуться в альбом.</span>
 </div>
 
@@ -218,9 +221,7 @@ window.addEventListener("tivvig:registry-ready",()=>{
    if(r.id==='hippomath-outfit'){
      button.classList.add('hippo-preview');
      const base=document.createElement('img');base.src='images/lada-cutout.webp';base.alt='';
-     const hands=document.createElement('img');hands.src='images/lada-cutout.webp';hands.alt='';
-     hands.className='hippo-preview-hands';
-     button.append(base,image,hands);
+     button.append(base,image);
    }else button.append(image);
    const title=document.createElement("h2");title.textContent=r.title;
    opened.append(note,button,title);
@@ -270,6 +271,7 @@ window.addEventListener("tivvig:registry-ready",()=>{
   window.addEventListener('storage',e=>{if(e.key?.startsWith('tivvig_reward_')||(e.key==='tivvig_outfit_mermaid_unlocked_v1'||e.key==='tivvig_outfit_stars_unlocked_v1'))paintCollection()});
   const viewer=document.getElementById('viewer');
   const viewerImage=document.getElementById('viewerImage');
+  const viewerHippo=document.getElementById('viewerHippo');
   const viewerTitle=document.getElementById('viewerTitle');
   const artworks={
     maze:{src:'images/coins-reward.webp',title:'Горсть золотых монет',alt:'Награда за путь через болото'},
@@ -287,8 +289,13 @@ window.addEventListener("tivvig:registry-ready",()=>{
     const kind=e.currentTarget.dataset.openReward||'empedocles';
     if(!unlocked[kind])return;
     opener=e.currentTarget;
-    viewerImage.src=artworks[kind].src;
-    viewerImage.alt=artworks[kind].alt;
+    const hippo=kind==='hippomath-outfit';
+    viewerHippo.hidden=!hippo;
+    viewerImage.hidden=hippo;
+    if(!hippo){
+      viewerImage.src=artworks[kind].src;
+      viewerImage.alt=artworks[kind].alt;
+    }
     viewerTitle.textContent='✦ '+artworks[kind].title;
     viewer.hidden=false;document.body.classList.add('viewing');
     document.getElementById('close').focus({preventScroll:true});

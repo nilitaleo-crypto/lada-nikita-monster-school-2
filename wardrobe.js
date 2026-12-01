@@ -79,22 +79,8 @@
     if(img)img.style.zIndex='3';
     // Some older scenes crop outfits below the chin; the hippo hood must remain visible.
     img.style.clipPath=id==='hippomath'?'none':'';
-    // The fitted hippo garment has a real transparent face aperture.
-    // Restore Lada's original hands above the tunic instead of covering them.
-    let hands=container.querySelector('[data-outfit-hands]');
-    if(id==='hippomath'&&!hands){
-      hands=document.createElement('img');hands.setAttribute('data-outfit-hands','');
-      hands.setAttribute('aria-hidden','true');hands.alt='';hands.draggable=false;
-      hands.src='images/lada-cutout.webp';container.appendChild(hands);
-    }
-    if(hands){
-      hands.hidden=id!=='hippomath';
-      if(id==='hippomath')Object.assign(hands.style,{
-        position:'absolute',inset:'0',width:'100%',height:'100%',
-        objectFit:'contain',zIndex:'5',pointerEvents:'none',
-        clipPath:'ellipse(12% 8.5% at 50% 52.5%)'
-      });
-    }
+    // The costume is transparent over the real Lada model. Never paste her hands
+    // on top of the tunic: this makes them look as if they emerge from fabric.
     // Hecate's approved illustration has a transparent face aperture.
     // The existing real Lada cutout beneath it remains the face, not a replacement character.
     if(container.dataset.outfit!==id)container.dataset.outfit=id;

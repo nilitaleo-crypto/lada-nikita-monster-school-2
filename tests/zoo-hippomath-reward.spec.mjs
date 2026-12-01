@@ -39,6 +39,7 @@ async function test(browser,engine,size){
   await page.locator('#zooHippoPrize').waitFor({timeout:7500});
   const image=await page.locator('.zoo-prize-outfit').evaluate(img=>({complete:img.complete,w:img.naturalWidth}));
   assert(image.complete&&image.w>=800,'Lightweight costume image failed');
+  assert.equal(await page.locator('.zoo-prize-avatar img').count(),2,'Reward preview must show base Lada and transparent costume only');
   assert.equal(await page.locator('#zooRewardLink').count(),1);
   await page.locator('.zoo-prize-actions a').click();
   await page.waitForURL(/wardrobe.html/);
@@ -51,10 +52,10 @@ async function test(browser,engine,size){
   }));
   assert.equal(visible.hidden,false);
   assert(visible.loaded&&visible.src?.endsWith('lada-hippomath-fitted.webp'),'Wrong wardrobe sprite');
-  // Ensure the original Lada model remains underneath with a hand/face aperture.
-  assert.equal(await page.locator('#previewDoll img[src="images/lada-cutout.webp"]').count()>=1,true,'Base Lada model missing');
-  const hands=await page.locator('#previewDoll [data-outfit-hands]').evaluate(img=>({hidden:img.hidden,clipped:img.style.clipPath.includes('ellipse')}));
-  assert(!hands.hidden&&hands.clipped,'Hippo tunic hides the real hands');
+  // The base photo preserves Lada's real face without a detached hand overlay.
+  assert.equal(await page.locator('#previewDoll img[src="images/lada-cutout.webp"]').count(),1,'Original Lada model missing');
+  assert.equal(await page.locator('#previewDoll [data-outfit-hands]').count(),0,'Detached hands appear on top of the tunic');
+  assert.equal(await page.locator('#card-hippomath .thumb img').count(),2,'Thumbnail has unexpected extra overlay');
   await page.goto(ROOT+'index.html',{waitUntil:'load'});
   await page.waitForFunction(()=>window.TivvigWardrobe?.selected()==='hippomath'&&document.querySelector('#homeLada')?.dataset.outfit==='hippomath',{timeout:8000});
   assert.equal(await page.locator('#homeLada [data-outfit-layer]').evaluate(img=>img.complete&&img.naturalWidth>800),true,'Map outfit did not render');
@@ -62,6 +63,12 @@ async function test(browser,engine,size){
   await page.goto(ROOT+'collection.html',{waitUntil:'load'});
   await page.locator('#extra-hippomath-outfit-opened:not([hidden])').waitFor({timeout:8000});
   assert.equal(await page.locator('#extra-hippomath-outfit-opened a[href="wardrobe.html"]').count(),1,'Collection costume link missing');
+  assert.equal(await page.locator('#extra-hippomath-outfit-opened .art-thumb img').count(),2,'Collection must layer original Lada and garment');
+  await page.locator('#extra-hippomath-outfit-opened .art-thumb').click();
+  await page.locator('#viewerHippo:not([hidden])').waitFor({timeout:5000});
+  assert.equal(await page.locator('#viewerHippo img').count(),2,'Fullscreen gallery must preserve the base Lada model');
+  assert.equal(await page.locator('#viewerImage').isHidden(),true,'Faceless costume displayed in gallery');
+  await page.locator('#close').click();
   await page.goto(ROOT+'egypt-zoo.html',{waitUntil:'domcontentloaded'});
   assert.equal(await page.locator('#zooHippoPrize').count(),0,'Reward appears again after acknowledgement');
   assert.equal(await page.locator('#zooRewardLink').count(),1);

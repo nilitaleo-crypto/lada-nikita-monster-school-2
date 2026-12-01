@@ -64,9 +64,7 @@ function showPrize(map){
  const preview=document.createElement('div');preview.className='zoo-prize-avatar';
  for(const [src,cls] of [
   ['images/lada-cutout.webp','zoo-prize-lada'],
-  ['images/lada-hippomath-fitted.webp','zoo-prize-outfit'],
-  ['images/lada-cutout.webp','zoo-prize-face'],
-  ['images/lada-cutout.webp','zoo-prize-hands']]){
+  ['images/lada-hippomath-fitted.webp','zoo-prize-outfit']]){
   const img=document.createElement('img');img.className=cls;img.src=src;
   img.alt=cls==='zoo-prize-lada'?'Лада в наряде Бегематкатики':'';
   img.draggable=false;img.decoding='async';preview.append(img);

@@ -69,5 +69,6 @@ assert(bridge.includes('lastOutfitNotice'),'Co-op bridge must coalesce duplicate
 assert(bridge.includes('if(page!==current)send("navigate",page)'),'Same-page links cannot trigger new iframe epochs');
 assert(coop.includes('if(path===currentPage)return;'),'The parent must reject recursive navigation');
 assert(coop.includes('if(value!==currentPage)navigate(value);'),'The iframe navigation message must not reload its own page');
-assert(/src=["']wardrobe\.js\?v=10["']/.test(html),'Wardrobe must load the fixed script version');
+assert(/src=["']wardrobe\.js\?v=11["']/.test(html),'Wardrobe must load the fixed script version');
+assert(!body.includes('data-outfit-hands'),'Fitted hippo costume must not create floating hands');
 console.log('WARDROBE STABILITY PASS: repeated costume selection, source decode, face overlays, co-op dedup and self-links');
