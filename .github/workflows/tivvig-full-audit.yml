@@ -11,6 +11,7 @@ on:
       - 'tests/egypt-zoo.spec.mjs'
       - 'tests/zoo-hippomath-reward.spec.mjs'
       - 'tests/dino-school-reading.spec.mjs'
+      - 'tests/dino-school-writing.spec.mjs'
       - 'tests/egypt-natalya.spec.mjs'
       - 'tests/firebase-sync-contract.mjs'
       - 'tests/wardrobe-stability.mjs'
@@ -50,6 +51,8 @@ jobs:
         run: node tests/zoo-hippomath-reward.spec.mjs
       - name: Test all ten cave reading games on desktop, tablets and phones
         run: node tests/dino-school-reading.spec.mjs
+      - name: Test all ten writing sheets and synchronized paper completion
+        run: node tests/dino-school-writing.spec.mjs
       - name: Run full Egyptian zoo animal, sound and touch interaction tests
         run: node tests/egypt-zoo.spec.mjs
       - name: Verify Natalia prison, school entry and room-synchronized interactions
