@@ -45,6 +45,7 @@ async function test(browser,name,viewport){
     assert(await icon.evaluate(async img=>{await img.decode();return img.naturalWidth>0&&img.naturalHeight>0}),'Missing illustrated object');
    }
    assert.equal(await page.locator('#caveFinal').isHidden(),true,'Final visible before completion');
+   assert.equal(await page.locator('#caveRounds i').count(),3,'Missing room progress markers');
    if(i===0){
     await page.locator('#readingChoice2').click(); // wrong: word КОТ has one syllable
     assert.equal(await page.locator('#puhlis').getAttribute('data-mood'),'wrong','Puhlis does not react');
@@ -60,10 +61,16 @@ async function test(browser,name,viewport){
     else if(i===6)seq=task.pair;
     else if(i===0)seq=[task.ok-1];
     else seq=[task.ok];
-    for(const index of seq)await page.locator('#readingChoice'+index).click();
+    for(const index of seq){
+     const b=page.locator('#readingChoice'+index);const rect=await b.boundingBox();
+     assert(rect&&rect.width>=36&&rect.height>=36,'Tiny touch target '+i+' '+viewport.width);
+     await b.click();
+    }
    }
    assert.equal(await page.locator('#caveNext').isVisible(),true,'No next button for scene '+i);
    assert.equal(await page.locator('#caveZones button:not(:disabled)').count(),0,'Solved scene still accepts answers');
+   assert.equal(await page.locator('#caveRounds .lit').count(),3,'Room progress incomplete');
+   assert.equal(await page.locator('#caveStage').getAttribute('data-solved'),'true');
    assert.equal(await page.locator('#caveSkip').isHidden(),true,'Skip overlaps next');
    const stage=await page.locator('#caveStage').boundingBox();
    const next=await page.locator('#caveNext').boundingBox();
@@ -80,6 +87,11 @@ async function test(browser,name,viewport){
   assert.deepEqual(missing,[],'Broken asset URLs');
   await page.locator('#caveRestart').click();
   assert.equal(await page.evaluate(()=>TivvigDinoReading.state().scene),0,'Restart does not reset');
+  await page.locator('#caveSkip').click();
+  assert.equal(await page.locator('#caveNext').isVisible(),true,'Skip cannot proceed');
+  assert.equal(await page.locator('#caveRounds .lit').count(),0,'Skip incorrectly counted as three correct answers');
+  await page.locator('#caveNext').click();
+  assert.equal(await page.evaluate(()=>TivvigDinoReading.state().scene),1);
   const actualWidth=await page.evaluate(()=>document.documentElement.scrollWidth);
   assert(actualWidth<=viewport.width+2,'Horizontal overflow on device');
   outcomes.push(name+' '+viewport.width+'x'+viewport.height);
@@ -90,7 +102,7 @@ try{
  for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   const browser=await engine.launch({headless:true});
   try{
-   for(const viewport of [{width:1280,height:860},{width:810,height:1080},{width:390,height:844}])
+   for(const viewport of [{width:1280,height:860},{width:810,height:1080},{width:1080,height:810},{width:390,height:844}])
      await test(browser,name,viewport);
   }finally{await browser.close()}
  }

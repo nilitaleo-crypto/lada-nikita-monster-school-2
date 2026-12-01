@@ -59,19 +59,43 @@ const art={
 };
 const iconNames={paw:'лапа',burrow:'нора',horns:'рога',moon:'луна',mountain:'гора',cat:'кот',mother:'мама',dino:'динозавр',berry:'малина',flower:'роза',hand:'рука'};
 const iconHtml=(name)=>window.TivvigCaveArt?.icons?.[name]?'<img class="paint-art" src="'+window.TivvigCaveArt.icons[name]+'" alt="" draggable="false">':'<svg viewBox="0 0 100 104" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor">'+(art[name]||art.dino)+'</svg>';
-let scene=0,round=0,solved=false,finished=false,picked=[],wrongCount=0,ctx=null;
+let scene=0,round=0,solved=false,finished=false,picked=[],wrongCount=0,ctx=null,skipped=false,lastTarget=null,preloadedRoom=-1;
+const effects=$('caveEffects');
+const syllables=Object.freeze({'КОТ':'КОТ','ЛАПА':'ЛА-ПА','МАЛИНА':'МА-ЛИ-НА','НОРА':'НО-РА','ЛУНА':'ЛУ-НА','РОГА':'РО-ГА','ГОРА':'ГО-РА','ДИНО':'ДИ-НО'});
+const readWord=w=>syllables[w]||w;
+const readLine=line=>line.replace(/[А-ЯЁ]+/g,w=>readWord(w));
+const roomActions=['Отпечаток','Тень','Знак','След','Буква','Яйцо','Краска','Врата','Камень','Рисунок'];
+const soundNotes=[[440,550,660],[330,440,550],[523,659,784],[392,494,587],[330,523,659],[523,784,880],[440,660,880],[262,392,523],[392,523,659],[523,659,1047]];
+function unlockAudio(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!ctx)ctx=new A();if(ctx.state==='suspended')ctx.resume().catch(()=>{});}catch{}}
+document.addEventListener('pointerdown',unlockAudio,{passive:true});
+document.addEventListener('keydown',unlockAudio);
+function clearEffects(){effects.replaceChildren();lastTarget=null}
+function effectAt(target,kind){
+ if(!target||!target.style)return;
+ const e=document.createElement('span');e.className='cave-effect '+kind;
+ e.style.left=target.style.left;e.style.top=target.style.top;e.style.width=target.style.width;e.style.height=target.style.height;
+ if(kind==='hit'&&target.querySelector('.paint-art')){const img=target.querySelector('.paint-art').cloneNode();e.append(img)}
+ effects.append(e);e.addEventListener('animationend',()=>e.remove(),{once:true});setTimeout(()=>e.remove(),1300);
+}
+function updateRoundLights(){
+ const count=solved&&!skipped?3:round;
+ const el=$('caveRounds');el.replaceChildren();
+ el.setAttribute('aria-label',count+' из 3 заданий комнаты');
+ for(let i=0;i<3;i++){const dot=document.createElement('i');if(i<count)dot.className='lit';el.append(dot)}
+}
 const get=key=>{try{return localStorage.getItem(key)}catch{return null}};
 const set=(key,value)=>{try{localStorage.setItem(key,value)}catch{}};
 const rdata=()=>scenes[scene].rounds[round];
 function audio(positive){try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
  if(!ctx)ctx=new Audio();if(ctx.state==='suspended')ctx.resume().catch(()=>{});
- const t=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';
- osc.frequency.setValueAtTime(positive?540:220,t);osc.frequency.exponentialRampToValueAtTime(positive?790:145,t+.14);
- gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.035,t+.025);
- gain.gain.exponentialRampToValueAtTime(.0001,t+.21);osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+.23);
+ const t=ctx.currentTime,notes=positive?soundNotes[scene]:[220,165];
+ notes.forEach((note,i)=>{const start=t+i*.085,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=positive?'sine':'triangle';osc.frequency.setValueAtTime(note,start);
+ gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.025,start+.025);
+ gain.gain.exponentialRampToValueAtTime(.0001,start+.19);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+.2)});
+
  }catch{}}
-function speak(){const r=rdata();if(!r||!('speechSynthesis'in window))return;
- const sentence=scene===0?r.word:scene===1?'Первый звук '+r.sound:scene===2?'Найди слог '+r.sound:scene===3?'Собери слово '+r.word:scene===4?'Восстанови слово':scene===5?'Прочитай '+r.word:scene===6?'Найди два слова на звук '+r.sound:scene===7?'Найди слово по рисунку':scene===8?'Сложи короткую фразу':r.text.join(' ')+'. '+r.question;
+function speak(){const r=rdata();if(!r||finished||!('speechSynthesis'in window))return;
+ const sentence=scene===0?r.word:scene===1?'Первый звук '+r.sound:scene===2?'Найди слог '+r.sound:scene===3?'Собери слово '+r.word:scene===4?'Восстанови слово':scene===5?'Прочитай слово и найди рисунок':scene===6?'Найди два рисунка на звук '+r.sound:scene===7?'Найди слово по рисунку':scene===8?'Сложи короткую фразу':'Прочитай два предложения. '+r.question;
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sentence);u.lang='ru-RU';u.rate=.82;u.volume=.8;speechSynthesis.speak(u)}catch{}}
 function coords(node,x,y,w,h){
  Object.assign(node.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});
@@ -81,7 +105,8 @@ function addButton(id,label,x,y,w,h,className,text,action,selected=false){
  const b=document.createElement('button');b.type='button';b.id='readingChoice'+id;b.className=className;
  b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(selected));b.disabled=solved||finished;coords(b,x,y,w,h);
  if(className.includes('paint'))b.innerHTML=iconHtml(text);else b.textContent=text;
- b.addEventListener('click',action);zones.appendChild(b);return b;
+ b.dataset.choice=String(id);
+ b.addEventListener('click',()=>{if(solved||finished)return;lastTarget=b;action()});zones.appendChild(b);return b;
 }
 function writing(text,x,y,w=45,h=11,extra=''){
  const s=document.createElement('span');s.className='cave-writing '+extra;s.textContent=text;coords(s,x,y,w,h);zones.appendChild(s);return s;
@@ -111,114 +136,136 @@ function mood(type){
 function feedback(msg,type){$('caveFeedback').textContent=msg||'';mood(type)}
 function resetMood(){feedback('','neutral')}
 function wrong(hint){
- wrongCount++;
- feedback(hint||'Попробуй ещё раз','wrong');audio(false);
+ wrongCount++;effectAt(lastTarget,'miss');
+ feedback(hint||'Попробуй ещё','wrong');audio(false);
 }
-function clearProgress(){picked=[];wrongCount=0;solved=false;round=0;resetMood()}
+function clearProgress(){picked=[];wrongCount=0;solved=false;skipped=false;round=0;clearEffects();resetMood()}
 function finishRound(){
  if(solved||finished)return;
- audio(true);picked=[];wrongCount=0;round++;
+ effectAt(lastTarget,'hit');audio(true);picked=[];wrongCount=0;round++;
  if(round>=scenes[scene].rounds.length){
   solved=true;round=scenes[scene].rounds.length-1;paintScene();
-  feedback('Отлично! Пещера готова.','good');
+  feedback('Готово!','good');
   $('caveNext').hidden=false;$('caveSkip').hidden=true;
- }else{paintScene();feedback('Верно!','good')}
+ }else{paintScene();feedback('','good')}
 }
 function check(index,correct){
  if(solved||finished)return;
  if(index===correct){finishRound()}
- else wrong('Посмотри внимательнее');
+ else wrong('Попробуй ещё');
 }
 function progressPrompt(msg){$('scenePrompt').textContent=msg}
 function decorateCount(){
- let n=3;choices([1,2,3],i=>check(i+1,rdata().ok),{x:52,y:57,gap:19,w:13,h:15});
- mark(rdata().icon,80,35,14,17);writing(rdata().word,59,37,29,10,'written-small');
- progressPrompt('Сколько слогов в слове?');
+ const r=rdata();
+ mark(r.icon,67,39,18,22);writing(r.word,67,23,50,10,'written-small');
+ [1,2,3].forEach((n,i)=>{
+  const b=addButton(i,n+' хлопка',47+i*20,68,18,20,'paint hand-count','hand',()=>check(i+1,r.ok));
+  const count=document.createElement('span');count.className='hand-number';count.textContent=n;b.append(count);
+ });
+ progressPrompt('Сколько слогов?');
 }
 function decorateFirst(){
- const r=rdata();writing(r.sound,64,37,24,14);
- r.icons.forEach((n,i)=>mark(n,50+i*19,59,16,22,i,()=>check(i,r.ok)));
- progressPrompt('Найди рисунок на '+r.sound);
+ const r=rdata();writing(r.sound,67,32,24,14);
+ const pos=[[46,54],[69,66],[89,48]];
+ r.icons.forEach((n,i)=>mark(n,...pos[i],18,24,i,()=>check(i,r.ok)));
+ progressPrompt('Первый звук: '+r.sound);
 }
 function decorateRunes(){
- const r=rdata();writing(r.sound,66,35,23,15);
- choices(r.a,i=>check(i,r.ok),{x:43,y:57,gap:15.5,w:13.5,h:14});
+ const r=rdata();writing(r.sound,67,33,24,16);
+ const pos=[[46,56],[66,53],[86,56],[66,73]];
+ r.a.forEach((s,i)=>addButton(i,s,...pos[i],16,14,'stone rune-stone',s,()=>check(i,r.ok)));
  progressPrompt('Найди такой же слог');
 }
 function decoratePath(){
- const r=rdata(),pos=[[48,67],[61,60],[76,55]],choiceOrder=r.order;
- mark(r.icon,75,35,14,16);writing(picked.join('  ')+(picked.length?'  …':''),64,37,34,10,'written-small');
+ const r=rdata(),pos=[[44,72],[65,62],[86,51]],order=r.order;
+ mark(r.icon,86,29,14,16);writing(readWord(r.word),62,33,40,10,'written-small');
+ writing(picked.join(' · ')||'· ·',65,83,43,8,'trail-read');
  r.a.forEach((syll,i)=>{
-  addButton(i,'След '+syll,pos[i][0],pos[i][1],13,15,'stone',syll,()=>{
-   if(solved)return;
-   const expected=choiceOrder[picked.length];
-   if(i===expected){picked.push(syll);audio(true);if(picked.length===choiceOrder.length)finishRound();else paintScene()}
-   else {picked=[];paintScene();wrong('По какому следу идти сначала?')}
-  },choiceOrder.slice(0,picked.length).includes(i));
+  const chosen=order.slice(0,picked.length).includes(i);
+  addButton(i,'След '+syll,...pos[i],17,16,'stone track-stone',syll,()=>{
+   if(chosen)return;
+   if(i===order[picked.length]){picked.push(syll);if(picked.length===order.length)finishRound();else{effectAt(lastTarget,'hit');audio(true);paintScene()}}
+   else wrong('Другой след');
+  },chosen);
  });
- progressPrompt('Пройди по слогам: '+r.word);
+ progressPrompt('Пройди по слогам');
 }
 function decorateRestore(){
- const r=rdata();writing(r.missing,66,36,49,14);
- choices(r.a,i=>check(i,r.ok),{x:49,y:62,gap:18.5,w:15,h:16});
+ const r=rdata();writing(r.missing,68,37,51,16,'cracked-writing');
+ const pos=[[46,65],[67,71],[87,64]];
+ r.a.forEach((letter,i)=>addButton(i,letter,...pos[i],17,16,'stone fragment-stone',letter,()=>check(i,r.ok)));
  progressPrompt('Какая буква пропала?');
 }
 function decorateEggs(){
- const r=rdata();writing(r.word,69,34,36,13,'written-small');
- r.icons.forEach((n,i)=>mark(n,49+i*19,63,16,19,i,()=>check(i,r.ok)));
+ const r=rdata();writing(readWord(r.word),67,34,48,13,'written-small');
+ const pos=[[46,62],[68,71],[88,60]];
+ r.icons.forEach((n,i)=>{
+  const b=addButton(i,iconNames[n],...pos[i],18,24,'paint egg-choice',n,()=>check(i,r.ok)); 
+ });
  progressPrompt('Найди рисунок');
 }
 function decoratePaint(){
- const r=rdata();
- r.icons.forEach((n,i)=>mark(n,45+i*15,55,14,18,i,()=>{
+ const r=rdata(),pos=[[47,48],[85,48],[47,73],[85,73]];
+ writing(r.sound,66,55,14,15);
+ r.icons.forEach((n,i)=>mark(n,...pos[i],17,22,i,()=>{
   if(picked.includes(i))return;
-  picked.push(i);audio(true);
-  if(picked.length>=2){
-   if(r.pair.every(x=>picked.includes(x)))finishRound();
-   else{picked=[];paintScene();wrong('Нужны два рисунка на один звук')}
-  }else {paintScene();feedback('Первый найден!','neutral')}
+  if(!r.pair.includes(i)){wrong('Другой рисунок');return}
+  picked.push(i);
+  if(picked.length===2)finishRound();
+  else{effectAt(lastTarget,'hit');audio(true);paintScene();feedback('','good')}
  },picked.includes(i)));
- writing(r.sound,72,35,20,14);
  progressPrompt('Два рисунка на '+r.sound);
 }
 function decorateGates(){
- const r=rdata();mark(r.icon,76,32,14,16);
- r.a.forEach((word,i)=>addButton(i,'Врата '+word,40+i*20.5,60,18,27,'stone door-word rockword',word,()=>check(i,r.ok)));
+ const r=rdata();mark(r.icon,67,34,19,20);
+ r.a.forEach((word,i)=>addButton(i,'Врата '+word,44+i*21,65,19,26,'stone door-word rockword',readWord(word),()=>check(i,r.ok)));
  progressPrompt('Открой нужные врата');
 }
 function decorateSentence(){
  const r=rdata();
- mark(r.icon,83,36,14,17);
- writing(picked.join('  ')+(picked.length?' …':''),64,37,51,12,'written-small');
- r.a.forEach((word,i)=>addButton(i,'Камень '+word,44+i*20.5,62,18,16,'stone rockword',word,()=>{
-  const expected=r.order[picked.length];
-  if(i===expected){picked.push(word);audio(true);if(picked.length===r.order.length)finishRound();else paintScene()}
-  else{picked=[];paintScene();wrong('Попробуй собрать фразу по порядку')}
- },r.order.slice(0,picked.length).includes(i)));
- progressPrompt('Собери короткую фразу');
+ mark(r.icon,68,33,17,19);
+ writing(picked.map(readWord).join('  ')||(r.order.length===2?'·     ·':'·     ·     ·'),67,52,55,10,'phrase-writing');
+ const pos=r.a.length===2?[[54,72],[80,72]]:[[45,72],[67,72],[89,72]];
+ r.a.forEach((word,i)=>{
+  const chosen=r.order.slice(0,picked.length).includes(i);
+  addButton(i,'Камень '+word,...pos[i],20,16,'stone rockword phrase-stone',readWord(word),()=>{
+   if(chosen)return;
+   if(i===r.order[picked.length]){picked.push(word);if(picked.length===r.order.length)finishRound();else{effectAt(lastTarget,'hit');audio(true);paintScene()}}
+   else wrong('Другой камень');
+  },chosen);
+ });
+ progressPrompt('Собери фразу');
 }
 function decorateStory(){
- const r=rdata();writing(r.text[0],67,34,54,10,'story');writing(r.text[1],67,46,54,10,'story');
- r.icons.forEach((n,i)=>mark(n,48+i*20,70,15,16,i,()=>check(i,r.ok)));
+ const r=rdata();writing(readLine(r.text[0]),67,34,60,10,'story');writing(readLine(r.text[1]),67,46,60,10,'story');
+ r.icons.forEach((n,i)=>mark(n,46+i*21,70,18,23,i,()=>check(i,r.ok)));
  progressPrompt(r.question);
+}
+function decorateSolved(){
+ const r=rdata();
+ const text=scene===0?readWord(r.word):scene===1||scene===6?r.sound:scene===2?r.sound:scene===8?readLine(r.sentence):scene===9?readLine(r.text.join(' ')):readWord(r.word||r.a?.[r.ok]||'');
+ if(skipped)return;
+ if(text)writing(text,67,43,58,16,'solved-writing');
+ const icons=scene===6?r.pair.map(i=>r.icons[i]):[r.icon||r.icons?.[r.ok]].filter(Boolean);
+ icons.forEach((icon,i)=>mark(icon,icons.length===2?54+i*25:67,68,23,27));
 }
 const painters={hands:decorateCount,first:decorateFirst,runes:decorateRunes,path:decoratePath,restore:decorateRestore,eggs:decorateEggs,paint:decoratePaint,gates:decorateGates,sentence:decorateSentence,story:decorateStory};
 function paintScene(){
- stage.dataset.scene=String(scene);
+ stage.dataset.scene=String(scene);stage.dataset.round=String(round);stage.dataset.solved=String(solved);
  const backdrop=$('caveBackdrop'),src=window.TivvigCaveArt.url(scene);
  if(backdrop.getAttribute('src')!==src){
   backdrop.onerror=()=>{backdrop.onerror=null;backdrop.src=window.TivvigCaveArt.fallback(scene)};
   backdrop.src=src;
  }
- if(scene+1<scenes.length){const upcoming=new Image();upcoming.src=window.TivvigCaveArt.url(scene+1)}
+ if(scene+1<scenes.length&&preloadedRoom!==scene+1){preloadedRoom=scene+1;const upcoming=new Image();upcoming.src=window.TivvigCaveArt.url(scene+1)}
  $('caveBackdrop').alt='Пещерный класс: '+scenes[scene].title;
  $('sceneCount').textContent=(scene+1)+' / '+scenes.length;
  $('sceneTitle').textContent=scenes[scene].title.replace(/^\d+ · /,'');
  $('caveFinal').hidden=true;
  $('caveNext').hidden=!solved;$('caveSkip').hidden=solved;
  zones.replaceChildren();
- painters[scenes[scene].id]();
- if(solved)feedback('Прочитано! Можно идти дальше.','good');
+ updateRoundLights();
+ if(solved){decorateSolved();progressPrompt('');}else painters[scenes[scene].id]();
 }
 function grant(){
  set('tivvig_dino_reading_completed_v1','yes');
@@ -228,7 +275,7 @@ function grant(){
 function next(){
  if(!solved||finished)return;
  if(scene>=scenes.length-1){
-  finished=true;grant();zones.replaceChildren();$('scenePrompt').textContent='';
+  finished=true;grant();zones.replaceChildren();clearEffects();$('caveRounds').hidden=true;$('caveSound').hidden=true;$('scenePrompt').textContent='';
   $('sceneTitle').textContent='';$('caveFeedback').textContent='';
   $('caveFinal').hidden=false;$('caveNext').hidden=true;$('caveSkip').hidden=true;
   mood('good');return;
@@ -237,10 +284,10 @@ function next(){
 }
 function skip(){
  if(finished||solved)return;
- solved=true;paintScene();feedback('Переходим дальше','neutral');
+ skipped=true;solved=true;clearEffects();paintScene();feedback('','neutral');
  $('caveNext').hidden=false;$('caveSkip').hidden=true;
 }
-function restart(){scene=0;round=0;solved=false;finished=false;picked=[];wrongCount=0;resetMood();paintScene();dress()}
+function restart(){scene=0;finished=false;preloadedRoom=-1;$('caveRounds').hidden=false;$('caveSound').hidden=false;clearProgress();paintScene();dress()}
 function dress(){try{window.TivvigWardrobe?.equip($('caveLada'))}catch{}}
 $('caveSkip').addEventListener('click',skip);
 $('caveNext').addEventListener('click',next);
