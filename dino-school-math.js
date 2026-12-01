@@ -152,17 +152,29 @@ function drawBridge(){
  });
 }
 function drawBerries(){
- if(sub===0){$('prompt').textContent='Дотронься до двух корзинок: 3 и 4 ягоды';
-  [{x:41.6,y:42.0},{x:66.7,y:41.3}].forEach((p,i)=>{
-   const b=zone('dinoBasket'+i,p.x,p.y,12.5,20,'Корзина динозавра '+(i+1),()=>{
-    if(solved||picked.has(i))return;picked.add(i);dinoVoice(i);draw();
-    if(picked.size===2){sub=1;feedback('Три и четыре. Найди итоговый камень!');draw()}
-   });if(picked.has(i))b.classList.add('is-selected');
+ if(sub===0){
+  $('prompt').textContent='Выбери 3 ягоды слева и 4 справа';
+  // The illustration contains MORE berries than the equation requires.
+  // Tapping exactly three from the orange basket and four from the blue one
+  // makes the on-screen maths match the physical objects being counted.
+  const berries=[
+   {x:41.8,y:41.9},{x:44.1,y:42.5},{x:46.4,y:41.9},
+   {x:60.8,y:42.4},{x:63.4,y:42.1},{x:65.9,y:42.5},{x:68.1,y:42.4}
+  ];
+  berries.forEach((p,i)=>{
+   const id='dinoBerryPick'+i;
+   const b=zone(id,p.x,p.y,3.6,8,'Ягода '+(i+1),()=>{
+    if(solved||picked.has(i))return;picked.add(i);dinoVoice(i);
+    if(picked.size===7){sub=1;feedback('3 и 4 ягоды выбраны. Сколько это вместе?');draw()}
+    else{feedback('Ягод выбрано: '+picked.size+' из 7');draw()}
+   });
+   if(picked.has(i)){b.classList.add('is-selected');b.disabled=true;}
   });
  }else{
-  $('prompt').textContent='На пеньке 3 + 4. Нажми камень с ответом';
-  [6,7,8].forEach((n,i)=>zone('dinoBerry'+n,39.2+i*16.9,91,13.7,14.2,'Камень '+n,()=>{
-   if(solved)return;if(n!==7)fail('dinoBerry'+n,'Три в одной корзине, четыре в другой — пересчитай.');
+  $('prompt').textContent='3 + 4 = ? Нажми правильный камень';
+  [6,7,8].forEach((n,i)=>zone('dinoBerry'+n,39.2+i*16.9,89,13.7,14.2,'Камень '+n,()=>{
+   if(solved)return;
+   if(n!==7)fail('dinoBerry'+n,'Выбрали три ягоды слева, четыре справа.');
    else{win('3 + 4 = 7. Семь ягод для малышей!');sparkle('berrySpark',55.8,73)}
   }));
  }
