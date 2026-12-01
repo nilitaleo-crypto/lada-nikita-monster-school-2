@@ -17,7 +17,7 @@ header a{color:#f8eabf;text-decoration:none;background:#1c5044;border:1px solid 
 #bg{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
 #stage:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#18342c9a 0,transparent 16%,transparent 80%,#142e230f 100%)}
 #zones{position:absolute;inset:0;z-index:5;pointer-events:none}
-#zones>*{pointer-events:auto}
+#zones button{pointer-events:auto}
 #zones .stamp,#zones .sparkle,#zones .moving-egg{pointer-events:none}
 #teacherWrap,#ladaWrap{position:absolute;z-index:4;bottom:3%;filter:drop-shadow(3px 7px 8px #2029189a);pointer-events:none}
 #teacherWrap{left:1%;width:21%;height:82%}#ladaWrap{left:20.8%;width:11.5%;height:50%}
@@ -59,9 +59,43 @@ header a{color:#f8eabf;text-decoration:none;background:#1c5044;border:1px solid 
 #endCard p{margin:6px 0 15px}
 @media(max-width:790px){main{padding:3px 4px 9px}header{padding:4px 2px 8px}#stageScroll{border-radius:6px}#hud{left:29%}#prompt{font-size:17px}#sceneControls button{font-size:13px}#dinoSkip{padding:5px 7px}}
 @media(prefers-reduced-motion:reduce){.count-dino,.sparkle,.hotspot{animation:none!important;transition:none!important}}
+
+/* Dinosaur math v5: quiet natural scene with stable click zones. */
+.pair-lines{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;overflow:visible}
+.pair-lines line{stroke:#ffe089;stroke-width:.45;stroke-linecap:round;filter:drop-shadow(0 0 .5px #332)}
+.pair-dino,.run-dino{position:absolute;z-index:7;padding:0;border:0;background:transparent;transform:translate(-50%,-50%);cursor:pointer;filter:drop-shadow(0 3px 4px #184e3599);transition:filter .18s,transform .18s,opacity .23s}
+.pair-dino img,.run-dino img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.pair-dino.right-pair img{filter:hue-rotate(12deg) saturate(.95)}
+.pair-dino.active{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 8px #ffdc3f);transform:translate(-50%,-51%) scale(1.09)}
+.pair-dino.paired{opacity:.68;filter:saturate(.85) drop-shadow(0 2px 2px #333)}
+.run-dino:active{transform:translate(-50%,-55%) scale(.92)}
+.scene-sprite{position:absolute;z-index:6;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 5px 5px #242b2355)}
+.scene-sprite.returning{animation:runBack .65s ease-out backwards}
+ .scene-sprite.fleeing{animation:fleeDino .68s ease-in both}
+@keyframes fleeDino{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(170%,-80%) scale(.48)}}
+@keyframes runBack{from{opacity:0;transform:translate(65%,-50%) scale(.72)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.food-image{position:absolute;z-index:7;transform:translate(-50%,-50%);object-fit:cover;border-radius:46%;border:2px solid #d2b568;box-shadow:0 3px 8px #21392380;pointer-events:none}
+.stone-digit,.rock-text,.nest-digit,.quiet-counter{position:absolute;z-index:9;transform:translate(-50%,-50%);display:grid;place-items:center;text-align:center;font-weight:900;pointer-events:none;color:#523522;text-shadow:0 1px 1px #ffedc3;line-height:1.08}
+.stone-digit{font-size:clamp(18px,2.4vw,33px)}
+.rock-text{font-size:clamp(15px,1.85vw,28px)}
+.nest-digit{color:#f5dc86;text-shadow:0 1px 3px #3c2b21;font-size:clamp(24px,3.4vw,48px)}
+.quiet-counter{color:#fff7bd;text-shadow:0 1px 4px #243b2a;font-size:clamp(17px,2vw,29px)}
+#stage[data-lesson="0"] .rock-text,#stage[data-lesson="4"] .rock-text,#stage[data-lesson="5"] .rock-text{
+ background:url('images/egypt-school-bridge-stone.webp') center center / 98% 95% no-repeat;
+ color:#49301b;text-shadow:0 1px 1px #ffeed0;
+}
+#stage[data-lesson="1"] .rock-text{color:#4b2d16;text-shadow:0 1px 1px #fff0bd;font-size:clamp(12px,1.6vw,25px)}
+#stage[data-lesson="3"] .rock-text{display:none}
+#stage[data-lesson="1"] #hud,#stage[data-lesson="5"] #hud{left:21%}
+#stage[data-lesson="1"] #sceneFeedback{top:18%;left:29%;right:7%}
+#stage[data-lesson="1"] #teacherWrap{width:15.5%;left:-2%;height:67%;bottom:11%}
+#stage[data-lesson="1"] #ladaWrap{width:9%;left:11%;height:39%;bottom:15%}
+#stage[data-lesson="4"] #teacherWrap,#stage[data-lesson="5"] #teacherWrap{width:16%;left:0%;height:70%}
+#stage[data-lesson="4"] #ladaWrap,#stage[data-lesson="5"] #ladaWrap{width:9%;left:15%;height:40%}
+@media(max-width:950px){.rock-text{font-size:clamp(13px,2.5vw,21px)}#stage[data-lesson="1"] .rock-text{font-size:clamp(11px,2.0vw,18px)}}
 </style></head><body>
 <main><header><a href="egypt-school.html">← Школа</a><div>МатематиКатя · школа динозавров</div><a href="index.html">Карта</a></header>
-<div id="stageScroll"><section id="stage" data-lesson="0" data-baked="false" aria-label="Восемь математических игр">
+<div id="stageScroll"><section id="stage" data-lesson="0" data-baked="false" aria-label="Восемь математических игр со сквозной историей">
 <img id="bg" src="images/dino-school/dino-meadow.webp" alt="Доисторическая долина" draggable="false">
 <div id="teacherWrap"><img src="images/dino-school/teacher-pink.webp" alt="МатематиКатя"></div>
 <div id="ladaWrap" role="img" aria-label="Лада"><img src="images/lada-cutout.webp" alt=""><img data-outfit-layer hidden alt=""></div>
@@ -73,6 +107,6 @@ header a{color:#f8eabf;text-decoration:none;background:#1c5044;border:1px solid 
 </main>
 <script src="wardrobe.js?v=8" defer></script>
 <script src="game-registry.js?v=7" defer></script>
-<script src="dino-school-math.js?v=2" defer></script>
+<script src="dino-school-math.js?v=5" defer></script>
 <script src="world-coop-bridge.js?v=16" defer></script>
 </body></html>
