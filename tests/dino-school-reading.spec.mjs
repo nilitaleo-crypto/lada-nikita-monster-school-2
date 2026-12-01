@@ -43,6 +43,12 @@ async function test(browser,name,viewport){
    assert(svg.ok,'Scene '+i+' background is broken or low-resolution');
    assert(svg.src.endsWith('/images/dino-school/reading-hq/room-'+String(i+1).padStart(2,'0')+'.webp'),'Scene '+i+' still using old SVG environment');
    srcs.push(svg.src);
+   const expectedFresco={0:'giant',2:'fox',4:'glasses',6:'crystal',9:'water'}[i];
+   const visibleFrescos=page.locator('.cave-friends .fresco:visible');
+   assert.equal(await visibleFrescos.count(),expectedFresco?1:0,'Decorative fresco count');
+   if(expectedFresco){
+    assert.equal(await visibleFrescos.evaluate(async im=>{await im.decode();return im.naturalWidth>0&&im.naturalHeight>0&&getComputedStyle(im).pointerEvents==='none'&&im.classList.contains('fresco-'+expectedFresco)},),true,'Fresco missing or intercepts interaction');
+   }
    for(const icon of await page.locator('#caveZones .paint-art').all()){
     assert(await icon.evaluate(async img=>{await img.decode();return img.naturalWidth>0&&img.naturalHeight>0}),'Missing illustrated object');
    }

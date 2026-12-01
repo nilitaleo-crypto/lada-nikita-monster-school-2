@@ -205,3 +205,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff3a3;outline-offset:3p
 }
 :is(.cave[data-scene="6"],.cave[data-scene="9"]) .cave-effect.hit img{display:none}
 @media(max-width:700px){:is(.cave[data-scene="6"],.cave[data-scene="9"]) .cave-emblem{border-width:1px;box-shadow:inset 0 0 0 2px #ffe9b7,0 2px 5px #29170c80}}
+
+/* Five companions traced from the approved cave mural. Background pigment only:
+   the decorative layer has no focus, no hit targets, and no impact on layout. */
+.cave-friends{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;mix-blend-mode:multiply}
+.cave-friends .fresco{display:none;position:absolute;object-fit:contain;pointer-events:none;opacity:.76}
+.cave[data-scene="0"] .fresco-giant{display:block;left:8%;top:9%;width:16%;height:19%;transform:rotate(-5deg)}
+.cave[data-scene="2"] .fresco-fox{display:block;left:84%;top:20%;width:12%;height:19%;transform:rotate(4deg)}
+.cave[data-scene="4"] .fresco-glasses{display:block;left:10%;top:10%;width:13%;height:19%;transform:rotate(-3deg)}
+.cave[data-scene="6"] .fresco-crystal{display:block;left:8%;top:8%;width:15%;height:20%;transform:rotate(3deg)}
+.cave[data-scene="9"] .fresco-water{display:block;left:83%;top:20%;width:14%;height:13%;transform:rotate(-4deg)}
