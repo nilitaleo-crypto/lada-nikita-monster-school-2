@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Старинная пещерная живопись: солнце, динозавры, отпечатки рук и первые слова Лады">
+<defs><radialGradient id="stone"><stop stop-color="#e8bf8a"/><stop offset=".75" stop-color="#b57a4e"/><stop offset="1" stop-color="#714633"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".14" numOctaves="2" seed="5"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".13"/></feComponentTransfer></filter></defs>
+<path d="M58 35L1138 28Q1199 370 1144 769L49 742Q-9 410 58 35Z" fill="url(#stone)" stroke="#edcb98" stroke-width="25"/>
+<path d="M96 79H1092V708H95Z" fill="#d2a16b" opacity=".27" filter="url(#grain)"/>
+<g fill="#703b2b" stroke="#703b2b" stroke-width="7"><path d="M163 442Q207 391 325 408L388 334Q420 304 459 326L516 351L544 346L569 368L538 388L505 385L476 472L445 474L444 414L382 414L356 478L327 477L331 428L250 430L171 471Z"/><path d="M753 436Q812 360 910 390Q959 357 988 389L1059 404L1090 432L1064 453L1020 442L994 481L958 482L952 440L837 457L830 488L798 489L789 441Z"/></g>
+<g stroke="#9e4d31" fill="none" stroke-width="12"><circle cx="586" cy="195" r="75"/><path d="M586 70V103M586 286V321M452 195H488M681 195H727M496 105L519 129M653 264L686 297M679 100L654 128M492 287L514 263"/></g>
+<g fill="#8e412d" opacity=".83"><path d="M193 225Q131 193 150 154L145 78Q151 67 163 79L175 128L174 58Q184 42 195 65L199 122L213 54Q228 42 231 71L224 129L249 83Q265 76 263 99L247 148L288 131Q303 143 277 169L242 204Z"/><path d="M1016 230Q973 176 989 129L981 85Q986 70 999 85L1012 120L1010 61Q1019 50 1027 76L1031 117L1050 68Q1063 65 1063 88L1045 142L1075 114Q1094 125 1061 155L1053 195Z"/></g>
+<g font-family="Georgia,serif" font-size="64" font-weight="900" text-anchor="middle" fill="#5c3024"><text x="600" y="577">ТУТ НОРА.</text><text x="600" y="660">ТУТ ЛАПА.</text></g>
+</svg>

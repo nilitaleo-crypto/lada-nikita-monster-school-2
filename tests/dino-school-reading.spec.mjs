@@ -1,0 +1,90 @@
+/* Ten genuinely different cave-school reading scenes: browser regression test.
+   Runs Chromium/WebKit and catches image quality, sync-friendly click targets,
+   room progression, Firebase reward and portrait tablet layout regressions. */
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {chromium,webkit} from 'playwright';
+import fs from 'node:fs';
+const PORT=19477,ROOT='http://127.0.0.1:'+PORT+'/';
+const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{stdio:'ignore'});
+async function ready(){for(let i=0;i<100;i++){try{if((await fetch(ROOT)).ok)return;}catch{}await new Promise(r=>setTimeout(r,100));}throw Error('Test server did not start')}
+const registry=fs.readFileSync('game-registry.js','utf8');
+const rules=JSON.parse(fs.readFileSync('firebase.database.rules.json','utf8')).rules;
+assert(registry.includes('"path":"dino-school-reading.html"'),'Reading room absent from world registry');
+assert(registry.includes('"key":"tivvig_reward_dino_reading_v1"'),'Reading reward absent from registry');
+assert(rules.rooms['$roomId'].page.path['.validate'].includes('dino-school-reading.html'),'Firebase room page validation rejects reading room');
+const outcomes=[];
+async function test(browser,name,viewport){
+ const touch=viewport.width<1100;
+ const ctx=await browser.newContext({viewport,hasTouch:touch,isMobile:viewport.width<650,reducedMotion:'reduce'});
+ const page=await ctx.newPage();const errors=[],missing=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('response',r=>{if(r.url().startsWith(ROOT)&&r.status()>=400)missing.push(r.status()+': '+r.url())});
+ try{
+  const response=await page.goto(ROOT+'dino-school-reading.html',{waitUntil:'load'});
+  assert.equal(response.status(),200);
+  await page.waitForFunction(()=>!!window.TivvigDinoReading&&!!window.TivvigCaveArt);
+  assert.equal(await page.evaluate(()=>TivvigDinoReading.sceneCount),10,'Less than ten games');
+  const teacher=await page.locator('#puhlisFace').evaluate(i=>({ok:i.complete&&i.naturalWidth>600,src:i.getAttribute('src')}));
+  assert(teacher.ok,'Original Puhlis model not loaded');
+  assert.equal(teacher.src,'images/egypt-school-reading-neutral.webp','Do not swap Puhlis with an AI woman');
+  assert.equal(await page.locator('#puhlis .outfit').evaluate(i=>i.complete&&i.naturalWidth>600),true,'Prehistoric Puhlis outfit missing');
+  assert.equal(await page.locator('#caveLada img[src="images/lada-cutout.webp"]').count(),1,'Original real Lada model missing');
+  const srcs=[];
+  for(let i=0;i<10;i++){
+   const state=await page.evaluate(()=>TivvigDinoReading.state());
+   assert.equal(state.scene,i,'Scene changed without next');
+   assert.equal(await page.locator('#caveStage').getAttribute('data-scene'),String(i));
+   const svg=await page.locator('#caveBackdrop').evaluate(img=>({src:img.src,ok:img.complete&&img.naturalWidth>=1400&&img.naturalHeight>=900}));
+   assert(svg.ok,'Scene '+i+' background is broken or low-resolution');
+   srcs.push(svg.src);
+   assert.equal(await page.locator('#caveFinal').isHidden(),true,'Final visible before completion');
+   if(i===0){
+    await page.locator('#readingChoice2').click(); // wrong: word КОТ has one syllable
+    assert.equal(await page.locator('#puhlis').getAttribute('data-mood'),'wrong','Puhlis does not react');
+    assert.equal(await page.evaluate(()=>TivvigDinoReading.state().round),0);
+   }
+   let n=0;
+   while(!(await page.evaluate(()=>TivvigDinoReading.state().solved))){
+    if(n++>12)throw Error('Scene '+i+' never completes');
+    const task=await page.evaluate(()=>TivvigDinoReading.task());
+    let seq=[];
+    if([3,8].includes(i))seq=task.order;
+    else if(i===6)seq=task.pair;
+    else if(i===0)seq=[task.ok-1];
+    else seq=[task.ok];
+    for(const index of seq)await page.locator('#readingChoice'+index).click();
+   }
+   assert.equal(await page.locator('#caveNext').isVisible(),true,'No next button for scene '+i);
+   assert.equal(await page.locator('#caveSkip').isHidden(),true,'Skip overlaps next');
+   const stage=await page.locator('#caveStage').boundingBox();
+   const next=await page.locator('#caveNext').boundingBox();
+   assert(next.x>=stage.x&&next.x+next.width<=stage.x+stage.width+2,'Next button outside scene');
+   assert(next.y>=stage.y&&next.y+next.height<=stage.y+stage.height+2,'Next below scene');
+   await page.locator('#caveNext').click();
+  }
+  assert.equal(new Set(srcs).size,10,'Scenes reuse the same background, contradicting art brief');
+  assert.equal(await page.evaluate(()=>TivvigDinoReading.state().finished),true,'Ten scenes did not finish');
+  assert.equal(await page.locator('#caveFinal').isVisible(),true,'Finished mural missing');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('tivvig_reward_dino_reading_v1')),'unlocked','Reward not saved');
+  assert.equal(await page.locator('#caveFinal img').evaluate(i=>i.complete&&i.naturalWidth>=1000),true,'Final fresco image broken');
+  assert.deepEqual(errors,[],'Uncaught browser exceptions');
+  assert.deepEqual(missing,[],'Broken asset URLs');
+  await page.locator('#caveRestart').click();
+  assert.equal(await page.evaluate(()=>TivvigDinoReading.state().scene),0,'Restart does not reset');
+  const actualWidth=await page.evaluate(()=>document.documentElement.scrollWidth);
+  assert(actualWidth<=viewport.width+2,'Horizontal overflow on device');
+  outcomes.push(name+' '+viewport.width+'x'+viewport.height);
+ }finally{await ctx.close()}
+}
+try{
+ await ready();
+ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
+  const browser=await engine.launch({headless:true});
+  try{
+   for(const viewport of [{width:1280,height:860},{width:810,height:1080},{width:390,height:844}])
+     await test(browser,name,viewport);
+  }finally{await browser.close()}
+ }
+}finally{server.kill()}
+console.log('DINOSAUR READING PASS:',outcomes.join('; '),'10 unique rooms / all mini-rounds / real Puhlis / award / responsive');

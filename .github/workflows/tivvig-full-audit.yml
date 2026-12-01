@@ -10,6 +10,7 @@ on:
       - 'tests/tivvig-full-audit.mjs'
       - 'tests/egypt-zoo.spec.mjs'
       - 'tests/zoo-hippomath-reward.spec.mjs'
+      - 'tests/dino-school-reading.spec.mjs'
       - 'tests/egypt-natalya.spec.mjs'
       - 'tests/firebase-sync-contract.mjs'
       - 'tests/wardrobe-stability.mjs'
@@ -47,6 +48,8 @@ jobs:
         run: node tests/tablet-viewport.spec.mjs
       - name: Check all-seven zoo outfit unlock and tablet wardrobe stability
         run: node tests/zoo-hippomath-reward.spec.mjs
+      - name: Test all ten cave reading games on desktop, tablets and phones
+        run: node tests/dino-school-reading.spec.mjs
       - name: Run full Egyptian zoo animal, sound and touch interaction tests
         run: node tests/egypt-zoo.spec.mjs
       - name: Verify Natalia prison, school entry and room-synchronized interactions
