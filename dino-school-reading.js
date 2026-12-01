@@ -250,7 +250,8 @@ function decorateSentence(){
 }
 function decorateStory(){
  const r=rdata();writing(readLine(r.text[0]),67,34,60,10,'story');writing(readLine(r.text[1]),67,46,60,10,'story');
- r.icons.forEach((n,i)=>mark(n,46+i*21,70,18,23,i,()=>check(i,r.ok)));
+ const anchors=[[43,72],[62,72],[81,72]];
+ r.icons.forEach((n,i)=>addButton(i,iconNames[n],...anchors[i],14,21,'paint cave-emblem',n,()=>check(i,r.ok)));
  progressPrompt(r.question);
 }
 const painters={hands:decorateCount,first:decorateFirst,runes:decorateRunes,path:decoratePath,restore:decorateRestore,eggs:decorateEggs,paint:decoratePaint,gates:decorateGates,sentence:decorateSentence,story:decorateStory};
