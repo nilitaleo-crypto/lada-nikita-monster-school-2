@@ -9,6 +9,7 @@ on:
       - 'images/**'
       - 'tests/tivvig-full-audit.mjs'
       - 'tests/egypt-zoo.spec.mjs'
+      - 'tests/zoo-hippomath-reward.spec.mjs'
       - 'tests/egypt-natalya.spec.mjs'
       - 'tests/firebase-sync-contract.mjs'
       - 'tests/wardrobe-stability.mjs'
@@ -44,6 +45,8 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
       - name: Verify tablet portrait/landscape and phone responsive layouts
         run: node tests/tablet-viewport.spec.mjs
+      - name: Check all-seven zoo outfit unlock and tablet wardrobe stability
+        run: node tests/zoo-hippomath-reward.spec.mjs
       - name: Run full Egyptian zoo animal, sound and touch interaction tests
         run: node tests/egypt-zoo.spec.mjs
       - name: Verify Natalia prison, school entry and room-synchronized interactions
