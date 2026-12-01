@@ -41,7 +41,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff3a3;outline-offset:3p
 .cave-zones .door-word{border-radius:25% 25% 6% 6%;padding-top:8%;background:linear-gradient(#f2ca8dcb,#a86a3bc7);border:5px ridge #e5bd80;box-shadow:inset 0 -8px 19px #3a231d7a;align-items:flex-start}
 .scene-feedback{position:absolute;z-index:11;left:35%;right:8%;bottom:14%;min-height:38px;text-align:center;pointer-events:none;font:800 clamp(14px,1.9vw,28px) Georgia,serif;color:#fff3b0;text-shadow:0 2px 4px #281712,0 0 10px #281712}
 .scene-feedback[data-mood="wrong"]{color:#ffdbba}
-.bottom-controls{position:absolute;z-index:15;bottom:2%;left:1.5%;right:2%;display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.bottom-controls{position:absolute;z-index:15;bottom:2%;left:1.5%;right:2%;display:flex;align-items:center;justify-content:flex-end;gap:12px;pointer-events:none}
+.bottom-controls button{pointer-events:auto}
 .bottom-controls button,.cave-final button,.cave-final a{background:#3f2a22cc;border:1px solid #e4b77a;color:#ffe9bb;padding:8px 14px;min-height:43px;border-radius:12px;font:800 clamp(12px,1.4vw,19px) Georgia,serif;text-decoration:none}
 #caveSound{margin-right:auto;width:45px;min-width:45px;border-radius:50%;padding:5px}
 #caveNext{background:#f3ce8d;color:#452b1d;border:2px solid #fff0b3;box-shadow:0 4px 14px #2419116b}
