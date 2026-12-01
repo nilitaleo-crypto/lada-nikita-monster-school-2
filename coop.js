@@ -531,7 +531,7 @@ function startPage(path,epoch){
  $("resetGame").hidden=path!=="vulkan-labirint.html";
  updatePresence();updateReadyStatus();
  report('Получена общая страница из Firebase: '+(titles[path]||path));
- const url=new URL(path,location.href);url.searchParams.set("coop","1");url.searchParams.set("role",role);url.searchParams.set("seed",epoch);url.searchParams.set("build",path==="dino-school-reading.html"?"reading-12":path==="dino-school-writing.html"?"writing-1":"8");
+ const url=new URL(path,location.href);url.searchParams.set("coop","1");url.searchParams.set("role",role);url.searchParams.set("seed",epoch);url.searchParams.set("build",path==="dino-school-reading.html"?"reading-12":path==="dino-school-writing.html"?"writing-2":"8");
  if(path==="dino-school-reading.html"||path==="dino-school-writing.html")url.searchParams.set("fresh",String(Date.now()));
  $frame.src=url.href;
  refreshRemotePointer();
@@ -573,7 +573,7 @@ async function reloadSharedFrame(){
  if(p.path!==currentPage||p.epoch!==currentEpoch)return; // startPage already reopened the latest room page.
  const url=new URL(currentPage,location.href);
  url.searchParams.set('coop','1');url.searchParams.set('role',role);
- url.searchParams.set('seed',currentEpoch);url.searchParams.set('build',currentPage==='dino-school-reading.html'?'reading-12':currentPage==='dino-school-writing.html'?'writing-1':'8');
+ url.searchParams.set('seed',currentEpoch);url.searchParams.set('build',currentPage==='dino-school-reading.html'?'reading-12':currentPage==='dino-school-writing.html'?'writing-2':'8');
  url.searchParams.set('retry',String(Date.now()));
  frameReady=false;
  // Rebuild Natalia from Firebase events; never click through the old history.

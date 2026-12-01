@@ -25,12 +25,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff6a2;outline-offset:3p
 .writing-instruction{top:10%;font-size:clamp(14px,2.3cqw,32px);font-weight:900;line-height:1.15}
 .writing-reaction{bottom:11.5%;font-size:clamp(11px,1.6cqw,21px);font-weight:700}
 .writing-art{position:absolute;inset:0;z-index:2;pointer-events:none}
-.writing-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.writing-art .mark{fill:none;stroke:#fff0ce;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 2px #402313)}
-.writing-art .guide{fill:none;stroke:#e8c39a;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:4 9;filter:drop-shadow(0 1px 1px #482718)}
-.writing-art .sample{fill:#fff2d1;font-weight:900;font-family:system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#462b1b;stroke-width:1.5;stroke-linejoin:round}
-.writing-art .pigment{fill:none;stroke:#84391d;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
-.writing-art .paper-icon{object-fit:contain;position:absolute;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 2px 3px #382313)}
 .writing-controls{position:absolute;bottom:2.5%;left:34%;right:2%;z-index:12;display:flex;align-items:center;justify-content:flex-end;gap:clamp(4px,1cqw,14px)}
 .writing-controls button,.writing-final button,.writing-final a{border:1px solid #ecc68c;background:#3b2920e8;color:#fff0d0;border-radius:11px;padding:clamp(5px,1cqw,12px);min-height:44px;font-size:clamp(12px,1.7cqw,23px);font-weight:800;text-decoration:none;display:inline-grid;place-items:center}
 #writingDone{background:#f0cf95;color:#50331f;border:2px solid #ffe9b9}
@@ -40,3 +34,17 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff6a2;outline-offset:3p
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:700px){.writing-controls{left:27%;gap:4px}.writing-controls button,.writing-final button,.writing-final a{font-size:11px;padding:5px;min-height:38px}.writing-title{top:4%}.writing-instruction{top:14%;font-size:clamp(12px,3cqw,20px)}.writing-reaction{bottom:17%;font-size:10px}.writing-teacher{height:60%;bottom:14%}.writing-lada{height:37%;bottom:12%}}
 @media(prefers-reduced-motion:reduce){.writing-stage *{animation:none!important;transition:none!important}}
+
+/* Original rainbow portrait: its lower edge is cropped by the frame intentionally. */
+.writing-teacher{left:0;bottom:-3%;width:29%;height:73%;z-index:4}
+.writing-lada{left:20%;bottom:5%;width:12%;height:40%}
+.writing-art .hatch-fresco{position:absolute;object-fit:fill;transform:translate(-50%,-50%);pointer-events:none;mask-image:radial-gradient(ellipse at center,#000 65%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse at center,#000 65%,transparent 100%)}
+.writing-inscription{position:absolute;left:34%;right:7%;top:30%;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;column-gap:3cqw;row-gap:1cqw;color:#fff0cc;font:900 clamp(24px,5.4cqw,78px)/1.25 system-ui,sans-serif;text-shadow:0 2px 3px #342017,0 0 9px #352116;pointer-events:none;text-align:center}
+.writing-inscription.repair{top:28%;display:grid;grid-template-columns:1fr 1fr;gap:3cqw;font-size:clamp(20px,4.4cqw,62px)}
+.writing-inscription.words{top:25%;left:39%;right:13%;display:flex;flex-direction:column;gap:.7cqw;font-size:clamp(17px,3.5cqw,50px)}
+.writing-title{font-size:clamp(10px,1.5cqw,21px)}
+.writing-instruction{top:9.5%}
+.writing-stage[data-mood="approved"] .writing-teacher{animation:none}
+.writing-teacher.stern-nod{animation:stern-nod .45s both}
+@media(max-width:700px){.writing-teacher{bottom:0;height:70%}.writing-lada{bottom:8%;height:36%}.writing-instruction{top:14%}.writing-inscription{top:30%;column-gap:2cqw}.writing-inscription.words{gap:0;font-size:clamp(14px,3.5cqw,50px)}}
+@media(prefers-reduced-motion:reduce){.writing-teacher.stern-nod{animation:none!important}}

@@ -15,11 +15,14 @@ async function run(browser,name,viewport){
   const backgrounds=new Set();
   for(let i=0;i<10;i++){
    assert.equal(await page.evaluate(()=>TivvigDinoWriting.state().sheet),i);
-   assert.equal(await page.locator('#writingTeacher').getAttribute('src'),'images/egypt-school-writing-wrong.webp');
+   assert.equal(await page.locator('#writingTeacher').getAttribute('src'),'images/dino-school/writing-hq/wednesday-rainbow.webp');
    for(const img of await page.locator('#writingBackdrop,#writingTeacher,#writingLada img:not([hidden]),#writingFriends img,#writingArt img').all()){
     assert(await img.evaluate(async im=>{await im.decode();return im.naturalWidth>0&&im.naturalHeight>0}),'Missing scene art');
    }
    backgrounds.add(await page.locator('#writingBackdrop').getAttribute('src'));
+   assert.equal(await page.locator('#writingArt svg,#writingArt canvas').count(),0,'Programmatically drawn worksheet leaked into scene');
+   if(i===2){assert.equal(await page.locator('.hatch-fresco').count(),1);assert.equal(await page.locator('.hatch-fresco').getAttribute('src'),'images/dino-school/writing-hq/hatch.webp')}
+   if([3,4,5,9].includes(i))assert(await page.locator('.writing-inscription span').count()>0,'Letter examples absent');
    assert(await page.locator('#writingPrompt').textContent(),'Blank paper instruction');
    const b=page.locator(i===3?'#writingSkip':'#writingDone');assert(await b.isVisible());
    const rect=await b.boundingBox();assert(rect&&rect.height>=36,'Touch target too small');await b.click();
