@@ -133,6 +133,18 @@ async function restoreTeacherCollection(){
   }
   if(outfits.includes(saved.selected))selected=saved.selected;
   cloudSavedSelection=outfits.includes(saved.selected)?saved.selected:null;
+  // One-time promotion of the earned hippo outfit onto Lada's base model.
+  // Keep other explicitly selected costumes; never demote an existing choice.
+  const fitCloudOnce='tivvig_hippomath_fitted_cloud_once_v1';
+  if(selected==='default'&&rewards.tivvig_outfit_hippomath_unlocked_v1==='unlocked'){
+   try{
+    if(localStorage.getItem(fitCloudOnce)!=='yes'){
+     selected='hippomath';
+     localStorage.setItem(fitCloudOnce,'yes');
+     cloudSavedSelection=null; // persist the new selection after room state confirms it
+    }
+   }catch(e){console.warn('Hippo outfit migration flag unavailable',e)}
+  }
   cloudProfileReady=true;
   saveInfo('☁ Коллекция Лады загружена из Firebase. Полученные картины сохраняются между занятиями.');
  }catch(e){
