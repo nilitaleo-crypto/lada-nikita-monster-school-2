@@ -165,10 +165,10 @@ function decorateCount(){
  progressPrompt('Сколько слогов?');
 }
 // Coordinates are percentages of the backdrop, not the viewport.
-const firstStoneAnchors=Object.freeze([[45,54],[65,54],[86,54]]);
+const firstStoneAnchors=Object.freeze([[43,54],[64,54],[85,54]]);
 function decorateFirst(){
  const r=rdata();writing(r.sound,65,30,24,14);
- r.icons.forEach((n,i)=>addButton(i,iconNames[n],...firstStoneAnchors[i],17,23,'paint anchored-rock',n,()=>check(i,r.ok)));
+ r.icons.forEach((n,i)=>addButton(i,iconNames[n],...firstStoneAnchors[i],18,28,'paint anchored-rock',n,()=>check(i,r.ok)));
  progressPrompt('Найди рисунок на звук');
 }
 function decorateRunes(){

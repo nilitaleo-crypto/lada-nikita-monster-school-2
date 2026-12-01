@@ -135,10 +135,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff3a3;outline-offset:3p
 /* Align interactions to the painted stone surfaces, not to generic choice rows. */
 .cave[data-scene="1"] .cave-zones .anchored-rock{
  padding:0; border:0; background:none; box-shadow:none;
- transform:translate(-50%,-50%); display:grid; place-items:center;
+ transform:translate(-50%,-50%); display:block; min-height:0;
 }
 .cave[data-scene="1"] .anchored-rock .paint-art{
- width:82%; height:82%; max-width:100%; max-height:100%; object-fit:contain; display:block;
+ position:absolute; left:10%; top:10%; width:80%; height:80%; max-width:none; max-height:none;
+ object-fit:contain; object-position:center; display:block; transform:none; margin:0; padding:0;
 }
 .cave[data-scene="1"] .anchored-rock:active{transform:translate(-50%,-50%)}
 .cave[data-scene="7"] .gate-clue{filter:drop-shadow(0 2px 2px #61371444)}
