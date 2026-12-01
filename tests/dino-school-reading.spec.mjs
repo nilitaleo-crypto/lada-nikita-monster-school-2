@@ -58,12 +58,16 @@ async function test(browser,name,viewport){
     const task=await page.evaluate(()=>TivvigDinoReading.task());
     if(i===1){
      const points=await page.locator('.anchored-rock').evaluateAll(bs=>bs.map(b=>[b.style.left,b.style.top]));
-     assert.deepEqual(points,[['43%','54%'],['64%','54%'],['85%','54%']],'Pictures drifted from painted stones');
+     assert.deepEqual(points,[['43%','53%'],['64%','54%'],['85%','54%']],'Pictures drifted from painted stones');
      const geometry=await page.locator('.anchored-rock').evaluateAll(bs=>bs.map(b=>{
       const r=b.getBoundingClientRect(),img=b.querySelector('img').getBoundingClientRect(),stage=document.getElementById('caveStage').getBoundingClientRect();
       return {x:(r.x+r.width/2-stage.x)/stage.width,y:(r.y+r.height/2-stage.y)/stage.height,dx:Math.abs(r.x+r.width/2-img.x-img.width/2),dy:Math.abs(r.y+r.height/2-img.y-img.height/2),contained:img.left>=r.left&&img.right<=r.right&&img.top>=r.top&&img.bottom<=r.bottom};
      }));
-     geometry.forEach((g,j)=>{assert(Math.abs(g.x-[.43,.64,.85][j])<.002&&Math.abs(g.y-.54)<.002,'Button center outside stone anchor');assert(g.dx<1&&g.dy<1&&g.contained,'Image is not centered inside button')});
+     geometry.forEach((g,j)=>{assert(Math.abs(g.x-[.43,.64,.85][j])<.002&&Math.abs(g.y-[.53,.54,.54][j])<.002,'Button center outside stone anchor');assert(g.dx<1&&g.dy<1&&g.contained,'Image is not centered inside button')});
+    }
+    if(i===4){
+     const letters=await page.locator('.engraved-letter').evaluateAll(bs=>bs.map(b=>({x:b.style.left,y:b.style.top,bg:getComputedStyle(b).backgroundImage})));
+     assert.deepEqual(letters,[{x:'44%',y:'68%',bg:'none'},{x:'63%',y:'68%',bg:'none'},{x:'82%',y:'68%',bg:'none'}],'Extra rock sprites or wrong stone positions');
     }
     if(i===7){
      assert.deepEqual(task.a,['НОРА','ГОРА','ЛАПА'],'Gate words must match permanent background');
@@ -71,7 +75,7 @@ async function test(browser,name,viewport){
      assert.equal(await page.locator('.gate-clue').count(),1,'Missing single gate clue');
      assert.deepEqual(await page.locator('.gate-name').allTextContents(),['НО-РА','ГО-РА','ЛА-ПА']);
      const gates=await page.locator('.gate-choice').evaluateAll(bs=>bs.map(b=>[b.style.left,b.style.top,b.style.height]));
-     assert.deepEqual(gates,[['45%','65%','39%'],['66%','65%','39%'],['89%','65%','39%']]);
+     assert.deepEqual(gates,[['42%','64%','44%'],['62%','64%','44%'],['84%','64%','44%']]);
     }
     let seq=[];
     if([3,8].includes(i))seq=task.order;

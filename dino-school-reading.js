@@ -165,11 +165,11 @@ function decorateCount(){
  progressPrompt('Сколько слогов?');
 }
 // Coordinates are percentages of the backdrop, not the viewport.
-const firstStoneAnchors=Object.freeze([[43,54],[64,54],[85,54]]);
+const firstStoneAnchors=Object.freeze([[43,53],[64,54],[85,54]]);
 function decorateFirst(){
  const r=rdata();writing(r.sound,65,30,24,14);
- r.icons.forEach((n,i)=>addButton(i,iconNames[n],...firstStoneAnchors[i],18,28,'paint anchored-rock',n,()=>check(i,r.ok)));
- progressPrompt('Найди рисунок на звук');
+ r.icons.forEach((n,i)=>addButton(i,iconNames[n],...firstStoneAnchors[i],17,27,'paint anchored-rock',n,()=>check(i,r.ok)));
+ progressPrompt('Выбери рисунок на '+r.sound);
 }
 function decorateRunes(){
  const r=rdata();writing(r.sound,67,33,24,16);
@@ -191,10 +191,11 @@ function decoratePath(){
  });
  progressPrompt('Пройди по слогам');
 }
+// Real stone faces in room 05: no extra stone sprite over the background.
+const restoreStoneAnchors=Object.freeze([[44,68],[63,68],[82,68]]);
 function decorateRestore(){
- const r=rdata();writing(r.missing,68,37,51,16,'cracked-writing');
- const pos=[[46,65],[67,71],[87,64]];
- r.a.forEach((letter,i)=>addButton(i,letter,...pos[i],17,16,'stone fragment-stone',letter,()=>check(i,r.ok)));
+ const r=rdata();writing(r.missing,64,35,51,16,'cracked-writing');
+ r.a.forEach((letter,i)=>addButton(i,letter,...restoreStoneAnchors[i],16,22,'engraved-letter',letter,()=>check(i,r.ok)));
  progressPrompt('Какая буква пропала?');
 }
 function decorateEggs(){
@@ -218,13 +219,13 @@ function decoratePaint(){
  progressPrompt('Два рисунка на '+r.sound);
 }
 // The three illustrated entrances never move: burrow, mountain, paw.
-const gateAnchors=Object.freeze([[45,65],[66,65],[89,65]]);
+const gateAnchors=Object.freeze([[42,64],[62,64],[84,64]]);
 function decorateGates(){
  const r=rdata();
  const clue=mark(r.icon,61,33,19,22);
  clue.className+=' gate-clue';
  r.a.forEach((word,i)=>{
-  const b=addButton(i,'Врата '+word,...gateAnchors[i],19,39,'gate-choice',readWord(word),()=>check(i,r.ok));
+  const b=addButton(i,'Врата '+word,...gateAnchors[i],19,44,'gate-choice',readWord(word),()=>check(i,r.ok));
   const name=document.createElement('span');
   name.className='gate-name';name.textContent=readWord(word);
   b.textContent='';b.append(name);
@@ -258,7 +259,7 @@ function decorateSolved(){
  if(scene===7){
   const p=gateAnchors[r.ok];
   const b=mark(r.icon,61,33,19,22);b.className+=' gate-clue';
-  const name=writing(readWord(r.a[r.ok]),p[0],49,17,8,'gate-solved-name');
+  const name=writing(readWord(r.a[r.ok]),p[0],46,17,8,'gate-solved-name');
   name.className+=' gate-solved-name';
   const glow=document.createElement('span');glow.className='gate-open-glow';coords(glow,p[0],69,18,28);zones.append(glow);
   return;
