@@ -50,7 +50,15 @@ async function test(browser,engine,size){
    hidden:img.hidden,src:img.getAttribute('src'),loaded:img.complete&&img.naturalWidth>0
   }));
   assert.equal(visible.hidden,false);
-  assert(visible.loaded&&visible.src?.endsWith('lada-hippomath-layer.webp'),'Wrong wardrobe sprite');
+  assert(visible.loaded&&visible.src?.endsWith('lada-hippomath-fitted.webp'),'Wrong wardrobe sprite');
+  // Ensure the original Lada model remains underneath with a hand/face aperture.
+  assert.equal(await page.locator('#previewDoll img[src="images/lada-cutout.webp"]').count()>=1,true,'Base Lada model missing');
+  const hands=await page.locator('#previewDoll [data-outfit-hands]').evaluate(img=>({hidden:img.hidden,clipped:img.style.clipPath.includes('ellipse')}));
+  assert(!hands.hidden&&hands.clipped,'Hippo tunic hides the real hands');
+  await page.goto(ROOT+'index.html',{waitUntil:'load'});
+  await page.waitForFunction(()=>window.TivvigWardrobe?.selected()==='hippomath'&&document.querySelector('#homeLada')?.dataset.outfit==='hippomath',{timeout:8000});
+  assert.equal(await page.locator('#homeLada [data-outfit-layer]').evaluate(img=>img.complete&&img.naturalWidth>800),true,'Map outfit did not render');
+
   await page.goto(ROOT+'collection.html',{waitUntil:'load'});
   await page.locator('#extra-hippomath-outfit-opened:not([hidden])').waitFor({timeout:8000});
   assert.equal(await page.locator('#extra-hippomath-outfit-opened a[href="wardrobe.html"]').count(),1,'Collection costume link missing');
