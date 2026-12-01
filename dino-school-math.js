@@ -19,8 +19,8 @@ const scenes=[
 ];
 const countPos=Array.from({length:20},(_,i)=>({x:34+(i%5)*12.65+(Math.floor(i/5)%2)*.65,y:42+Math.floor(i/5)*11.4+(i%2)*.3}));
 const leftTypes=[0,1,2,3,4,5,1,4],rightTypes=[3,1,5,0,4,2];
-const leftPos=[{x:26,y:33},{x:34,y:34},{x:42,y:33},{x:49,y:36},{x:27,y:49},{x:35,y:50},{x:43,y:50},{x:50,y:51}];
-const rightPos=[{x:66,y:34},{x:77,y:34},{x:88,y:34},{x:66,y:51},{x:77,y:51},{x:88,y:51}];
+const leftPos=[{x:22,y:32},{x:29.5,y:32},{x:37,y:32},{x:44.5,y:32},{x:22,y:42},{x:29.5,y:42},{x:37,y:42},{x:44.5,y:42}];
+const rightPos=[{x:64,y:32},{x:75,y:32},{x:86,y:32},{x:64,y:42},{x:75,y:42},{x:86,y:42}];
 const runPos=[{x:34,y:55},{x:44,y:56},{x:54,y:54},{x:64,y:55},{x:75,y:55},{x:38,y:71},{x:49,y:70},{x:60,y:70},{x:72,y:71}];
 let lesson=0,sub=0,solved=false,finished=false,seen=new Set(),picked=new Set(),held=null,wrong='',leftPicked=null;
 let linked=[],usedL=new Set(),usedR=new Set(),audioCtx=null,audioEnabled=true,audioPrimed=false;
@@ -72,12 +72,12 @@ function drawCompare(){
  if(matches.length){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','pair-lines');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');
   for(const {l,r} of matches){const line=document.createElementNS('http://www.w3.org/2000/svg','line');line.setAttribute('x1',leftPos[l].x);line.setAttribute('y1',leftPos[l].y+5);line.setAttribute('x2',rightPos[r].x);line.setAttribute('y2',rightPos[r].y+5);svg.append(line)}zones.append(svg);
  }
- leftPos.forEach((p,i)=>{const matched=usedL.has(i);const b=imgButton('dinoLeft'+i,dinos[leftTypes[i]],p.x,p.y,8.2,17,()=>{
+ leftPos.forEach((p,i)=>{const matched=usedL.has(i);const b=imgButton('dinoLeft'+i,dinos[leftTypes[i]],p.x,p.y,7.3,14,()=>{
   if(solved)return;
   if(sub===1&&!matched){leftPicked=i;voice(leftTypes[i]);draw()}
   else if(sub===2&&!matched&&!picked.has(i)){picked.add(i);voice(i);if(picked.size===2){win('Нашла двух малышей! 8 больше 6 на 2.');}draw()}
  },{index:i,className:'pair-dino'+(matched?' paired':'')+(leftPicked===i?' active':'')});if(matched||picked.has(i)){b.classList.add('paired');b.disabled=true;} });
- rightPos.forEach((p,i)=>{const matched=usedR.has(i);const b=imgButton('dinoRight'+i,dinos[rightTypes[i]],p.x,p.y,8.2,17,()=>{
+ rightPos.forEach((p,i)=>{const matched=usedR.has(i);const b=imgButton('dinoRight'+i,dinos[rightTypes[i]],p.x,p.y,7.3,14,()=>{
   if(solved||sub!==1||matched)return;
   if(leftPicked===null){setFeedback('Сначала выбери динозавра слева.');return}
   const l=leftPicked;if(leftTypes[l]!==rightTypes[i]){fail('dinoRight'+i,'Найди похожего малыша справа.');return}
