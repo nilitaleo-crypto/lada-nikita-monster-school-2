@@ -47,7 +47,7 @@ async function test(browser,name,viewport){
    const visibleFrescos=page.locator('.cave-friends .fresco:visible');
    assert.equal(await visibleFrescos.count(),expectedFresco?1:0,'Decorative fresco count');
    if(expectedFresco){
-    assert.equal(await visibleFrescos.evaluate(async im=>{await im.decode();return im.naturalWidth>0&&im.naturalHeight>0&&getComputedStyle(im).pointerEvents==='none'&&im.classList.contains('fresco-'+expectedFresco)},),true,'Fresco missing or intercepts interaction');
+    assert.equal(await visibleFrescos.evaluate(async (im,name)=>{await im.decode();return im.naturalWidth>0&&im.naturalHeight>0&&getComputedStyle(im).pointerEvents==='none'&&im.classList.contains('fresco-'+name)},expectedFresco),true,'Fresco missing or intercepts interaction');
    }
    for(const icon of await page.locator('#caveZones .paint-art').all()){
     assert(await icon.evaluate(async img=>{await img.decode();return img.naturalWidth>0&&img.naturalHeight>0}),'Missing illustrated object');
