@@ -35,8 +35,8 @@ const scenes=[
   {sound:'М',icons:['mother','moon','berry','paw'],pair:[0,2]}]},
  {id:'gates',title:'8 · Врата трёх пещер',rounds:[
   {icon:'mountain',a:['НОРА','ГОРА','ЛАПА'],ok:1},
-  {icon:'burrow',a:['ГОРА','НОРА','РОГА'],ok:1},
-  {icon:'paw',a:['РОГА','ЛУНА','ЛАПА'],ok:2}]},
+  {icon:'burrow',a:['НОРА','ГОРА','ЛАПА'],ok:0},
+  {icon:'paw',a:['НОРА','ГОРА','ЛАПА'],ok:2}]},
  {id:'sentence',title:'9 · Камни короткой фразы',rounds:[
   {icon:'burrow',a:['НОРА','ТУТ'],order:[1,0],sentence:'ТУТ НОРА.'},
   {icon:'horns',a:['РОГА','ДИНО','У'],order:[2,1,0],sentence:'У ДИНО РОГА.'},
@@ -95,7 +95,7 @@ function audio(positive){try{const Audio=window.AudioContext||window.webkitAudio
 
  }catch{}}
 function speak(){const r=rdata();if(!r||finished||!('speechSynthesis'in window))return;
- const sentence=scene===0?r.word:scene===1?'Первый звук '+r.sound:scene===2?'Найди слог '+r.sound:scene===3?'Собери слово '+r.word:scene===4?'Восстанови слово':scene===5?'Прочитай слово и найди рисунок':scene===6?'Найди два рисунка на звук '+r.sound:scene===7?'Найди слово по рисунку':scene===8?'Сложи короткую фразу':'Прочитай два предложения. '+r.question;
+ const sentence=scene===0?r.word:scene===1?'Первый звук '+r.sound:scene===2?'Найди слог '+r.sound:scene===3?'Собери слово '+r.word:scene===4?'Восстанови слово':scene===5?'Прочитай слово и найди рисунок':scene===6?'Найди два рисунка на звук '+r.sound:scene===7?'Посмотри на рисунок. Прочитай слова над пещерами. Нажми на подходящую пещеру':scene===8?'Сложи короткую фразу':'Прочитай два предложения. '+r.question;
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sentence);u.lang='ru-RU';u.rate=.82;u.volume=.8;speechSynthesis.speak(u)}catch{}}
 function coords(node,x,y,w,h){
  Object.assign(node.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});
@@ -164,11 +164,12 @@ function decorateCount(){
  });
  progressPrompt('Сколько слогов?');
 }
+// Coordinates are percentages of the backdrop, not the viewport.
+const firstStoneAnchors=Object.freeze([[45,54],[65,54],[86,54]]);
 function decorateFirst(){
- const r=rdata();writing(r.sound,67,32,24,14);
- const pos=[[46,54],[69,66],[89,48]];
- r.icons.forEach((n,i)=>mark(n,...pos[i],18,24,i,()=>check(i,r.ok)));
- progressPrompt('Первый звук: '+r.sound);
+ const r=rdata();writing(r.sound,65,30,24,14);
+ r.icons.forEach((n,i)=>addButton(i,iconNames[n],...firstStoneAnchors[i],17,23,'paint anchored-rock',n,()=>check(i,r.ok)));
+ progressPrompt('Найди рисунок на звук');
 }
 function decorateRunes(){
  const r=rdata();writing(r.sound,67,33,24,16);
@@ -216,10 +217,19 @@ function decoratePaint(){
  },picked.includes(i)));
  progressPrompt('Два рисунка на '+r.sound);
 }
+// The three illustrated entrances never move: burrow, mountain, paw.
+const gateAnchors=Object.freeze([[45,65],[66,65],[89,65]]);
 function decorateGates(){
- const r=rdata();mark(r.icon,67,34,19,20);
- r.a.forEach((word,i)=>addButton(i,'Врата '+word,44+i*21,65,19,26,'stone door-word rockword',readWord(word),()=>check(i,r.ok)));
- progressPrompt('Открой нужные врата');
+ const r=rdata();
+ const clue=mark(r.icon,61,33,19,22);
+ clue.className+=' gate-clue';
+ r.a.forEach((word,i)=>{
+  const b=addButton(i,'Врата '+word,...gateAnchors[i],19,39,'gate-choice',readWord(word),()=>check(i,r.ok));
+  const name=document.createElement('span');
+  name.className='gate-name';name.textContent=readWord(word);
+  b.textContent='';b.append(name);
+ });
+ progressPrompt('Найди слово к рисунку');
 }
 function decorateSentence(){
  const r=rdata();
@@ -245,6 +255,14 @@ function decorateSolved(){
  const r=rdata();
  const text=scene===0?readWord(r.word):scene===1||scene===6?r.sound:scene===2?r.sound:scene===8?readLine(r.sentence):scene===9?readLine(r.text.join(' ')):readWord(r.word||r.a?.[r.ok]||'');
  if(skipped)return;
+ if(scene===7){
+  const p=gateAnchors[r.ok];
+  const b=mark(r.icon,61,33,19,22);b.className+=' gate-clue';
+  const name=writing(readWord(r.a[r.ok]),p[0],49,17,8,'gate-solved-name');
+  name.className+=' gate-solved-name';
+  const glow=document.createElement('span');glow.className='gate-open-glow';coords(glow,p[0],69,18,28);zones.append(glow);
+  return;
+ }
  if(text)writing(text,67,43,58,16,'solved-writing');
  const icons=scene===6?r.pair.map(i=>r.icons[i]):[r.icon||r.icons?.[r.ok]].filter(Boolean);
  icons.forEach((icon,i)=>mark(icon,icons.length===2?54+i*25:67,68,23,27));

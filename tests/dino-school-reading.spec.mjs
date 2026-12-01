@@ -56,6 +56,18 @@ async function test(browser,name,viewport){
    while(!(await page.evaluate(()=>TivvigDinoReading.state().solved))){
     if(n++>12)throw Error('Scene '+i+' never completes');
     const task=await page.evaluate(()=>TivvigDinoReading.task());
+    if(i===1){
+     const points=await page.locator('.anchored-rock').evaluateAll(bs=>bs.map(b=>[b.style.left,b.style.top]));
+     assert.deepEqual(points,[['45%','54%'],['65%','54%'],['86%','54%']],'Pictures drifted from painted stones');
+    }
+    if(i===7){
+     assert.deepEqual(task.a,['НОРА','ГОРА','ЛАПА'],'Gate words must match permanent background');
+     assert.equal(task.ok,{mountain:1,burrow:0,paw:2}[task.icon]);
+     assert.equal(await page.locator('.gate-clue').count(),1,'Missing single gate clue');
+     assert.deepEqual(await page.locator('.gate-name').allTextContents(),['НО-РА','ГО-РА','ЛА-ПА']);
+     const gates=await page.locator('.gate-choice').evaluateAll(bs=>bs.map(b=>[b.style.left,b.style.top,b.style.height]));
+     assert.deepEqual(gates,[['45%','65%','39%'],['66%','65%','39%'],['89%','65%','39%']]);
+    }
     let seq=[];
     if([3,8].includes(i))seq=task.order;
     else if(i===6)seq=task.pair;

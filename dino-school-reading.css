@@ -131,3 +131,38 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff3a3;outline-offset:3p
 /* Keep egg artwork readable: percentage padding would scale with the whole stage, not the egg. */
 .cave-zones .egg-choice{padding:0}
 .cave-zones .egg-choice .paint-art{width:70%;height:70%;transform:translateY(5%)}
+
+/* Align interactions to the painted stone surfaces, not to generic choice rows. */
+.cave[data-scene="1"] .cave-zones .anchored-rock{
+ padding:0; border:0; background:none; box-shadow:none;
+ transform:translate(-50%,-50%); display:grid; place-items:center;
+}
+.cave[data-scene="1"] .anchored-rock .paint-art{
+ width:82%; height:82%; max-width:100%; max-height:100%; object-fit:contain; display:block;
+}
+.cave[data-scene="1"] .anchored-rock:active{transform:translate(-50%,-50%)}
+.cave[data-scene="7"] .gate-clue{filter:drop-shadow(0 2px 2px #61371444)}
+.cave[data-scene="7"] .cave-zones .gate-choice{
+ background:none; border:0; padding:0; box-shadow:none; display:block; border-radius:0;
+ transform:translate(-50%,-50%);
+}
+.cave[data-scene="7"] .gate-name,.cave[data-scene="7"] .gate-solved-name{
+ color:#59351e; font:850 clamp(13px,2.75cqw,39px)/1.05 system-ui,sans-serif;
+ text-shadow:0 1px 1px #ffe9b2; white-space:nowrap; letter-spacing:0;
+}
+.cave[data-scene="7"] .gate-name{
+ position:absolute; top:8%; left:0; right:0; height:12%; display:grid; place-items:center; pointer-events:none;
+}
+.cave[data-scene="7"] .gate-choice:focus-visible{outline-offset:-3px}
+.cave[data-scene="7"] .gate-choice:hover .gate-name,.cave[data-scene="7"] .gate-choice:focus-visible .gate-name{
+ color:#8a4017;text-shadow:0 0 7px #fff1a1;
+}
+.cave[data-scene="7"] .gate-open-glow{
+ position:absolute;transform:translate(-50%,-50%);border-radius:48% 48% 8% 8%;
+ background:radial-gradient(ellipse,#fff2b45e,transparent 72%);pointer-events:none;
+ animation:gate-open-reveal .8s ease-out both;
+}
+@keyframes gate-open-reveal{from{opacity:0}to{opacity:1}}
+.cave[data-scene="7"] .scene-prompt{top:12%;left:36%;right:7%}
+.cave[data-scene="7"] .scene-feedback{bottom:8%}
+@media(prefers-reduced-motion:reduce){.gate-open-glow{animation:none!important}}
