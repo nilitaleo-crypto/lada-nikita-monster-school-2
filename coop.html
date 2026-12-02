@@ -114,7 +114,7 @@ html,body{max-width:100%;overflow-x:clip}
 <div class="invite"><input id="inviteLink" readonly aria-label="Ссылка-приглашение"><button id="copyInvite" class="btn" type="button">Скопировать ссылку</button></div>
 <p class="note">Отправь ссылку родителям Лады. Все нажатия на игровые кнопки проходят через общую комнату Firebase и выполняются на обоих устройствах. В лабиринте ты рисуешь красную подсказку, Лада ведёт свою линию. Для проверки на одном компьютере открой детскую ссылку в другом браузере или приватном окне.</p>
 </div>
-<div class="actions"><button id="checkSync" class="btn secondary" type="button">↔ Проверить синхронизацию</button><button id="reloadFrame" class="btn secondary" type="button">↻ Перезагрузить игру</button></div>
+<div class="actions"><button id="checkSync" class="btn secondary" type="button">↔ Проверить синхронизацию</button><button id="reloadFrame" class="btn secondary" type="button">↻ Перезагрузить игру</button><button id="localSoundTest" class="btn secondary" type="button">Проверить звук</button><span id="localSoundStatus" class="note" role="status" aria-live="polite"></span></div>
 <p id="pageSyncStatus" class="note" role="status" aria-live="polite">Ожидаем подключения к общей игре…</p>
 <p id="saveStatus" class="note" role="status" aria-live="polite">☁ Проверяем постоянное сохранение коллекции…</p>
 <p class="note session-help">Красная точка Никиты и синяя точка Лады сохраняются при переходах между любыми страницами. Переходы выполняются только через Firebase. Если игра не открывается на обоих устройствах, сообщение об ошибке появится здесь, а не откроется локально.</p>
@@ -125,7 +125,7 @@ html,body{max-width:100%;overflow-x:clip}
 <p id="lessonMessage" role="status" aria-live="polite" class="note"></p>
 </section>
 </main>
-<script src="dino-audio.js?v=1"></script>
+<script src="dino-audio.js?v=2"></script>
 <script>
 /* Fetch the current registry BEFORE loading Firebase. Works in Safari and on the desktop. */
 (()=>{

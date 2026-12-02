@@ -41,11 +41,11 @@ primeSounds();
 function chirpNow(audioCtx,i=0){try{
  const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=i%2?'triangle':'sawtooth';o.frequency.setValueAtTime(i%3===0?205:445,t);o.frequency.exponentialRampToValueAtTime(i%3===0?75:225,t+.22);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.065,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.26);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.27);
  }catch{}}
-function chirp(i=0){if(audioEnabled)window.TivvigDinoAudio?.play(ctx=>chirpNow(ctx,i))}
+function chirp(i=0){if(audioEnabled){const a=window.TivvigDinoAudio;a?.effect(ctx=>chirpNow(ctx,i),a.tone([i%3===0?205:445,225]))}}
 function voice(i=0){if(!audioEnabled)return;const n=Math.abs(i)%4;
- window.TivvigDinoAudio?.play(audioCtx=>{preload(audioCtx);if(!buffers[n]){chirpNow(audioCtx,i);return;}
+ window.TivvigDinoAudio?.effect(audioCtx=>{preload(audioCtx);if(!buffers[n]){chirpNow(audioCtx,i);return;}
  try{const source=audioCtx.createBufferSource(),gain=audioCtx.createGain();source.buffer=buffers[n];source.playbackRate.value=.88+(Math.abs(i)%5)*.09;gain.gain.value=.32;source.connect(gain);gain.connect(audioCtx.destination);source.start();}catch{chirpNow(audioCtx,i)}
- });
+ },audioUrls[n],.88+(Math.abs(i)%5)*.09);
 }
 function dress(){try{window.TivvigWardrobe?.equip($('ladaWrap'))}catch{}}
 function setFeedback(msg){$('sceneFeedback').textContent=msg||''}

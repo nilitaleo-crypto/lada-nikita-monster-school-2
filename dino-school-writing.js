@@ -20,7 +20,7 @@ const sheets=[
 let sheet=0,finished=false,completed=[],skipped=[];
 // Illustrated backgrounds already contain the teacher, friends and exact scene art.
 function outfit(){try{window.TivvigWardrobe?.equip($('writingLada'))}catch{}}
-function sound(){window.TivvigDinoAudio?.play(ctx=>{try{const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(205,t+.16);g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.21)}catch{}})}
+function sound(){const a=window.TivvigDinoAudio;a?.effect(ctx=>{try{const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(205,t+.16);g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.21)}catch{}},a.tone([330,205],.07,.16))}
 function draw(arrival=false){
  const s=sheets[sheet];stage.dataset.sheet=String(sheet);stage.dataset.mood='angry';stage.dataset.finished=String(finished);
  const bg=$('writingBackdrop');if(bg.getAttribute('src')!==s.bg)bg.src=s.bg;

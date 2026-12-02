@@ -83,13 +83,13 @@ function updateRoundLights(){
 const get=key=>{try{return localStorage.getItem(key)}catch{return null}};
 const set=(key,value)=>{try{localStorage.setItem(key,value)}catch{}};
 const rdata=()=>scenes[scene].rounds[round];
-function audio(positive){const notes=positive?soundNotes[scene]:[220,165];window.TivvigDinoAudio?.play(ctx=>{try{
+function audio(positive){const notes=positive?soundNotes[scene]:[220,165];const a=window.TivvigDinoAudio;a?.effect(ctx=>{try{
  const t=ctx.currentTime;
  notes.forEach((note,i)=>{const start=t+i*.085,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=positive?'sine':'triangle';osc.frequency.setValueAtTime(note,start);
  gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.025,start+.025);
  gain.gain.exponentialRampToValueAtTime(.0001,start+.19);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+.2)});
 
- }catch{}})}
+ }catch{}},a.tone(notes))}
 function speak(){const r=rdata();if(!r||finished||!('speechSynthesis'in window))return;
  const sentence=scene===0?r.word:scene===1?'Первый звук '+r.sound:scene===2?'Найди слог '+r.sound:scene===3?'Собери слово '+r.word:scene===4?'Восстанови слово':scene===5?'Прочитай слово и найди рисунок':scene===6?'Найди два рисунка на звук '+r.sound:scene===7?'Посмотри на рисунок. Прочитай слова над пещерами. Нажми на подходящую пещеру':scene===8?'Сложи короткую фразу':'Прочитай два предложения. '+r.question;
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sentence);u.lang='ru-RU';u.rate=.82;u.volume=.8;speechSynthesis.speak(u)}catch{}}
