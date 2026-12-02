@@ -21,8 +21,11 @@ async function run(browser,name,viewport){
    }
    backgrounds.add(await page.locator('#writingBackdrop').getAttribute('src'));
    assert.equal(await page.locator('#writingArt svg,#writingArt canvas').count(),0,'Programmatically drawn worksheet leaked into scene');
-   if(i===2){assert.equal(await page.locator('.hatch-fresco').count(),1);assert.equal(await page.locator('.hatch-fresco').getAttribute('src'),'images/dino-school/writing-hq/hatch.webp')}
-   if([3,4,5,9].includes(i))assert(await page.locator('.writing-inscription span').count()>0,'Letter examples absent');
+   assert.equal(await page.locator('#writingBackdrop').getAttribute('src'),'images/dino-school/writing-hq/v3/room-'+String(i+1).padStart(2,'0')+'.webp');
+   assert.equal(await page.locator('#writingStage').getAttribute('data-mood'),'angry');
+   assert.equal(await page.locator('#writingArt .wall-friend').count(),2);
+   assert.equal(await page.locator('#writingArt .writing-inscription,#writingArt .hatch-fresco').count(),0);
+   assert(await page.locator('#writingBackdrop').evaluate(im=>im.naturalWidth===1672&&im.naturalHeight===941),'Backdrop resolution changed');
    assert(await page.locator('#writingPrompt').textContent(),'Blank paper instruction');
    const b=page.locator(i===3?'#writingSkip':'#writingDone');assert(await b.isVisible());
    const rect=await b.boundingBox();assert(rect&&rect.height>=36,'Touch target too small');await b.click();

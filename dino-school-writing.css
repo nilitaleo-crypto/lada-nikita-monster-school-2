@@ -35,16 +35,20 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff6a2;outline-offset:3p
 @media(max-width:700px){.writing-controls{left:27%;gap:4px}.writing-controls button,.writing-final button,.writing-final a{font-size:11px;padding:5px;min-height:38px}.writing-title{top:4%}.writing-instruction{top:14%;font-size:clamp(12px,3cqw,20px)}.writing-reaction{bottom:17%;font-size:10px}.writing-teacher{height:60%;bottom:14%}.writing-lada{height:37%;bottom:12%}}
 @media(prefers-reduced-motion:reduce){.writing-stage *{animation:none!important;transition:none!important}}
 
-/* Original rainbow portrait: its lower edge is cropped by the frame intentionally. */
-.writing-teacher{left:0;bottom:-3%;width:29%;height:73%;z-index:4}
-.writing-lada{left:20%;bottom:5%;width:12%;height:40%}
-.writing-art .hatch-fresco{position:absolute;object-fit:fill;transform:translate(-50%,-50%);pointer-events:none;mask-image:radial-gradient(ellipse at center,#000 65%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse at center,#000 65%,transparent 100%)}
-.writing-inscription{position:absolute;left:34%;right:7%;top:30%;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;column-gap:3cqw;row-gap:1cqw;color:#fff0cc;font:900 clamp(24px,5.4cqw,78px)/1.25 system-ui,sans-serif;text-shadow:0 2px 3px #342017,0 0 9px #352116;pointer-events:none;text-align:center}
-.writing-inscription.repair{top:28%;display:grid;grid-template-columns:1fr 1fr;gap:3cqw;font-size:clamp(20px,4.4cqw,62px)}
-.writing-inscription.words{top:25%;left:39%;right:13%;display:flex;flex-direction:column;gap:.7cqw;font-size:clamp(17px,3.5cqw,50px)}
-.writing-title{font-size:clamp(10px,1.5cqw,21px)}
-.writing-instruction{top:9.5%}
-.writing-stage[data-mood="approved"] .writing-teacher{animation:none}
-.writing-teacher.stern-nod{animation:stern-nod .45s both}
-@media(max-width:700px){.writing-teacher{bottom:0;height:70%}.writing-lada{bottom:8%;height:36%}.writing-instruction{top:14%}.writing-inscription{top:30%;column-gap:2cqw}.writing-inscription.words{gap:0;font-size:clamp(14px,3.5cqw,50px)}}
+
+/* Dedicated 16:9 scene illustrations, no baked navigation or duplicate live characters. */
+.writing-stage{aspect-ratio:1672/941;width:min(100vw,177.68vh);width:min(100vw,177.68svh)}
+.writing-backdrop{object-fit:contain}
+.writing-teacher{left:0;bottom:0;width:22%;height:59%;z-index:4;transform-origin:bottom center}
+.writing-lada{left:16%;bottom:6%;width:12%;height:36%;z-index:5}
+.writing-art{mix-blend-mode:multiply}
+.writing-art .wall-friend{position:absolute;object-fit:contain;transform:translate(-50%,-50%) rotate(-5deg);opacity:.74;filter:grayscale(1) sepia(1) saturate(3) brightness(.66) contrast(1.45);mix-blend-mode:multiply;pointer-events:none}
+.writing-art .wall-friend-secondary{transform:translate(-50%,-50%) rotate(5deg);opacity:.65}
+.writing-title{top:1.8%;left:28%;right:17%;font-size:clamp(10px,1.35cqw,22px)}
+.writing-instruction{top:5.9%;left:26%;right:5%;font-size:clamp(13px,1.9cqw,32px);line-height:1.15}
+.writing-controls{bottom:1.7%;left:28%;right:2%}
+.writing-teacher.stern-nod{animation:stern-rebuke .48s ease-out}
+@keyframes stern-rebuke{0%,100%{transform:rotate(0)}30%{transform:rotate(-2deg) translateY(-1%)}60%{transform:rotate(1deg)}}
+.writing-stage[data-finished="true"] .writing-backdrop{filter:brightness(.58)}
+@media(max-width:700px){.writing-title{top:1%;left:26%;right:19%;font-size:clamp(9px,2.05cqw,14px)}.writing-instruction{top:7%;left:25%;right:4%;font-size:clamp(10px,2.55cqw,18px)}.writing-teacher{height:57%;bottom:0}.writing-lada{bottom:6%;height:35%}.writing-controls{left:26%;gap:4px}.writing-controls button{min-height:38px;padding:4px 6px}}
 @media(prefers-reduced-motion:reduce){.writing-teacher.stern-nod{animation:none!important}}
