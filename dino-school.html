@@ -47,6 +47,20 @@ body{font-family:system-ui,sans-serif}
  .dino.near{bottom:10%}
  .lada{bottom:3%}
 }
+
+/* The illustrated school gate is displayed only after its image loads.
+   A responsive 16:9 canvas keeps hit regions aligned with the actual artwork. */
+.gate-scene{position:absolute;inset:0;z-index:4;display:grid;place-items:center;overflow:hidden;background:#315c2b}
+.gate-scene::before{content:"";position:absolute;inset:-24px;background:center/cover no-repeat url("images/dino-school/campus-entrance-hq.png");filter:blur(18px) brightness(.65);pointer-events:none}
+.gate-artboard{position:relative;width:min(100vw,177.683vh);width:min(100vw,177.683dvh);aspect-ratio:1672/941;max-height:100%;isolation:isolate}
+.gate-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.gate-choice{position:absolute;display:block;z-index:1;background:transparent;border:0;border-radius:24%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.gate-choice:focus-visible{outline:3px solid white;outline-offset:2px}
+.gate-katya{left:7%;top:16%;width:20%;height:74%}
+.gate-wednesday{left:38%;top:21%;width:26%;height:72%}
+.gate-puhlis{left:65%;top:43%;width:24%;height:49%}
+.campus.has-gate>.teacher,.campus.has-gate>.lada,.campus.has-gate>.dino,.campus.has-gate>.landscape{display:none}
+.campus>.map{z-index:5}
 </style>
 </head>
 <body>
@@ -64,7 +78,23 @@ body{font-family:system-ui,sans-serif}
 <a id="chooseWednesday" class="teacher wednesday" href="dino-school-writing.html" aria-label="Злая Венсдей — письмо"><img src="images/dino-school/writing-hq/wednesday-rainbow.webp" alt="Злая Венсдей" draggable="false"></a>
 <a id="choosePuhlis" class="teacher puhlis" href="dino-school-reading.html" aria-label="Миссис Пухлис — чтение"><img src="images/dino-school/reading-hq/puhlis.webp" alt="Миссис Пухлис" draggable="false"></a>
 <div id="ladaWrap" class="lada" role="img" aria-label="Лада"><img src="images/lada-cutout.webp" alt="" draggable="false"><img data-outfit-layer hidden alt=""></div>
+<section class="gate-scene" id="gateScene" aria-label="Вход в школу динозавров" hidden>
+ <div class="gate-artboard">
+  <img id="gateArt" class="gate-art" alt="" draggable="false">
+  <a id="gateKatya" class="gate-choice gate-katya" href="dino-school-math.html" aria-label="МатематиКатя — математика"></a>
+  <a id="gateWednesday" class="gate-choice gate-wednesday" href="dino-school-writing.html" aria-label="Злая Венсдей — письмо"></a>
+  <a id="gatePuhlis" class="gate-choice gate-puhlis" href="dino-school-reading.html" aria-label="Миссис Пухлис — чтение"></a>
+ </div>
+</section>
 </main>
+<script>
+(()=>{
+ const scene=document.getElementById("gateScene"),art=document.getElementById("gateArt"),campus=document.querySelector(".campus");
+ art.addEventListener("load",()=>{scene.hidden=false;campus.classList.add("has-gate");},{once:true});
+ art.addEventListener("error",()=>{scene.hidden=true;campus.classList.remove("has-gate");},{once:true});
+ art.src="images/dino-school/campus-entrance-hq.png";
+})();
+</script>
 <script src="wardrobe.js?v=11" defer></script>
 <script>document.addEventListener("DOMContentLoaded",()=>{const dress=()=>{try{window.TivvigWardrobe?.equip(document.getElementById("ladaWrap"))}catch{}};dress();window.addEventListener("tivvig-inventory-changed",dress);});</script>
 <script src="game-runtime.js?v=1" defer></script>
