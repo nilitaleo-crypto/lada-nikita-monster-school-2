@@ -1,54 +1,28 @@
-/* Offline writing class: one screen for each exact paper sheet. */
-:root{color:#fff0d0;background:#21191b;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-*{box-sizing:border-box}html,body{margin:0;max-width:100%;min-height:100%;overflow-x:hidden}
-[hidden]{display:none!important}button,a{font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button{cursor:pointer}
-button:focus-visible,a:focus-visible{outline:3px solid #fff6a2;outline-offset:3px}
-.writing-school{display:grid;place-items:center;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse,#72503a,#21191b 83%)}
-.writing-stage{width:min(100vw,150vh,1440px);width:min(100vw,150svh,1440px);aspect-ratio:3/2;position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;background:#6d452d;box-shadow:0 0 40px #170e11a0}
-.writing-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
-.writing-stage:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#20140dc9,transparent 26%,transparent 80%,#1c140d80)}
-.writing-teacher,.writing-lada,.writing-friends img{position:absolute;pointer-events:none;filter:drop-shadow(0 5px 7px #2b1a1680)}
-.writing-teacher{z-index:4;left:1%;bottom:10%;width:25%;height:70%}
-.writing-lada{z-index:5;left:20%;bottom:6%;width:13%;height:42%}
-.writing-teacher img,.writing-lada img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom}
-.writing-friends{position:absolute;inset:0;z-index:3;pointer-events:none}
-.writing-friends img{object-fit:contain;object-position:bottom;transform:translate(-50%,-50%)}
-.writing-stage[data-mood="approved"] .writing-teacher{animation:stern-nod .45s both}
-@keyframes stern-nod{35%{transform:rotate(2deg) translateY(1%)}}
-.writing-friends .arrive{animation:friend-arrive .55s ease-out both}
-@keyframes friend-arrive{from{opacity:.1;transform:translate(-45%,-48%) scale(.8)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-.writing-hud{position:absolute;inset:1.5% 1.8% auto;z-index:12;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
-.writing-hud a{pointer-events:auto;display:grid;place-items:center;width:clamp(32px,5cqw,52px);aspect-ratio:1;border:1px solid #ead3a5;border-radius:50%;color:#fff5dc;background:#2d1d18d9;text-decoration:none;font-size:clamp(20px,3cqw,32px)}
-#writingCount{margin-left:auto;font-weight:850;font-size:clamp(12px,1.8cqw,24px);text-shadow:0 2px 4px #24130d}
-.writing-title,.writing-instruction,.writing-reaction{position:absolute;z-index:9;left:33%;right:9%;text-align:center;margin:0;text-shadow:0 2px 4px #24130d,0 0 9px #24130d;pointer-events:none}
-.writing-title{top:3%;font-size:clamp(11px,1.7cqw,24px);font-weight:800}
-.writing-instruction{top:10%;font-size:clamp(14px,2.3cqw,32px);font-weight:900;line-height:1.15}
-.writing-reaction{bottom:11.5%;font-size:clamp(11px,1.6cqw,21px);font-weight:700}
-.writing-art{position:absolute;inset:0;z-index:2;pointer-events:none}
-.writing-controls{position:absolute;bottom:2.5%;left:34%;right:2%;z-index:12;display:flex;align-items:center;justify-content:flex-end;gap:clamp(4px,1cqw,14px)}
-.writing-controls button,.writing-final button,.writing-final a{border:1px solid #ecc68c;background:#3b2920e8;color:#fff0d0;border-radius:11px;padding:clamp(5px,1cqw,12px);min-height:44px;font-size:clamp(12px,1.7cqw,23px);font-weight:800;text-decoration:none;display:inline-grid;place-items:center}
-#writingDone{background:#f0cf95;color:#50331f;border:2px solid #ffe9b9}
-.writing-final{position:absolute;z-index:15;left:32%;right:5%;top:17%;bottom:9%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2%;text-align:center;text-shadow:0 2px 5px #27190d}
-.writing-final img{max-width:65%;height:64%;object-fit:contain}
-.writing-final strong{font-size:clamp(16px,3cqw,38px)}.writing-final>div{display:flex;gap:9px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:700px){.writing-controls{left:27%;gap:4px}.writing-controls button,.writing-final button,.writing-final a{font-size:11px;padding:5px;min-height:38px}.writing-title{top:4%}.writing-instruction{top:14%;font-size:clamp(12px,3cqw,20px)}.writing-reaction{bottom:17%;font-size:10px}.writing-teacher{height:60%;bottom:14%}.writing-lada{height:37%;bottom:12%}}
+/* Full-viewport illustrated writing classroom. Keep every illustrated symbol intact. */
+:root{color:#fff5df;background:#302016;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
+[hidden]{display:none!important}
+button,a{font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #fff6a2;outline-offset:2px}
+.writing-school{width:100%;height:100vh;height:100dvh;overflow:hidden}
+.writing-stage{--scene-art:url("images/dino-school/writing-hq/v4/room-01.webp");position:relative;width:100%;height:100%;isolation:isolate;overflow:hidden;display:grid;place-items:center;background:#684425}
+.writing-stage::before{content:"";position:absolute;inset:-24px;background-image:var(--scene-art);background-size:cover;background-position:center;filter:blur(24px) brightness(.66);z-index:-1;pointer-events:none}
+.writing-scene{position:relative;width:min(100vw,177.68vh);width:min(100vw,177.68dvh);aspect-ratio:1672/941;max-height:100%;isolation:isolate}
+.writing-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.writing-lada{position:absolute;z-index:2;left:15.7%;bottom:1%;width:12%;height:34%;pointer-events:none;filter:drop-shadow(0 4px 4px #25191099)}
+.writing-lada img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom}
+.writing-hud{position:absolute;top:max(9px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:flex;align-items:center;gap:8px;z-index:5;pointer-events:none}
+.writing-hud a{display:grid;place-items:center;pointer-events:auto;width:44px;height:44px;border:1px solid #ead3a599;border-radius:50%;color:#fff5df;background:#2d1d18bb;text-decoration:none;font-size:28px}
+#writingCount{margin-left:auto;font-size:clamp(13px,1.5vw,20px);font-weight:800;text-shadow:0 2px 5px #24130d}
+.writing-title,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.writing-instruction{position:absolute;z-index:4;top:max(12px,env(safe-area-inset-top));left:65px;right:130px;text-align:center;margin:0;font-size:clamp(15px,1.8vw,29px);line-height:1.15;font-weight:850;text-shadow:0 2px 4px #22150c,0 0 8px #22150c,0 0 12px #22150c;pointer-events:none}
+.writing-reaction:empty{display:none}
+.writing-controls{position:absolute;bottom:max(9px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));left:12px;display:flex;justify-content:flex-end;align-items:center;gap:7px;z-index:6;pointer-events:none}
+.writing-controls button,.writing-final button,.writing-final a{pointer-events:auto;min-height:44px;border:1px solid #ecc68caa;border-radius:12px;padding:8px 12px;color:#fff0d0;background:#39271ebd;font-size:clamp(12px,1.3vw,18px);font-weight:750;text-decoration:none;display:inline-grid;place-items:center}
+#writingDone{background:#f0cf95;color:#50331f;border-color:#ffe9b9}
+.writing-final{position:absolute;z-index:8;inset:15% 12%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;text-shadow:0 2px 5px #27190d}
+.writing-final img{max-width:70%;max-height:55%;object-fit:contain}.writing-final strong{font-size:clamp(18px,3vw,38px)}.writing-final>div{display:flex;gap:9px}
+.writing-stage[data-finished="true"] .writing-scene{filter:brightness(.52)}
+@media(orientation:portrait){.writing-instruction{top:calc(50% - 28.14vw - 58px);left:12px;right:12px;font-size:clamp(15px,3.3vw,24px)}.writing-controls{bottom:calc(50% - 28.14vw - 60px);justify-content:center}.writing-final{inset:18% 8%}}
+@media(max-height:440px) and (orientation:landscape){.writing-instruction{font-size:14px;top:7px}.writing-hud{top:4px}.writing-hud a{width:36px;height:36px;font-size:23px}.writing-controls{bottom:4px}.writing-controls button{min-height:38px;padding:4px 9px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.writing-stage *{animation:none!important;transition:none!important}}
-
-
-/* Dedicated 16:9 scene illustrations, no baked navigation or duplicate live characters. */
-.writing-stage{aspect-ratio:1672/941;width:min(100vw,177.68vh);width:min(100vw,177.68svh)}
-.writing-backdrop{object-fit:contain}
-.writing-teacher{left:0;bottom:0;width:22%;height:59%;z-index:4;transform-origin:bottom center}
-.writing-lada{left:16%;bottom:6%;width:12%;height:36%;z-index:5}
-.writing-art{mix-blend-mode:multiply}
-.writing-art .wall-friend{position:absolute;object-fit:contain;transform:translate(-50%,-50%) rotate(-5deg);opacity:.74;filter:grayscale(1) sepia(1) saturate(3) brightness(.66) contrast(1.45);mix-blend-mode:multiply;pointer-events:none}
-.writing-art .wall-friend-secondary{transform:translate(-50%,-50%) rotate(5deg);opacity:.65}
-.writing-title{top:1.8%;left:28%;right:17%;font-size:clamp(10px,1.35cqw,22px)}
-.writing-instruction{top:5.9%;left:26%;right:5%;font-size:clamp(13px,1.9cqw,32px);line-height:1.15}
-.writing-controls{bottom:1.7%;left:28%;right:2%}
-.writing-teacher.stern-nod{animation:stern-rebuke .48s ease-out}
-@keyframes stern-rebuke{0%,100%{transform:rotate(0)}30%{transform:rotate(-2deg) translateY(-1%)}60%{transform:rotate(1deg)}}
-.writing-stage[data-finished="true"] .writing-backdrop{filter:brightness(.58)}
-@media(max-width:700px){.writing-title{top:1%;left:26%;right:19%;font-size:clamp(9px,2.05cqw,14px)}.writing-instruction{top:7%;left:25%;right:4%;font-size:clamp(10px,2.55cqw,18px)}.writing-teacher{height:57%;bottom:0}.writing-lada{bottom:6%;height:35%}.writing-controls{left:26%;gap:4px}.writing-controls button{min-height:38px;padding:4px 6px}}
-@media(prefers-reduced-motion:reduce){.writing-teacher.stern-nod{animation:none!important}}

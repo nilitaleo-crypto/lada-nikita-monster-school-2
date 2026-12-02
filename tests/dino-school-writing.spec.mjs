@@ -15,16 +15,17 @@ async function run(browser,name,viewport){
   const backgrounds=new Set();
   for(let i=0;i<10;i++){
    assert.equal(await page.evaluate(()=>TivvigDinoWriting.state().sheet),i);
-   assert.equal(await page.locator('#writingTeacher').getAttribute('src'),'images/dino-school/writing-hq/wednesday-rainbow.webp');
-   for(const img of await page.locator('#writingBackdrop,#writingTeacher,#writingLada img:not([hidden]),#writingFriends img,#writingArt img').all()){
+   assert.equal(await page.locator('#writingTeacher').count(),0,'Duplicate baked teacher');
+   for(const img of await page.locator('#writingBackdrop,#writingLada img:not([hidden])').all()){
     assert(await img.evaluate(async im=>{await im.decode();return im.naturalWidth>0&&im.naturalHeight>0}),'Missing scene art');
    }
    backgrounds.add(await page.locator('#writingBackdrop').getAttribute('src'));
    assert.equal(await page.locator('#writingArt svg,#writingArt canvas').count(),0,'Programmatically drawn worksheet leaked into scene');
-   assert.equal(await page.locator('#writingBackdrop').getAttribute('src'),'images/dino-school/writing-hq/v3/room-'+String(i+1).padStart(2,'0')+'.webp');
+   assert.equal(await page.locator('#writingBackdrop').getAttribute('src'),'images/dino-school/writing-hq/v4/room-'+String(i+1).padStart(2,'0')+'.webp');
    assert.equal(await page.locator('#writingStage').getAttribute('data-mood'),'angry');
-   assert.equal(await page.locator('#writingArt .wall-friend').count(),2);
-   assert.equal(await page.locator('#writingArt .writing-inscription,#writingArt .hatch-fresco').count(),0);
+   const stageRect=await page.locator('#writingStage').boundingBox();assert(stageRect&&Math.abs(stageRect.width-viewport.width)<2&&Math.abs(stageRect.height-viewport.height)<2,'Stage must fill viewport');
+   assert(await page.locator('#writingBackdrop').evaluate(im=>{const r=im.getBoundingClientRect();return Math.abs(r.width/r.height-im.naturalWidth/im.naturalHeight)<.02&&r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}),'Illustration cropped or distorted');
+   assert.equal(await page.locator('#writingArt,#writingFriends').count(),0,'Duplicate illustrated characters');
    assert(await page.locator('#writingBackdrop').evaluate(im=>im.naturalWidth===1672&&im.naturalHeight===941),'Backdrop resolution changed');
    assert(await page.locator('#writingPrompt').textContent(),'Blank paper instruction');
    const b=page.locator(i===3?'#writingSkip':'#writingDone');assert(await b.isVisible());
