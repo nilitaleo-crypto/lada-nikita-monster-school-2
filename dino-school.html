@@ -51,7 +51,7 @@ body{font-family:system-ui,sans-serif}
 /* The illustrated school gate is displayed only after its image loads.
    A responsive 16:9 canvas keeps hit regions aligned with the actual artwork. */
 .gate-scene{position:absolute;inset:0;z-index:4;display:grid;place-items:center;overflow:hidden;background:#315c2b}
-.gate-scene::before{content:"";position:absolute;inset:-24px;background:center/cover no-repeat url("images/dino-school/campus-entrance-hq.png");filter:blur(18px) brightness(.65);pointer-events:none}
+.gate-scene::before{content:"";position:absolute;inset:-24px;background:center/cover no-repeat var(--gate-background,none);filter:blur(18px) brightness(.65);pointer-events:none}
 .gate-artboard{position:relative;width:min(100vw,177.683vh);width:min(100vw,177.683dvh);aspect-ratio:1672/941;max-height:100%;isolation:isolate}
 .gate-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .gate-choice{position:absolute;display:block;z-index:1;background:transparent;border:0;border-radius:24%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -92,7 +92,28 @@ body{font-family:system-ui,sans-serif}
  const scene=document.getElementById("gateScene"),art=document.getElementById("gateArt"),campus=document.querySelector(".campus");
  art.addEventListener("load",()=>{scene.hidden=false;campus.classList.add("has-gate");},{once:true});
  art.addEventListener("error",()=>{scene.hidden=true;campus.classList.remove("has-gate");},{once:true});
- art.src="images/dino-school/campus-entrance-hq.png";
+ // The original PNG is transported in byte-exact binary fragments.
+ // Load the complete artwork before replacing the working fallback.
+ (async()=>{
+  const paths=Array.from({length:10},(_,i)=>"images/dino-school/campus-entrance-parts/part-"+String(i).padStart(2,"0")+".bin");
+  const pieces=await Promise.all(paths.map(async(path,i)=>{
+   const response=await fetch(path,{cache:"force-cache"});
+   if(!response.ok)throw Error("School artwork part "+i+" unavailable");
+   const bytes=await response.arrayBuffer();
+   if(bytes.byteLength!==(i===9?199254:384000))throw Error("School artwork part "+i+" truncated");
+   return bytes;
+  }));
+  const blob=new Blob(pieces,{type:"image/png"});
+  if(blob.size!==3655254)throw Error("School artwork incomplete");
+  if(window.crypto?.subtle){
+   const digest=await crypto.subtle.digest("SHA-256",await blob.arrayBuffer());
+   const hex=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+   if(hex!=="002432c41447eba9255b8f96db4975bbec8671334c063ec753ea37b2a71cedae")throw Error("School artwork checksum mismatch");
+  }
+  const url=URL.createObjectURL(blob);
+  scene.style.setProperty("--gate-background",'url("'+url+'")');
+  art.src=url;
+ })().catch(error=>console.warn("School entrance: using fallback",error));
 })();
 </script>
 <script src="wardrobe.js?v=11" defer></script>
