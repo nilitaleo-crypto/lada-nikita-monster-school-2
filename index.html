@@ -37,9 +37,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #f5cb77;outline-offset:3p
 .map-hit.tristalia{left:66%;top:31%;width:31%;height:25%}
 .map-hit.ladaburg{left:50%;top:54%;width:23%;height:23%}
 .map-hit.forest{left:76%;top:72%;width:30%;height:26%}
-.map-hit.vulcano{left:35%;top:77%;width:29%;height:27%}
-.map-hit.vulcano::after{content:"";position:absolute;left:53%;top:52%;width:49%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #ffd395b9;background:radial-gradient(circle,#ffdbaa5c 0,#ffbd6e3d 39%,transparent 76%);box-shadow:0 0 12px 7px #ffa93c65;animation:glow 2.6s ease-in-out infinite;pointer-events:none}
-@keyframes glow{0%,100%{opacity:.6;box-shadow:0 0 9px 3px #ffa93c5e}50%{opacity:1;box-shadow:0 0 20px 12px #ffa93c93}}
 .booktitle{font-size:clamp(21px,3.35vw,51px);color:#542b29;font-weight:normal;margin:0 0 .1em;line-height:1.03;letter-spacing:.03em}
 .toprule{width:68%;max-width:250px;display:flex;align-items:center;gap:8px;color:#9e6f47;font-size:15px;margin:0 auto clamp(5px,.55vw,9px)}
 .toprule::before,.toprule::after{content:"";height:1px;flex:1;background:#aa774c}
@@ -99,7 +96,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #f5cb77;outline-offset:3p
 .map-hit.hades .hades-label{position:absolute;top:100%;left:50%;transform:translate(-50%,5px);white-space:nowrap;color:#d5faff;background:#192438f2;border:1px solid #84dbe9;border-radius:7px;padding:3px 7px;font:bold clamp(9px,.9vw,12px) Georgia,serif}
 @keyframes hades-mark-pulse{50%{box-shadow:0 0 0 2px #25354d,0 0 21px 9px #19c8e4a0}}
 @media(prefers-reduced-motion:reduce){.map-hit.hades{animation:none}}
-@media(prefers-reduced-motion:reduce){.map-hit.vulcano::after{animation:none}}
 </style>
 </head>
 <body>
@@ -122,7 +118,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #f5cb77;outline-offset:3p
           <button class="map-hit astraluna" type="button" data-place="astraluna" aria-label="Исследовать Астралуну"></button>
           <button class="map-hit tristalia" type="button" data-place="tristalia" aria-label="Исследовать Тристалию"></button>
           <button class="map-hit ladaburg" type="button" data-place="ladaburg" aria-label="Исследовать Ладабург"></button>
-          <a class="map-hit vulcano" href="vulkan-labirint.html" aria-label="Начать экспедицию на вулкан Эмпедокла"></a>
 
           <a class="map-hit hades" href="hades-gate.html" aria-label="К говорящим вратам Царства Аида"><span class="hades-glyph" aria-hidden="true">♜</span><span class="hades-label">Царство Аида</span></a>
           <a class="map-hit forest" href="michael-jackson-jungle.html" aria-label="Открыть джунгли Майкла Джексона и найти подруг"></a>

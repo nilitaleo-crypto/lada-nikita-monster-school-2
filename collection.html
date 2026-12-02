@@ -52,7 +52,7 @@ body.viewing{overflow:hidden}
   <div class="eyebrow">Книга открытий · Том первый</div>
   <h1>Коллекция Тиввига</h1>
   <p class="subtitle">Каждая завершённая экспедиция оставляет здесь новую картину. Собирай свою галерею странных чудес.</p>
-  <div class="counter" id="counter" aria-live="polite">Открыто иллюстраций: 0 из 8</div>
+  <div class="counter" id="counter" aria-live="polite">Открыто иллюстраций: 0</div>
   <div class="pages">
     <article class="page" id="mazeOpened" hidden>
       <div class="status">✦ Открыто · путь к вулкану</div>
@@ -63,13 +63,7 @@ body.viewing{overflow:hidden}
       <p>По пути через болото ты собрала горсть монет и провела Ладу к вулкану Эмпедокла.</p>
       <div class="note">Нажми на изображение, чтобы открыть его во весь экран.</div>
     </article>
-    <article class="page locked" id="mazeSealed">
-      <div class="status">🔒 Пока не открыто · Вход в экспедицию</div>
-      <div class="sealed" aria-hidden="true">✦</div>
-      <h2>Горсть золотых монет</h2>
-      <p>Найди путь через заросли и болото, собирая монеты на дороге к вулкану.</p>
-      <a class="back" href="vulkan-labirint.html">🌿 Пройти лабиринт</a>
-    </article>
+    <article class="page locked" id="mazeSealed" hidden></article>
 
     <article class="page" id="opened" hidden>
       <div class="status">✦ Открыто · экспедиция № 1</div>
@@ -80,13 +74,7 @@ body.viewing{overflow:hidden}
       <p>Шесть друзей стали богами Олимпа после прыжка в вулкан.</p>
       <div class="note">Нажми на картину для полноэкранного просмотра.</div>
     </article>
-    <article class="page locked" id="sealed">
-      <div class="status">🔒 Пока не открыто</div>
-      <div class="sealed" aria-hidden="true">♜</div>
-      <h2>Апофеоз вулкана Эмпедокла</h2>
-      <p>Пройди шесть арифметических испытаний, чтобы получить первую награду.</p>
-      <a class="back" href="vulkan-empedokla.html">🌋 К вулкану</a>
-    </article>
+    <article class="page locked" id="sealed" hidden></article>
 
     <article class="page" id="forgeOpened" hidden>
       <div class="status">✦ Открыто · вулканическая экспедиция II</div>
@@ -95,12 +83,7 @@ body.viewing{overflow:hidden}
       <p>Лада преодолела мост из тринадцати слогов и пришла в кузницу. Диего Веласкес, 1630.</p>
       <div class="note">Нажми на картину, чтобы раскрыть её на весь экран.</div>
     </article>
-    <article class="page locked" id="forgeSealed">
-      <div class="status">🔒 Пока не открыто · Экспедиция II</div><div class="sealed" aria-hidden="true">⚒</div>
-      <h2>Кузница Вулкана</h2>
-      <p>Помоги Ладе построить мост между вулканами, собирая четыре слова.</p>
-      <a class="back" href="vulkan-slogi.html">🌋 Мост слогов</a>
-    </article>
+    <article class="page locked" id="forgeSealed" hidden></article>
     
     <article class="page" id="swordOpened" hidden>
       <div class="status">✦ Открыто · вулканическая экспедиция III</div>
@@ -111,13 +94,7 @@ body.viewing{overflow:hidden}
       <p>Ты помогла Вулкану найти четыре предмета в его кузнице и получила волшебный меч.</p>
       <div class="note">Нажми на картину для полноэкранного просмотра.</div>
     </article>
-    <article class="page locked" id="swordSealed">
-      <div class="status">🔒 Пока не открыто · Экспедиция III</div>
-      <div class="sealed" aria-hidden="true">⚔</div>
-      <h2>Тебе выковали меч!</h2>
-      <p>Найди на картине кузницы четыре спрятанных предмета, чтобы открыть награду.</p>
-      <a class="back" href="vulkan-kuznica.html">⚒ Найти предметы</a>
-    </article>
+    <article class="page locked" id="swordSealed" hidden></article>
 
     <article class="page" id="hydraOpened" hidden>
       <div class="status">✦ Открыто · вулканическая экспедиция IV</div>
@@ -128,13 +105,7 @@ body.viewing{overflow:hidden}
       <p>Пять слов собрано, пять ударов нанесено. Гидра побеждена!</p>
       <div class="note">Нажми на картину, чтобы раскрыть её на весь экран.</div>
     </article>
-    <article class="page locked" id="hydraSealed">
-      <div class="status">🔒 Пока не открыто · Экспедиция IV</div>
-      <div class="sealed" aria-hidden="true">🐉</div>
-      <h2>Победа над гидрой</h2>
-      <p>Помоги даме с мечом составить пять слов и одолеть гидру.</p>
-      <a class="back" href="vulkan-hydra.html">⚔ Битва с гидрой</a>
-    </article>
+    <article class="page locked" id="hydraSealed" hidden></article>
     <article class="page locked"><div class="status">🔒 Будущая экспедиция</div><div class="sealed" aria-hidden="true">❄</div><h2>Тайны Астралуны</h2><p>Эта страница ещё ждёт своего открытия.</p></article>
     <article class="page" id="jungleOpened" hidden>
       <div class="status">✦ Открыто · Джунгли Майкла Джексона</div>
@@ -261,9 +232,9 @@ window.addEventListener("tivvig:registry-ready",()=>{
      ['maze','mazeOpened','mazeSealed'],['empedocles','opened','sealed'],['forge','forgeOpened','forgeSealed'],['sword','swordOpened','swordSealed'],['hydra','hydraOpened','hydraSealed'],['jungle','jungleOpened','jungleSealed'],['merman','mermanOpened','mermanSealed'],['vampire','vampireOpened','vampireSealed']
    ]){
      document.getElementById(opened).hidden=!unlocked[kind];
-     document.getElementById(sealed).hidden=unlocked[kind];
+     document.getElementById(sealed).hidden=archivedKinds.has(kind)||unlocked[kind];
    }
-   document.getElementById('counter').textContent='Открыто иллюстраций: '+Object.values(unlocked).filter(Boolean).length+' из '+(Object.keys(rewardMap).length+extras.length);
+   document.getElementById('counter').textContent='Открыто иллюстраций: '+Object.values(unlocked).filter(Boolean).length+' из '+(Object.keys(rewardMap).filter(kind=>!archivedKinds.has(kind)||unlocked[kind]).length+extras.length);
   }
   paintCollection();
   window.addEventListener('tivvig-inventory-changed',paintCollection);
