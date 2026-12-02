@@ -23,26 +23,29 @@ const leftPos=[{x:22,y:32},{x:29.5,y:32},{x:37,y:32},{x:44.5,y:32},{x:22,y:42},{
 const rightPos=[{x:64,y:32},{x:75,y:32},{x:86,y:32},{x:64,y:42},{x:75,y:42},{x:86,y:42}];
 const runPos=[{x:34,y:55},{x:44,y:56},{x:54,y:54},{x:64,y:55},{x:75,y:55},{x:38,y:71},{x:49,y:70},{x:60,y:70},{x:72,y:71}];
 let lesson=0,sub=0,solved=false,finished=false,seen=new Set(),picked=new Set(),held=null,wrong='',leftPicked=null;
-let linked=[],usedL=new Set(),usedR=new Set(),audioCtx=null,audioEnabled=true,audioPrimed=false;
+let linked=[],usedL=new Set(),usedR=new Set(),audioEnabled=true;
 // Four original, locally hosted creature sounds. No dependency on outside audio hosts.
 const audioUrls=[1,2,3,4].map(n=>P+'sounds/dino-voice-'+n+'.wav');
 const buffers=new Array(4).fill(null);
 let soundLoading=false;
-function unlockAudio(){try{
- if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
- if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+const audioBytes=audioUrls.map(url=>fetch(url).then(r=>{if(!r.ok)throw Error('sound '+r.status);return r.arrayBuffer()}).catch(()=>null));
+function preload(audioCtx){try{
+ if(!audioCtx)return;
  if(!soundLoading){soundLoading=true;
-  audioUrls.forEach((url,i)=>fetch(url).then(r=>{if(!r.ok)throw new Error('sound '+r.status);return r.arrayBuffer()})
-   .then(b=>audioCtx.decodeAudioData(b)).then(b=>buffers[i]=b).catch(()=>{}));
+  audioBytes.forEach((job,i)=>job.then(b=>b?audioCtx.decodeAudioData(b.slice(0)):null).then(b=>{if(b)buffers[i]=b}).catch(()=>{}));
  }
  }catch{}}
-window.addEventListener('pointerdown',e=>{if(e.isTrusted)unlockAudio()},{capture:true,passive:true});
-function chirp(i=0){if(!audioEnabled||!audioCtx||audioCtx.state!=='running')return;try{
+function primeSounds(){preload(window.TivvigDinoAudio?.context())}
+for(const type of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(type,e=>{if(e.isTrusted)primeSounds()},{passive:true});
+primeSounds();
+function chirpNow(audioCtx,i=0){try{
  const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=i%2?'triangle':'sawtooth';o.frequency.setValueAtTime(i%3===0?205:445,t);o.frequency.exponentialRampToValueAtTime(i%3===0?75:225,t+.22);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.065,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.26);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.27);
  }catch{}}
+function chirp(i=0){if(audioEnabled)window.TivvigDinoAudio?.play(ctx=>chirpNow(ctx,i))}
 function voice(i=0){if(!audioEnabled)return;const n=Math.abs(i)%4;
- if(!audioCtx||audioCtx.state!=='running'){return;}if(!buffers[n]){chirp(i);return;}
- try{const source=audioCtx.createBufferSource(),gain=audioCtx.createGain();source.buffer=buffers[n];source.playbackRate.value=.88+(Math.abs(i)%5)*.09;gain.gain.value=.32;source.connect(gain);gain.connect(audioCtx.destination);source.start();}catch{chirp(i)}
+ window.TivvigDinoAudio?.play(audioCtx=>{preload(audioCtx);if(!buffers[n]){chirpNow(audioCtx,i);return;}
+ try{const source=audioCtx.createBufferSource(),gain=audioCtx.createGain();source.buffer=buffers[n];source.playbackRate.value=.88+(Math.abs(i)%5)*.09;gain.gain.value=.32;source.connect(gain);gain.connect(audioCtx.destination);source.start();}catch{chirpNow(audioCtx,i)}
+ });
 }
 function dress(){try{window.TivvigWardrobe?.equip($('ladaWrap'))}catch{}}
 function setFeedback(msg){$('sceneFeedback').textContent=msg||''}
@@ -224,9 +227,7 @@ function restart(){lesson=0;finished=false;resetScene();draw();dress()}
 $('dinoNext').addEventListener('click',next);
 $('dinoSkip').addEventListener('click',()=>{if(!solved&&!finished)win('Задание пропущено, идём дальше.');});
 $('dinoRestart').addEventListener('click',restart);
-$('soundToggle').addEventListener('click',()=>{unlockAudio();if(!audioPrimed){audioPrimed=true;audioEnabled=true}else audioEnabled=!audioEnabled;
- $('soundToggle').textContent=audioEnabled?'Звук ✓':'Звук ×';if(audioEnabled)voice(0);
-});
+$('soundToggle').addEventListener('click',()=>{audioEnabled=true;primeSounds();voice(0);$('soundToggle').textContent=window.TivvigDinoAudio?.context()?.state==='running'?'Звук ✓':'Звук';});
 window.addEventListener('pageshow',dress);window.addEventListener('tivvig-outfit-changed',dress);window.addEventListener('tivvig-inventory-changed',dress);
 window.TivvigDinoMath=Object.freeze({state:()=>({lesson,sub,solved,finished,seen:[...seen],picked:[...picked],held,linked:[...linked],usedL:[...usedL],usedR:[...usedR]}),restart,next,sceneCount:scenes.length});
 restart();

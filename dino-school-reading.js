@@ -59,16 +59,13 @@ const art={
 };
 const iconNames={paw:'лапа',burrow:'нора',horns:'рога',moon:'луна',mountain:'гора',cat:'кот',mother:'мама',dino:'динозавр',berry:'малина',flower:'роза',hand:'рука'};
 const iconHtml=(name)=>window.TivvigCaveArt?.icons?.[name]?'<img class="paint-art" src="'+window.TivvigCaveArt.icons[name]+'" alt="" draggable="false">':'<svg viewBox="0 0 100 104" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor">'+(art[name]||art.dino)+'</svg>';
-let scene=0,round=0,solved=false,finished=false,picked=[],wrongCount=0,ctx=null,skipped=false,lastTarget=null,preloadedRoom=-1;
+let scene=0,round=0,solved=false,finished=false,picked=[],wrongCount=0,skipped=false,lastTarget=null,preloadedRoom=-1;
 const effects=$('caveEffects');
 const syllables=Object.freeze({'КОТ':'КОТ','ЛАПА':'ЛА-ПА','МАЛИНА':'МА-ЛИ-НА','НОРА':'НО-РА','ЛУНА':'ЛУ-НА','РОГА':'РО-ГА','ГОРА':'ГО-РА','ДИНО':'ДИ-НО'});
 const readWord=w=>syllables[w]||w;
 const readLine=line=>line.replace(/[А-ЯЁ]+/g,w=>readWord(w));
 const roomActions=['Отпечаток','Тень','Знак','След','Буква','Яйцо','Краска','Врата','Камень','Рисунок'];
 const soundNotes=[[440,550,660],[330,440,550],[523,659,784],[392,494,587],[330,523,659],[523,784,880],[440,660,880],[262,392,523],[392,523,659],[523,659,1047]];
-function unlockAudio(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!ctx)ctx=new A();if(ctx.state==='suspended')ctx.resume().catch(()=>{});}catch{}}
-document.addEventListener('pointerdown',unlockAudio,{passive:true});
-document.addEventListener('keydown',unlockAudio);
 function clearEffects(){effects.replaceChildren();lastTarget=null}
 function effectAt(target,kind){
  if(!target||!target.style)return;
@@ -86,14 +83,13 @@ function updateRoundLights(){
 const get=key=>{try{return localStorage.getItem(key)}catch{return null}};
 const set=(key,value)=>{try{localStorage.setItem(key,value)}catch{}};
 const rdata=()=>scenes[scene].rounds[round];
-function audio(positive){try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
- if(!ctx)ctx=new Audio();if(ctx.state==='suspended')ctx.resume().catch(()=>{});
- const t=ctx.currentTime,notes=positive?soundNotes[scene]:[220,165];
+function audio(positive){const notes=positive?soundNotes[scene]:[220,165];window.TivvigDinoAudio?.play(ctx=>{try{
+ const t=ctx.currentTime;
  notes.forEach((note,i)=>{const start=t+i*.085,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=positive?'sine':'triangle';osc.frequency.setValueAtTime(note,start);
  gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.025,start+.025);
  gain.gain.exponentialRampToValueAtTime(.0001,start+.19);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+.2)});
 
- }catch{}}
+ }catch{}})}
 function speak(){const r=rdata();if(!r||finished||!('speechSynthesis'in window))return;
  const sentence=scene===0?r.word:scene===1?'Первый звук '+r.sound:scene===2?'Найди слог '+r.sound:scene===3?'Собери слово '+r.word:scene===4?'Восстанови слово':scene===5?'Прочитай слово и найди рисунок':scene===6?'Найди два рисунка на звук '+r.sound:scene===7?'Посмотри на рисунок. Прочитай слова над пещерами. Нажми на подходящую пещеру':scene===8?'Сложи короткую фразу':'Прочитай два предложения. '+r.question;
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sentence);u.lang='ru-RU';u.rate=.82;u.volume=.8;speechSynthesis.speak(u)}catch{}}

@@ -17,12 +17,10 @@ const sheets=[
  {title:'Каменные печати',prompt:'Перерисуй знаки по клеточкам.',bg:root+'writing-hq/v4/room-09.webp',kind:'stamps'},
  {title:'Послание из пещеры',prompt:'Прочитай и напиши слова без дефиса.',bg:root+'writing-hq/v4/room-10.webp',kind:'words'}
 ];
-let sheet=0,finished=false,completed=[],skipped=[],ctx=null,enabled=true;
+let sheet=0,finished=false,completed=[],skipped=[];
 // Illustrated backgrounds already contain the teacher, friends and exact scene art.
 function outfit(){try{window.TivvigWardrobe?.equip($('writingLada'))}catch{}}
-function prime(){try{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(A)ctx=new A()}if(ctx?.state==='suspended')ctx.resume().catch(()=>{})}catch{}}
-function sound(){if(!enabled||!ctx||ctx.state!=='running')return;try{const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(205,t+.16);g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.21)}catch{}}
-document.addEventListener('pointerdown',prime,{passive:true});document.addEventListener('keydown',prime);
+function sound(){window.TivvigDinoAudio?.play(ctx=>{try{const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(205,t+.16);g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.21)}catch{}})}
 function draw(arrival=false){
  const s=sheets[sheet];stage.dataset.sheet=String(sheet);stage.dataset.mood='angry';stage.dataset.finished=String(finished);
  const bg=$('writingBackdrop');if(bg.getAttribute('src')!==s.bg)bg.src=s.bg;
@@ -47,7 +45,7 @@ function finish(){
 function advance(skip=false){if(finished)return;(skip?skipped:completed).push(sheet);sound();if(sheet===sheets.length-1){finish();return}sheet++;draw(!skip)}
 function restart(){sheet=0;finished=false;completed=[];skipped=[];draw()}
 $('writingDone').addEventListener('click',()=>advance(false));$('writingSkip').addEventListener('click',()=>advance(true));$('writingRestart').addEventListener('click',restart);
-$('writingSound').addEventListener('click',()=>{prime();enabled=true;sound()});
+$('writingSound').addEventListener('click',sound);
 window.addEventListener('pageshow',outfit);window.addEventListener('tivvig-outfit-changed',outfit);window.addEventListener('tivvig-inventory-changed',outfit);
 window.TivvigDinoWriting=Object.freeze({sheetCount:sheets.length,state:()=>({sheet,finished,completed:[...completed],skipped:[...skipped]}),sheets:()=>sheets.map(({title,bg,kind})=>({title,bg,kind})),restart});
 restart();
