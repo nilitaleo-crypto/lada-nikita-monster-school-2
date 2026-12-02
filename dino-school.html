@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6a4b36">
+<title>Школа динозавров</title>
+<link rel="preload" as="image" href="images/dino-school/writing-hq/valley.webp">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#392d25}
+body{font-family:system-ui,sans-serif}
+.campus{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;background:#795941}
+.landscape{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 57%;pointer-events:none}
+.teacher{position:absolute;z-index:2;display:block;bottom:18%;height:70%;width:30%;border:0;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline-offset:4px;border-radius:30%;text-decoration:none;transform-origin:center bottom}
+.teacher img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(2px 9px 8px #3b211f65);transition:transform .15s ease,filter .15s ease}
+.teacher:active img,.teacher:focus-visible img{transform:scale(1.035);filter:drop-shadow(0 0 8px #fff1b8)}
+.teacher:focus-visible,.map:focus-visible{outline:3px solid #fff2bd}
+.katya{left:3%;height:73%;width:29%}
+.wednesday{left:35%;height:70%;bottom:18%}
+.wednesday img{mask-image:linear-gradient(to bottom,#000 0 90%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0 90%,transparent 100%)}
+.puhlis{right:3%;height:56%;width:29%}
+.lada{position:absolute;z-index:3;bottom:1%;left:42%;width:16%;height:27%;pointer-events:none;filter:drop-shadow(0 5px 4px #3a252d66)}
+.lada img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom}
+[hidden]{display:none!important}
+.map{position:absolute;z-index:4;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:46px;height:46px;border:1px solid #fff6d77a;border-radius:50%;background:#37271e9c;color:white;text-decoration:none;display:grid;place-items:center;font-size:27px;line-height:1;touch-action:manipulation}
+@media (orientation:portrait){.landscape{object-position:50% 50%}.teacher{bottom:24%;height:47%;width:32%}.katya{left:1%;height:52%}.wednesday{left:34%;height:49%}.puhlis{right:1%;height:42%}.lada{height:23%;width:26%;left:37%;bottom:3%}}
+@media(max-height:440px) and (orientation:landscape){.map{width:38px;height:38px;font-size:23px}.lada{height:25%}}
+@media(prefers-reduced-motion:reduce){.teacher img{transition:none}}
+</style>
+</head>
+<body>
+<main class="campus" aria-label="Школа динозавров. Выбери учительницу">
+<img class="landscape" src="images/dino-school/writing-hq/valley.webp" alt="" draggable="false" fetchpriority="high">
+<a class="map" href="index.html" aria-label="Вернуться на карту" title="На карту">⌂</a>
+<a id="chooseKatya" class="teacher katya" href="dino-school-math.html" aria-label="МатематиКатя — математика"><img src="images/dino-school/teacher-pink.webp" alt="МатематиКатя" draggable="false"></a>
+<a id="chooseWednesday" class="teacher wednesday" href="dino-school-writing.html" aria-label="Злая Венсдей — письмо"><img src="images/dino-school/writing-hq/wednesday-rainbow.webp" alt="Злая Венсдей" draggable="false"></a>
+<a id="choosePuhlis" class="teacher puhlis" href="dino-school-reading.html" aria-label="Миссис Пухлис — чтение"><img src="images/dino-school/reading-hq/puhlis.webp" alt="Миссис Пухлис" draggable="false"></a>
+<div id="ladaWrap" class="lada" role="img" aria-label="Лада"><img src="images/lada-cutout.webp" alt="" draggable="false"><img data-outfit-layer hidden alt=""></div>
+</main>
+<script src="wardrobe.js?v=11" defer></script>
+<script>document.addEventListener("DOMContentLoaded",()=>{const dress=()=>{try{window.TivvigWardrobe?.equip(document.getElementById("ladaWrap"))}catch{}};dress();window.addEventListener("tivvig-inventory-changed",dress);});</script>
+<script src="game-runtime.js?v=1" defer></script>
+</body></html>
