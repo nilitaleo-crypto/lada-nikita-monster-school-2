@@ -26,7 +26,7 @@ main{width:min(1200px,100%);min-height:100dvh;margin:0 auto;padding:clamp(12px,2
 .message{background:#e6c99b;border:1px solid #ad805c;border-radius:8px;padding:10px 13px;font-size:clamp(13px,1.45vw,16px);line-height:1.5;margin:0}.message strong{color:#684039}.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:7px}.nav a{background:#593443;color:#ffead0;border:1px solid #c29a62;border-radius:10px;padding:10px 16px;font-weight:bold}
 @media(max-width:760px){main{padding:10px}.book{padding:17px 13px}.book:before{display:none}.layout{grid-template-columns:1fr}.preview{min-height:0}.doll{height:min(45dvh,440px);min-height:210px}.options{gap:10px}.item{grid-template-columns:72px minmax(0,1fr)}.thumb{width:72px;height:95px}.intro{margin-bottom:11px}}
 </style>
-<script src="wardrobe.js?v=11" defer></script>
+<script src="wardrobe.js?v=12" defer></script>
 </head>
 <body>
 <main>
@@ -34,7 +34,7 @@ main{width:min(1200px,100%);min-height:100dvh;margin:0 auto;padding:clamp(12px,2
  <section class="book">
   <div class="eyebrow">Том первый · Волшебный гардероб</div>
   <h1>Наряды Лады</h1>
-  <p class="intro">После каждой завершённой главы здесь появляется новый наряд.</p>
+  <p class="intro">Выбери наряд для Лады. Костюмы из прошлых приключений сохранены.</p>
   <div class="layout">
    <div class="preview" aria-label="Текущий наряд Лады">
     <small>✦ Зеркало нарядов ✦</small>
@@ -111,7 +111,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   const armorButton=$('card-monankaka').querySelector('button');
   armorButton.disabled=!armorOpen;
   armorButton.textContent=!armorOpen?'🔒 Пока закрыто':chosen==='monankaka'?'✓ Надето':'Надеть';
-  $('monankakaCaption').textContent=armorOpen?'Крылатая броня выкована и зачарована в Дубовом квартале.':'Награда за три испытания в кузнице Вулкана';
+  $('monankakaCaption').textContent=armorOpen?'Крылатая броня выкована в Дубовом квартале.':'Награда за три испытания в кузнице Вулкана';
   const hecateOpen=api.unlocked('hecate');
   $('card-hecate').classList.toggle('active',chosen==='hecate');
   $('card-hecate').classList.toggle('locked',!hecateOpen);
@@ -119,7 +119,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   const hecateButton=$('card-hecate').querySelector('button');
   hecateButton.disabled=!hecateOpen;
   hecateButton.textContent=!hecateOpen?'🔒 Пока закрыто':chosen==='hecate'?'✓ Надето':'Надеть';
-  $('hecateCaption').textContent=hecateOpen?'Получено у Гекаты · Лира в руках':'Награда за историю Орфея и Эвридики';
+  $('hecateCaption').textContent=hecateOpen?'Наряд из прошлых приключений.':'Награда за историю Орфея и Эвридики';
   const egyptMoonOpen=api.unlocked('egyptMoon');
   $('card-egyptMoon').classList.toggle('active',chosen==='egyptMoon');
   $('card-egyptMoon').classList.toggle('locked',!egyptMoonOpen);
@@ -127,7 +127,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   const egyptButton=$('card-egyptMoon').querySelector('button');
   egyptButton.disabled=!egyptMoonOpen;
   egyptButton.textContent=!egyptMoonOpen?'🔒 Пока закрыто':chosen==='egyptMoon'?'✓ Надето':'Надеть';
-  $('egyptMoonCaption').textContent=egyptMoonOpen?'Лунный наряд получен на берегах Нила.':'Награда за «Ночную тайну Нила»';
+  $('egyptMoonCaption').textContent=egyptMoonOpen?'Наряд из прошлых приключений.':'Награда за «Ночную тайну Нила»';
   const hippoOpen=api.unlocked('hippomath');
   $('card-hippomath').classList.toggle('active',chosen==='hippomath');
   $('card-hippomath').classList.toggle('locked',!hippoOpen);
@@ -135,9 +135,9 @@ window.addEventListener('DOMContentLoaded',()=>{
   const hippoButton=$('card-hippomath').querySelector('button');
   hippoButton.disabled=!hippoOpen;
   hippoButton.textContent=!hippoOpen?'🔒 Пока закрыто':chosen==='hippomath'?'✓ Надето':'Надеть';
-  $('hippomathCaption').textContent=hippoOpen?'Открыто! Все семь животных зоопарка изучены.':'Изучи все семь вольеров зоопарка Нафири';
+  $('hippomathCaption').textContent=hippoOpen?'Наряд из прошлых приключений.':'Изучи все семь вольеров зоопарка Нафири';
   $('previewName').textContent=chosen==='hippomath'?'Лада — Бегематкатика':chosen==='egyptMoon'?'Лада — лунная принцесса Нила':chosen==='hecate'?'Лада — лунная хранительница лиры':chosen==='monankaka'?'Лада в доспехах ночных крыльев':chosen==='stars'?'Лада в звёздном наряде':chosen==='mermaid'?'Лада-русалка':'Обычный наряд';
-  $('wardrobeStatus').innerHTML=hippoOpen?'✦ Наряд Бегематкатики открыт! <strong>Можно переодеть Ладу в любой момент.</strong>':egyptMoonOpen?'✦ Лунный наряд Нила открыт! <strong>Выбирай наряд для следующего приключения.</strong>':hecateOpen?'✦ Дар Гекаты получен. <strong>Наряд и лира готовы к приключениям в Аиде.</strong>':armorOpen?'✦ Доспехи ночных крыльев получены! <strong>Теперь можно менять броню и другие открытые наряды.</strong>':starOpen?'✦ Звёздный наряд получен! <strong>Выбирай любой открытый костюм.</strong>':open?'Русалка открыта! Переодевай Ладу, когда захочешь.':'Исследуй Тиввиг, чтобы открыть новые наряды.';
+  $('wardrobeStatus').textContent='Выбирай любой открытый наряд.';
   api.equip($('previewDoll'));
  }
  document.querySelectorAll('[data-choose]').forEach(btn=>btn.addEventListener('click',()=>{if(api.select(btn.dataset.choose))paint()}));

@@ -54,7 +54,10 @@ assert.equal(sourceChanges,1,'An unchanged costume must not trigger a second ima
 assert.equal(faceCount,1,'The real Lada face overlay is created once');
 assert.equal(api.select('stars'),true);
 assert.equal(events.filter(e=>e==='tivvig-outfit-changed').length,1,'Choosing worn costume is a no-op');
-assert.equal(api.select('hecate'),false,'A locked costume cannot be equipped');
+assert.equal(api.unlocked('hecate'),true,'Archived costume must remain available');
+assert.equal(api.unlocked('egyptMoon'),true);
+assert.equal(api.unlocked('hippomath'),true);
+assert.equal(api.select('monankaka'),false,'A locked active-chapter costume cannot be equipped');
 assert.equal(api.select('default'),true);
 api.equip(container);
 assert.equal(layer.hidden,true);
@@ -69,6 +72,6 @@ assert(bridge.includes('lastOutfitNotice'),'Co-op bridge must coalesce duplicate
 assert(bridge.includes('if(page!==current)send("navigate",page)'),'Same-page links cannot trigger new iframe epochs');
 assert(coop.includes('if(path===currentPage)return;'),'The parent must reject recursive navigation');
 assert(coop.includes('if(value!==currentPage)navigate(value);'),'The iframe navigation message must not reload its own page');
-assert(/src=["']wardrobe\.js\?v=11["']/.test(html),'Wardrobe must load the fixed script version');
+assert(/src=["']wardrobe\.js\?v=12["']/.test(html),'Wardrobe must load the fixed script version');
 assert(!body.includes('data-outfit-hands'),'Fitted hippo costume must not create floating hands');
 console.log('WARDROBE STABILITY PASS: repeated costume selection, source decode, face overlays, co-op dedup and self-links');
