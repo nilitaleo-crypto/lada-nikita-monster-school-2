@@ -16,7 +16,22 @@
 <div class="escape-flash" aria-hidden="true"></div>
 <div id="escapeProgress" class="escape-progress" aria-live="polite"></div>
 <div id="escapeQuestion" class="escape-question"><div id="escapeEquation" class="escape-equation" aria-live="polite"></div><div id="escapeChoices" class="escape-choices"></div></div>
-<div id="escapeDone" class="escape-done" hidden><span>Убежали!</span><button id="escapeReplay" type="button">Ещё раз</button></div>
+<div id="escapeDone" class="escape-done" hidden><span>Убежали!</span><button id="escapeReplay" type="button">Ещё раз</button><button id="stormStart" type="button">В шторм!</button></div>
 <div id="escapeLoad" class="escape-load" hidden><span id="escapeLoadText"></span> <button id="escapeArtRetry" type="button" data-tivvig-local-audio hidden>Повторить</button></div>
 </div>
-</div><p id="gameConnection" role="status"></p></main><script src="school-math-intro.js?v=1" defer></script><script src="school-math-chase-three.js?v=3" defer></script><script src="game-runtime.js?v=1" defer></script></body></html>
+<div id="mathStorm" class="storm-scene" hidden aria-label="Штормовые ворота: сравнение чисел и выражений">
+<img id="stormSea" class="storm-sea" src="images/magic-school/daily/sharks/math-chase/storm-gates.webp" alt="" draggable="false">
+<div class="storm-dark" aria-hidden="true"></div>
+<div class="storm-rain" aria-hidden="true"></div>
+<div id="stormLight" class="storm-light" aria-hidden="true"></div>
+<div id="stormQuestion" class="storm-question" aria-live="polite">Где больше?</div>
+<div id="stormProgress" class="storm-progress" aria-live="polite"></div>
+<button id="stormGateLeft" class="storm-gate storm-left" type="button"><span></span></button>
+<button id="stormGateRight" class="storm-gate storm-right" type="button"><span></span></button>
+<div id="stormSharkOne" class="storm-shark storm-one"><img id="stormSharkOneImg" alt="Крылатая акула" draggable="false"></div>
+<div id="stormSharkTwo" class="storm-shark storm-two"><img id="stormSharkTwoImg" alt="Акула с жемчугом" draggable="false"></div>
+<div id="stormKatya" class="storm-katya"><img id="stormKatyaImg" alt="Промокшая, испуганная МатематиКатя" draggable="false"><div id="stormWet" class="storm-wet" aria-hidden="true"></div></div>
+<div class="storm-spray" aria-hidden="true"></div>
+<div id="stormDone" class="storm-done" hidden><strong>Они с подарками!</strong><button id="stormReplay" type="button">Ещё раз</button></div>
+</div>
+</div><p id="gameConnection" role="status"></p></main><script src="school-math-intro.js?v=1" defer></script><script src="school-math-chase-three.js?v=3" defer></script><script src="school-math-storm.js?v=1" defer></script><script src="game-runtime.js?v=1" defer></script></body></html>
