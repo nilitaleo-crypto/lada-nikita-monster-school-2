@@ -43,31 +43,14 @@ async function run(engine,name,p){
   assert(shell.frame.height<=p.h*1.01,'Fixed-height iframe exceeds device viewport');
   assert(shell.button.height>=44,'Check synchronization has a small touch target');
   if(p.w<=700)assert.equal(shell.help,'none','Phone shows duplicate instructional text');
-  // The separate story page uses the same viewport assumptions as the embedded iframe.
-  await page.goto(BASE+'egypt-natalya-prison.html?replay=1',{waitUntil:'load'});
-  const scene=await page.locator('#natalyaScene').boundingBox();
-  assert(scene,'Natalia scene missing');
-  checkBox({left:scene.x,right:scene.x+scene.width,width:scene.width,height:scene.height},p.w,'Natalia scene');
-  assert(scene.y+scene.height<=p.h+3,'Natalia scene extends beyond phone/tablet viewport');
-  await page.locator('#natalyaStart').click();
-  const fit=await page.evaluate(()=>{
-   const b=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
-   return {stage:b(document.getElementById('natalyaScene')),
-    canvas:b(document.getElementById('natCinematicCanvas')),
-    next:b(document.getElementById('natDone')),
-    guide:b(document.getElementById('natGuide')),
-    state:window.TivvigNatalyaDebug.state()};
-  });
-  assert.equal(fit.state.scene,'trial','Start button did not open Natalia exercise');
-  assert(fit.canvas.left>=fit.stage.left-2&&fit.canvas.right<=fit.stage.right+2,'Artwork outside stage width');
-  assert(fit.canvas.top>=fit.stage.top-2&&fit.canvas.bottom<=fit.stage.bottom+2,'Artwork outside stage height');
-  assert(fit.next.top>=fit.stage.top-2&&fit.next.bottom<=fit.stage.bottom+2,'Next button off-stage');
-  assert(fit.guide.top>=fit.stage.top-2&&fit.guide.bottom<=fit.stage.bottom+2,'Adult guidance off-stage');
-  assert(fit.next.height>=40,'Next button too small to touch');
-  await page.locator('#natDone').click();
-  assert.equal(await page.evaluate(()=>window.TivvigNatalyaDebug.state().step),1,'Next exercise did not advance on device');
+  for(const file of ['index.html','ladaburg.html','wardrobe.html','michael-jackson-jungle.html']){
+   await page.goto(BASE+file,{waitUntil:'load'});
+   const box=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+   assert(box.scroll<=box.width+2,file+' horizontal overflow');
+   assert.equal(await page.locator('a[href="collection.html"]').count(),0,'Retired gallery link');
+  }
   assert.deepEqual(errors,[],'Uncaught errors in responsive pages');
-  console.log('RESPONSIVE PASS',name,p.name,JSON.stringify({iframe:Math.round(shell.frame.height),stage:Math.round(fit.stage.height),width:p.w,height:p.h}));
+  console.log('RESPONSIVE PASS',name,p.name,JSON.stringify({iframe:Math.round(shell.frame.height),width:p.w,height:p.h}));
  }finally{await ctx.close()}
 }
 let failures=0;

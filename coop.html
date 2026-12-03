@@ -101,7 +101,7 @@ html,body{max-width:100%;overflow-x:clip}
 </section>
 <section id="lesson" class="card" hidden>
 <div class="sessionbar">
-<div><div class="kicker">Экспедиция в прямом эфире</div><h2 id="sessionTitle">Лабиринт Эмпедокла</h2><p id="connectionStatus" class="online" role="status" aria-live="polite">Подключаемся…</p></div>
+<div><div class="kicker">Экспедиция в прямом эфире</div><h2 id="sessionTitle">Мир Тиввиг</h2><p id="connectionStatus" class="online" role="status" aria-live="polite">Подключаемся…</p></div>
 <div class="actions" id="teacherControls" hidden>
 <label class="navLabel" for="pageSelect">Открыть страницу
 <select id="pageSelect" aria-label="Выбрать игру из общего реестра"></select></label>
@@ -112,13 +112,13 @@ html,body{max-width:100%;overflow-x:clip}
 <div id="shareBox" hidden>
 <label for="inviteLink"><strong>Ссылка для Лады</strong></label>
 <div class="invite"><input id="inviteLink" readonly aria-label="Ссылка-приглашение"><button id="copyInvite" class="btn" type="button">Скопировать ссылку</button></div>
-<p class="note">Отправь ссылку родителям Лады. Все нажатия на игровые кнопки проходят через общую комнату Firebase и выполняются на обоих устройствах. В лабиринте ты рисуешь красную подсказку, Лада ведёт свою линию. Для проверки на одном компьютере открой детскую ссылку в другом браузере или приватном окне.</p>
+<p class="note">Отправь ссылку родителям Лады. Все нажатия на игровые кнопки проходят через общую комнату Firebase и выполняются на обоих устройствах. Для проверки на одном компьютере открой детскую ссылку в другом браузере или приватном окне.</p>
 </div>
 <div class="actions"><button id="checkSync" class="btn secondary" type="button">↔ Проверить синхронизацию</button><button id="reloadFrame" class="btn secondary" type="button">↻ Перезагрузить игру</button><button id="localSoundTest" class="btn secondary" type="button">Проверить звук</button><span id="localSoundStatus" class="note" role="status" aria-live="polite"></span></div>
 <p id="pageSyncStatus" class="note" role="status" aria-live="polite">Ожидаем подключения к общей игре…</p>
-<p id="saveStatus" class="note" role="status" aria-live="polite">☁ Проверяем постоянное сохранение коллекции…</p>
+<p id="saveStatus" class="note" role="status" aria-live="polite">☁ Проверяем сохранение нарядов…</p>
 <p class="note session-help">Красная точка Никиты и синяя точка Лады сохраняются при переходах между любыми страницами. Переходы выполняются только через Firebase. Если игра не открывается на обоих устройствах, сообщение об ошибке появится здесь, а не откроется локально.</p>
-<p id="studentNote" class="note" hidden>Веди Ладу пальцем по светлой дорожке. Красная линия — подсказка преподавателя.</p>
+<p id="studentNote" class="note" hidden>Выбирай и нажимай на игровые предметы.</p>
 <div class="gameWrap" id="gameWrap"><iframe id="mazeFrame" class="iframe" title="Совместный Тиввиг" src="about:blank" allow="autoplay"></iframe>
 <div id="sharedCursor" class="sharedCursor" role="presentation" hidden><span id="sharedCursorLabel" data-label>Никита</span></div>
 <div class="frameGate" id="frameGate" hidden><div class="gateCard"><p id="frameGateMessage">Загружаем общую игру…</p><button type="button" id="retryFrame" class="btn secondary">↻ Перезагрузить игру</button></div></div></div>

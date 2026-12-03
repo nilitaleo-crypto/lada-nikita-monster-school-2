@@ -8,11 +8,6 @@ on:
       - '*.css'
       - 'images/**'
       - 'tests/tivvig-full-audit.mjs'
-      - 'tests/egypt-zoo.spec.mjs'
-      - 'tests/zoo-hippomath-reward.spec.mjs'
-      - 'tests/dino-school-reading.spec.mjs'
-      - 'tests/dino-school-writing.spec.mjs'
-      - 'tests/egypt-natalya.spec.mjs'
       - 'tests/firebase-sync-contract.mjs'
       - 'tests/wardrobe-stability.mjs'
       - 'tests/tablet-viewport.spec.mjs'
@@ -47,16 +42,6 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
       - name: Verify tablet portrait/landscape and phone responsive layouts
         run: node tests/tablet-viewport.spec.mjs
-      - name: Check all-seven zoo outfit unlock and tablet wardrobe stability
-        run: node tests/zoo-hippomath-reward.spec.mjs
-      - name: Test all ten cave reading games on desktop, tablets and phones
-        run: node tests/dino-school-reading.spec.mjs
-      - name: Test all ten writing sheets and synchronized paper completion
-        run: node tests/dino-school-writing.spec.mjs
-      - name: Run full Egyptian zoo animal, sound and touch interaction tests
-        run: node tests/egypt-zoo.spec.mjs
-      - name: Verify Natalia prison, school entry and room-synchronized interactions
-        run: node tests/egypt-natalya.spec.mjs
       - name: Scan local assets, registry and smoke-test every page on desktop and tablet
         run: node tests/tivvig-full-audit.mjs
       - name: Save diagnostics

@@ -105,21 +105,17 @@ button:focus-visible,a:focus-visible{outline:3px solid #f5cb77;outline-offset:3p
     <div class="book-fallback" aria-hidden="true"></div>
     <img class="book-art" src="https://opengameart.org/sites/default/files/book_12.png" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='images/book-fallback.webp'" alt="" aria-hidden="true">
     <div class="book-toning" aria-hidden="true"></div>
-    <a class="collection" href="collection.html" aria-label="Открыть коллекцию наград">
-      <span class="symbol" aria-hidden="true">✧</span>
-      <span class="label">Коллекция</span>
-      <span class="count" id="collectionCount">0/8</span>
-    </a>
+    
     <a class="wardrobe-tab" href="wardrobe.html" aria-label="Открыть наряды Лады"><span class="symbol" aria-hidden="true">♛</span><span class="label">Наряды</span></a>
     <div class="spread">
       <section class="page page--left" aria-label="Интерактивная карта Тиввига">
         <div class="map-frame">
           <img src="images/tivvig-map.webp" alt="Карта Тиввига" draggable="false">
-          <button class="map-hit astraluna" type="button" data-place="astraluna" aria-label="Исследовать Астралуну"></button>
-          <button class="map-hit tristalia" type="button" data-place="tristalia" aria-label="Исследовать Тристалию"></button>
-          <button class="map-hit ladaburg" type="button" data-place="ladaburg" aria-label="Исследовать Ладабург"></button>
+          
+          
+          <a class="map-hit ladaburg" href="ladaburg.html" aria-label="Открыть Ладабург"></a>
 
-          <a class="map-hit hades" href="hades-gate.html" aria-label="К говорящим вратам Царства Аида"><span class="hades-glyph" aria-hidden="true">♜</span><span class="hades-label">Царство Аида</span></a>
+          
           <a class="map-hit forest" href="michael-jackson-jungle.html" aria-label="Открыть джунгли Майкла Джексона и найти подруг"></a>
         </div>
       </section>
@@ -130,23 +126,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #f5cb77;outline-offset:3p
         <div class="meduza lada home-lada" id="homeLada"><img src="images/lada-cutout.webp" alt="Лада — проводница по Тиввигу"><img data-outfit-layer alt="" hidden></div>
         <div class="divider" aria-hidden="true">❦</div>
         <div class="quest">
-          <div class="quest-label">Новая история · Древний Египет</div>
-          <h2>Апоп похитил солнце!</h2>
-          <p>Лада вывела Персефону на свет, но гигантский змей хочет проглотить солнце. Помоги удержать его лучи!</p>
-          <a class="go" href="egypt-apophis.html">☀ Удержать солнце →</a>
-          <a class="go" href="egypt-pomegranate.html" style="margin-top:9px;background:linear-gradient(180deg,#6d534c,#4b3636)">🌱 Гранатовая тропа →</a>
-          <a class="go" href="egypt-nile-mystery.html" style="margin-top:9px;background:linear-gradient(180deg,#445579,#263651)">🌙 Ночная тайна Нила →</a>
-          <a class="go" href="egypt-sphinx-temple.html" style="margin-top:9px;background:linear-gradient(180deg,#66445c,#402b4a)">🦁 Храм загадок Сфинкса →</a>
-          <a class="go" href="egypt-thoth-library.html" style="margin-top:9px;background:linear-gradient(180deg,#52738b,#284c65)">📜 Библиотека Тота →</a>
-          <a class="go" href="egypt-mummy-tomb.html" style="margin-top:7px;background:linear-gradient(180deg,#856147,#533622)">🏺 Гробница мумии →</a>
-          <a class="go" href="egypt-solar-barque.html" style="margin-top:7px;background:linear-gradient(180deg,#d7a95a,#946134);color:#32231d">☀ Солнечная ладья Ра →</a>
-          <a class="go" href="egypt-motion-temple.html" style="margin-top:7px;background:linear-gradient(180deg,#78adb4,#2e5b62)">🪽 Храм ибиса →</a>
-          <a class="go" href="egypt-school.html" style="margin-top:7px;background:linear-gradient(180deg,#f0d89c,#b58342);color:#39271e">🏫 Египетская школа →</a>
-          <a class="go" href="dino-school.html" style="margin-top:7px;background:linear-gradient(180deg,#b4e6a2,#4a895e);color:#203b26">🦕 Школа динозавров →</a>
-          <a class="go" href="egypt-zoo.html" style="margin-top:7px;background:linear-gradient(180deg,#dfb881,#997044);color:#312719">🐾 Зоопарк Нафири →</a>
-          <a class="go" href="coop.html" style="margin-top:9px;background:linear-gradient(180deg,#665169,#3e2c4d)">✦ Играть вместе</a>
+          <div class="quest-label">Наши приключения</div>
+          <h2>Куда отправимся?</h2>
+          <a class="go" href="ladaburg.html">Ладабург</a>
+          <a class="go" href="michael-jackson-jungle.html" style="margin-top:9px;background:linear-gradient(180deg,#55714c,#31452f)">Лес Майкла Джексона</a>
+          <a class="go" href="coop.html" style="margin-top:9px;background:linear-gradient(180deg,#665169,#3e2c4d)">Играть вместе</a>
         </div>
-        <p class="status" id="mapStatus" aria-live="polite">Выбери землю на карте…</p>
+        <p class="status" id="mapStatus" aria-live="polite"></p>
       </section>
     </div>
   </article>
@@ -164,34 +150,7 @@ window.addEventListener("tivvig:registry-ready",()=>{
  const setOutfit=()=>window.TivvigWardrobe?.equip(document.getElementById('homeLada'));
  setOutfit();window.addEventListener('pageshow',setOutfit);window.addEventListener('tivvig-outfit-changed',setOutfit);window.addEventListener('tivvig-inventory-changed',setOutfit);
 
- const places={
-  astraluna:'Астралуна пока ждёт исследователей.',
-  tristalia:'Тристалия ещё хранит свои тайны.',
-  ladaburg:'Ладабург ждёт новой истории.',
-  forest:'Лес Майкла Джексона откроется позже.'
- };
- document.querySelectorAll('[data-place]').forEach(btn=>{
-  const game=window.TivvigRegistry?.pages.find(p=>p.entry&&p.region===btn.dataset.place);
-  if(game){
-   const link=document.createElement('a');
-   link.className=btn.className;link.href=game.path;
-   link.dataset.place=btn.dataset.place;
-   link.setAttribute('aria-label','Открыть '+game.title);
-   btn.replaceWith(link);
-  }else btn.addEventListener('click',()=>{
-   const msg=places[btn.dataset.place];if(msg)status.textContent=msg;
-  });
- });
- const updateCollectionCount=()=>{
-  try{
-   const keys=window.TivvigRegistry.rewards.filter(r=>r.gallery).map(r=>r.key);
-   const unlocked=keys.filter(k=>localStorage.getItem(k)==='unlocked').length;
-   document.getElementById('collectionCount').textContent=unlocked+'/'+keys.length;
-  }catch(e){}
- };
- updateCollectionCount();
- window.addEventListener('pageshow',updateCollectionCount);
- window.addEventListener('tivvig-inventory-changed',updateCollectionCount);
+
 })();
 
 });

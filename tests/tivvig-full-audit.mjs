@@ -81,7 +81,7 @@ try{
   try{
    await batch(browser,name+' desktop',{viewport:{width:1280,height:800}});
    await batch(browser,name+' tablet',{viewport:{width:1024,height:768},hasTouch:true,isMobile:true});
-   const key=['index.html','coop.html','wardrobe.html','egypt-nile-mystery.html','egypt-sphinx-temple.html','egypt-thoth-library.html','egypt-mummy-tomb.html','egypt-solar-barque.html','hades-final.html'];
+   const key=['index.html','coop.html','wardrobe.html','ladaburg.html','ladaburg-oak-quarter.html','michael-jackson-jungle.html','michael-jackson-merman.html','michael-jackson-vampire.html'];
    await batch(browser,name+' phone',{viewport:{width:390,height:844},hasTouch:true,isMobile:true},key);
   }finally{await browser.close()}
  }

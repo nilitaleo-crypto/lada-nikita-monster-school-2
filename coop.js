@@ -531,8 +531,8 @@ function startPage(path,epoch){
  $("resetGame").hidden=path!=="vulkan-labirint.html";
  updatePresence();updateReadyStatus();
  report('Получена общая страница из Firebase: '+(titles[path]||path));
- const url=new URL(path,location.href);url.searchParams.set("coop","1");url.searchParams.set("role",role);url.searchParams.set("seed",epoch);url.searchParams.set("build",path==="dino-school-reading.html"?"reading-12":path==="dino-school-writing.html"?"writing-3":"8");
- if(path==="dino-school-reading.html"||path==="dino-school-writing.html")url.searchParams.set("fresh",String(Date.now()));
+ const url=new URL(path,location.href);url.searchParams.set("coop","1");url.searchParams.set("role",role);url.searchParams.set("seed",epoch);url.searchParams.set("build","compact-1");
+ url.searchParams.set("fresh",String(Date.now()));
  $frame.src=url.href;
  refreshRemotePointer();
  // Other games keep the established replay bridge. Natalia restores one checkpoint
@@ -573,7 +573,7 @@ async function reloadSharedFrame(){
  if(p.path!==currentPage||p.epoch!==currentEpoch)return; // startPage already reopened the latest room page.
  const url=new URL(currentPage,location.href);
  url.searchParams.set('coop','1');url.searchParams.set('role',role);
- url.searchParams.set('seed',currentEpoch);url.searchParams.set('build',currentPage==='dino-school-reading.html'?'reading-12':currentPage==='dino-school-writing.html'?'writing-3':'8');
+ url.searchParams.set('seed',currentEpoch);url.searchParams.set('build','compact-1');
  url.searchParams.set('retry',String(Date.now()));
  frameReady=false;
  // Rebuild Natalia from Firebase events; never click through the old history.
@@ -603,6 +603,16 @@ function watchRoom(){
   async function applyLatestPage(tries=0){
    if(!p||!p.epoch||latestPageEpoch!==p.epoch)return;
    let resolved=decodeRoomPage(p);
+   // Existing room links can point to an archived chapter. Never replay its actions in a different game.
+   if(!resolved){
+    let former=p.path;
+    try{const m=/_p_([A-Za-z0-9_-]+)$/.exec(p.epoch);if(m){const token=m[1].replace(/-/g,'+').replace(/_/g,'/');former=atob(token+'='.repeat((4-token.length%4)%4))}}catch{}
+    if(typeof former==='string'&&/^(?:hades-|egypt-|dino-school|collection\.html|igry\.html|vulkan-)/.test(former)){
+     report('Эта глава перенесена в архив. Открой Ладабург из списка игр.');
+     if(role==='teacher'&&connected){await navigate('ladaburg.html');return}
+     return;
+    }
+   }
    if(!resolved&&tries<12){
     try{await reloadGameRegistry();resolved=decodeRoomPage(p);}
     catch(e){report("Обновляем список игр после публикации: "+explain(e));}
