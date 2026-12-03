@@ -38,7 +38,7 @@
     if(get(NILE_CASE)==='unlocked'){set(EGYPT_MOON,'unlocked');return true}
     return false;
   }
-  function unlocked(id){return id==='default'||(id==='mermaid'&&checkUnlock().unlocked)||(id==='stars'&&get(STARS)==='unlocked')||(id==='monankaka'&&get(MONANKAKA)==='unlocked')||['hecate','egyptMoon','hippomath'].includes(id)}
+  function unlocked(id){return id==='default'||(id==='mermaid'&&checkUnlock().unlocked)||['stars','monankaka','hecate','egyptMoon','hippomath'].includes(id)}
   function selected(){const id=get(SELECTED)||'default';return unlocked(id)?id:'default'}
   function select(id){
     if(!CATALOG.some(x=>x.id===id)||!unlocked(id))return false;

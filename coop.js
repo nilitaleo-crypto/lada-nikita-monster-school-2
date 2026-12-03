@@ -607,7 +607,7 @@ function watchRoom(){
    if(!resolved){
     let former=p.path;
     try{const m=/_p_([A-Za-z0-9_-]+)$/.exec(p.epoch);if(m){const token=m[1].replace(/-/g,'+').replace(/_/g,'/');former=atob(token+'='.repeat((4-token.length%4)%4))}}catch{}
-    if(typeof former==='string'&&/^(?:hades-|egypt-|dino-school|collection\.html|igry\.html|vulkan-)/.test(former)){
+    if(typeof former==='string'&&/^(?:hades-|egypt-|dino-school|ladaburg-|collection\.html|igry\.html|vulkan-)/.test(former)){
      report('Эта глава перенесена в архив. Открой Ладабург из списка игр.');
      if(role==='teacher'&&connected){await navigate('ladaburg.html');return}
      return;
