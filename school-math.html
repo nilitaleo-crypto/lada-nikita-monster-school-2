@@ -40,6 +40,11 @@
 <div id="krakenKatya" class="kraken-katya"><img src="images/magic-school/daily/sharks/math-chase/katya-transformed.webp?v=1" alt="Испуганная МатематиКатя" draggable="false"></div>
 <div id="krakenPrompt" class="kraken-prompt" aria-live="polite">Запомни</div><div id="krakenProgress" class="kraken-progress" aria-live="polite"></div>
 <button id="krakenRepeat" class="kraken-repeat" type="button">Показать ещё</button>
-<div id="krakenWin" class="kraken-win" hidden><strong>Кракен отступил!</strong><button id="krakenReplay" type="button">Ещё раз</button></div>
+<div id="krakenWin" class="kraken-win" hidden><strong>Кракен отступил!</strong><button id="krakenBookOpen" type="button">Бестиарий!</button><button id="krakenReplay" type="button">Ещё раз</button></div>
 </div>
-</div><p id="gameConnection" role="status"></p></main><script src="school-math-intro.js?v=1" defer></script><script src="school-math-chase-three.js?v=3" defer></script><script src="school-math-storm.js?v=1" defer></script><script src="school-math-kraken.js?v=1" defer></script><script src="game-runtime.js?v=1" defer></script></body></html>
+<section id="krakenBook" class="kraken-book" hidden aria-label="Награда: морской бестиарий">
+<div class="kraken-book-page"><div class="kraken-book-art"><img id="krakenBookImage" alt=""><a id="krakenBookFallback" hidden target="_blank" rel="noopener noreferrer">Открыть оригинал</a></div>
+<div class="kraken-book-story"><small id="krakenBookDate"></small><h2 id="krakenBookTitle"></h2><p id="krakenBookFact" aria-live="polite"></p><a id="krakenBookSource" target="_blank" rel="noopener noreferrer">Оригинал и источник</a></div></div>
+<div class="kraken-book-controls"><button id="krakenBookPrev" type="button" aria-label="Предыдущая иллюстрация">←</button><span id="krakenBookCount"></span><button id="krakenBookNext" type="button" aria-label="Следующая иллюстрация">→</button><button id="krakenBookClose" type="button">Назад</button></div>
+</section>
+</div><p id="gameConnection" role="status"></p></main><script src="school-math-intro.js?v=1" defer></script><script src="school-math-chase-three.js?v=3" defer></script><script src="school-math-storm.js?v=1" defer></script><script src="school-math-kraken.js?v=1" defer></script><script src="school-math-kraken-book.js?v=1" defer></script><script src="game-runtime.js?v=1" defer></script></body></html>
