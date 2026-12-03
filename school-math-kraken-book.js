@@ -16,11 +16,17 @@ const style=document.createElement('style');style.textContent=`
 .kraken-book-controls button{min-width:44px;min-height:44px;background:#543c26;color:#fff3d5;border:1px solid #89673e;font:bold clamp(14px,2cqw,26px) Arial,sans-serif;border-radius:8px;touch-action:manipulation}
 .kraken-book-controls button:disabled{opacity:.4}
 @media(max-width:650px) and (orientation:portrait){.scene.bestiary-active{aspect-ratio:3/4;width:100%}.kraken-book-page{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:2%}.kraken-book-story h2{font-size:22px;margin:.2em 0}.kraken-book-story p{font-size:17px;margin:.3em 0}.kraken-book-story{padding:0}.kraken-book-art{min-height:0}.kraken-book{padding:3%;gap:1%}}
+.scene.finale-active{aspect-ratio:1672/941}
+.shark-finale{position:absolute;inset:0;background:#162638;z-index:20;display:grid;place-items:center;overflow:hidden}
+.shark-finale img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.shark-finale button{position:absolute;right:2%;bottom:2%;min-height:44px;background:#342d2ac9;color:#fff4d7;border:1px solid #dec99a;border-radius:9px;font:bold clamp(14px,1.7cqw,24px) Arial,sans-serif}
 `;document.head.append(style);
-let index=0,open=false;const scene=$('schoolScene');
-function render(){const p=pages[index];fallback.hidden=true;img.hidden=false;img.alt=p.title;fallback.href=p.src;$('krakenBookSource').href=p.src;$('krakenBookDate').textContent=p.date;$('krakenBookTitle').textContent=p.title;$('krakenBookFact').textContent=p.fact;$('krakenBookCount').textContent=(index+1)+' / '+pages.length;prev.disabled=index===0;next.disabled=index===pages.length-1;img.src=p.img;book.dataset.page=String(index+1)}
+let index=0,open=false,finaleOpen=false;const scene=$('schoolScene'),finale=$('sharkFinale'),finaleButton=$('sharkFinaleOpen');
+function render(){const p=pages[index];fallback.hidden=true;img.hidden=false;img.alt=p.title;fallback.href=p.src;$('krakenBookSource').href=p.src;$('krakenBookDate').textContent=p.date;$('krakenBookTitle').textContent=p.title;$('krakenBookFact').textContent=p.fact;$('krakenBookCount').textContent=(index+1)+' / '+pages.length;prev.disabled=index===0;next.disabled=index===pages.length-1;finaleButton.hidden=index!==pages.length-1;img.src=p.img;book.dataset.page=String(index+1)}
 img.addEventListener('error',()=>{img.hidden=true;fallback.hidden=false});img.addEventListener('load',()=>{img.hidden=false;fallback.hidden=true});
 $('krakenBookOpen').addEventListener('click',()=>{if(open||game.dataset.phase!=='won')return;open=true;index=0;game.hidden=true;book.hidden=false;scene.classList.add('bestiary-active');render()});
 prev.addEventListener('click',()=>{if(open&&index>0){index--;render()}});next.addEventListener('click',()=>{if(open&&index<pages.length-1){index++;render()}});
-close.addEventListener('click',()=>{if(!open)return;open=false;book.hidden=true;game.hidden=false;scene.classList.remove('bestiary-active')});
+close.addEventListener('click',()=>{if(!open||finaleOpen)return;open=false;book.hidden=true;game.hidden=false;scene.classList.remove('bestiary-active')});
+finaleButton.addEventListener('click',()=>{if(!open||finaleOpen||index!==pages.length-1||game.dataset.phase!=='won')return;finaleOpen=true;book.hidden=true;finale.hidden=false;scene.classList.remove('bestiary-active');scene.classList.add('finale-active')});
+$('sharkFinaleBack').addEventListener('click',()=>{if(!finaleOpen)return;finaleOpen=false;finale.hidden=true;book.hidden=false;scene.classList.remove('finale-active');scene.classList.add('bestiary-active')});
 })();
