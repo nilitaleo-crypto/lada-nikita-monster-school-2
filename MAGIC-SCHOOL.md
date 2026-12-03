@@ -6,3 +6,5 @@
 
 ## День акул
 Постоянные маршруты: school-hall.html, school-math.html, school-writing.html, school-reading.html. Сегодняшний фон в images/magic-school/daily/sharks/hall/ (11 частей, 2386896 байт, SHA-256 cb4c3b800c25ffc932c790e33c1226d486a06f794b4da4b5a53c668583bab900). Три зоны входа встроены в рисунок. Классы зарегистрированы, задания ещё не добавлены. При смене дня заменять фон и содержимое классов, не добавляя новые маршруты.
+
+В классе Венсдей на постоянном адресе school-writing.html — сюжетная заставка дня акул. Ассет images/magic-school/daily/sharks/writing-intro/ (12 частей, 2542400 байт, SHA-256 d310463cd53daa28b5db6f8cc4877d0cf5d56fdbcf28dbf39ade78edbae4f7bb). Печатные упражнения остаются отдельными материалами; новых игровых механик нет.

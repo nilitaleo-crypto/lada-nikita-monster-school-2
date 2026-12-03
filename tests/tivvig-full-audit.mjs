@@ -18,6 +18,9 @@ function clean(ref){
  try{return decodeURIComponent(x)}catch{return null}
 }
 function staticAudit(){
+ const introBytes=Buffer.concat(Array.from({length:12},(_,i)=>fs.readFileSync('images/magic-school/daily/sharks/writing-intro/part-'+String(i).padStart(2,'0')+'.bin')));
+ assert.equal(introBytes.length,2542400,'Writing intro byte count');
+ assert.equal(createHash('sha256').update(introBytes).digest('hex'),'d310463cd53daa28b5db6f8cc4877d0cf5d56fdbcf28dbf39ade78edbae4f7bb','Writing intro exact checksum');
  const hallBytes=Buffer.concat(Array.from({length:11},(_,i)=>fs.readFileSync('images/magic-school/daily/sharks/hall/part-'+String(i).padStart(2,'0')+'.bin')));
  assert.equal(hallBytes.length,2386896,'Daily hall byte count');
  assert.equal(createHash('sha256').update(hallBytes).digest('hex'),'cb4c3b800c25ffc932c790e33c1226d486a06f794b4da4b5a53c668583bab900','Daily hall exact checksum');
@@ -58,7 +61,7 @@ async function testOne(ctx,file,profile){
  try{
   const resp=await page.goto(BASE+file,{waitUntil:'load',timeout:16000});
   assert.equal(resp?.status(),200,'page responded 200');
-  if(file==='magic-school.html'||file==='school-hall.html'){
+  if(file==='magic-school.html'||file==='school-hall.html'||file==='school-writing.html'){
    await page.waitForFunction(()=>document.getElementById('schoolScene')?.dataset.state==='ready',{},{timeout:20000});
    const art=await page.locator('#schoolArt').evaluate(i=>({w:i.naturalWidth,h:i.naturalHeight,visible:!i.hidden}));
    assert.deepEqual(art,{w:1672,h:941,visible:true});
@@ -68,7 +71,8 @@ async function testOne(ctx,file,profile){
      assert(await hit.isVisible(),'Teacher not selectable '+route);
      const box=await hit.boundingBox();assert(box.width>=44&&box.height>=44,'Small touch target '+route);
     }
-   }else assert(await page.locator('a[href="school-hall.html"]').isVisible(),'School entrance not selectable');
+   }else if(file==='magic-school.html') assert(await page.locator('a[href="school-hall.html"]').isVisible(),'School entrance not selectable');
+   else assert(await page.locator('nav a[href="school-hall.html"]').isVisible(),'Writing return route missing');
   }
   await page.waitForTimeout(160);
   const state=await page.evaluate(()=>{
