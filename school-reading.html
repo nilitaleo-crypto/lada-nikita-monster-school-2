@@ -15,6 +15,20 @@
 .final-actions{position:absolute;bottom:2%;right:2%;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .final-actions .game-button{font:700 clamp(14px,1.65cqw,22px)/1.12 Arial,sans-serif;padding:8px 12px;border-radius:12px;min-height:44px}
 @media(max-width:620px) and (orientation:portrait){.scene.finished{width:100%;aspect-ratio:1448/1086}.final-photo{position:absolute;inset:0;min-height:0}.final-photo img{max-width:none}.final-actions .game-button{font-size:14px;padding:6px 9px}.scene[data-art="mid"].playing #activity:before{display:none}}
+
+/* Original manuscript images: preserve proportions, including portrait folios. */
+.scene.bestiary{width:min(100%,calc((100dvh - 76px)*1.72));aspect-ratio:1.72;background:#182b40;overflow:hidden}
+.scene.bestiary #schoolArt{visibility:hidden}
+.bestiary .final-photo{position:absolute;inset:0;padding:0;background:#182b40}
+.bestiary-layout{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2%;padding:1.5%;align-items:center}
+.bestiary-figure{position:relative;height:100%;min-height:0;min-width:0;display:grid;place-items:center;background:#0c1b2b}
+.bestiary .bestiary-figure img{position:relative;inset:auto;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;box-shadow:none;border-radius:0}
+.bestiary-info{min-width:0;max-height:100%;overflow:auto;padding:1% 2%;color:#fff1d3;font:clamp(14px,1.7cqw,25px)/1.35 Arial,sans-serif}
+.bestiary-info h2{font:bold clamp(20px,3cqw,40px)/1.1 Georgia,serif;margin:0 0 .4em;text-align:left}
+.bestiary-info p{margin:.5em 0}.bestiary-date{font-size:.72em;color:#c1ccd8}.bestiary-sources{display:flex;flex-wrap:wrap;gap:.25em .8em;font-size:.62em;margin:.8em 0}.bestiary-sources a{color:#bcdcff}
+.bestiary-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:.7em}.bestiary-nav button{font:700 clamp(16px,1.7cqw,23px)/1 Arial,sans-serif;min-width:44px;min-height:44px;padding:6px 10px;border-radius:12px}.bestiary-nav button:first-child,.bestiary-nav button:nth-child(3){font-size:32px}.bestiary-nav span{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px) and (orientation:portrait){.scene.bestiary{width:100%;aspect-ratio:auto;overflow:visible;display:block}.bestiary .final-photo{position:relative;inset:auto}.bestiary-layout{display:flex;flex-direction:column;height:auto;padding:0;gap:10px}.bestiary-figure{width:100%;height:min(49svh,130cqw)}.bestiary-info{width:100%;font-size:17px;max-height:none;overflow:visible;padding:3% 4% 5%}.bestiary-info h2{font-size:25px}.bestiary-nav button{font-size:17px}}
+@media(max-height:480px) and (orientation:landscape){.scene.bestiary{width:100%;aspect-ratio:auto;height:calc(100dvh - 76px)}.bestiary-info{font-size:14px}.bestiary-info h2{font-size:20px}}
 </style></head><body><main><nav aria-label="Навигация"><a href="school-hall.html">← Вестибюль</a><h1>Миссис Пухлис</h1><a href="magic-school.html">Выход</a></nav>
 <div class="scene" id="schoolScene" data-state="loading"><img id="schoolArt" width="1672" height="941" alt="Миссис Пухлис и Лада в акульей школе" draggable="false" hidden><div class="load" id="schoolLoad" role="status"><span id="schoolStatus">Загружаем сцену…</span><button id="schoolRetry" class="game-button" data-tivvig-local-audio type="button" hidden>Повторить</button></div><button class="game-button start" id="puhlis-start" type="button" hidden>Помочь</button><div id="activity" hidden></div><div id="puhlisFinal" class="final-photo" hidden></div></div><p id="gameConnection" role="status" aria-live="polite"></p></main>
-<script src="school-reading-game.js?v=3" defer></script><script src="game-runtime.js?v=1" defer></script></body></html>
+<script src="school-reading-game.js?v=4" defer></script><script src="game-runtime.js?v=1" defer></script></body></html>
