@@ -18,6 +18,9 @@ function clean(ref){
  try{return decodeURIComponent(x)}catch{return null}
 }
 function staticAudit(){
+ const hallBytes=Buffer.concat(Array.from({length:11},(_,i)=>fs.readFileSync('images/magic-school/daily/sharks/hall/part-'+String(i).padStart(2,'0')+'.bin')));
+ assert.equal(hallBytes.length,2386896,'Daily hall byte count');
+ assert.equal(createHash('sha256').update(hallBytes).digest('hex'),'cb4c3b800c25ffc932c790e33c1226d486a06f794b4da4b5a53c668583bab900','Daily hall exact checksum');
  const schoolBytes=Buffer.concat(Array.from({length:12},(_,i)=>fs.readFileSync('images/magic-school/exterior/part-'+String(i).padStart(2,'0')+'.bin')));
  assert.equal(schoolBytes.length,2696910,'School exterior byte count');
  assert.equal(createHash('sha256').update(schoolBytes).digest('hex'),'88c8ed43439ba330a97509f24bac8c406209a10855d3de45758757fda63ec4e6','School exterior exact checksum');
@@ -55,10 +58,17 @@ async function testOne(ctx,file,profile){
  try{
   const resp=await page.goto(BASE+file,{waitUntil:'load',timeout:16000});
   assert.equal(resp?.status(),200,'page responded 200');
-  if(file==='magic-school.html'){
+  if(file==='magic-school.html'||file==='school-hall.html'){
    await page.waitForFunction(()=>document.getElementById('schoolScene')?.dataset.state==='ready',{},{timeout:20000});
    const art=await page.locator('#schoolArt').evaluate(i=>({w:i.naturalWidth,h:i.naturalHeight,visible:!i.hidden}));
    assert.deepEqual(art,{w:1672,h:941,visible:true});
+   if(file==='school-hall.html'){
+    for(const route of ['school-math.html','school-writing.html','school-reading.html']){
+     const hit=page.locator('a[href="'+route+'"]');
+     assert(await hit.isVisible(),'Teacher not selectable '+route);
+     const box=await hit.boundingBox();assert(box.width>=44&&box.height>=44,'Small touch target '+route);
+    }
+   }else assert(await page.locator('a[href="school-hall.html"]').isVisible(),'School entrance not selectable');
   }
   await page.waitForTimeout(160);
   const state=await page.evaluate(()=>{
@@ -90,7 +100,7 @@ try{
   try{
    await batch(browser,name+' desktop',{viewport:{width:1280,height:800}});
    await batch(browser,name+' tablet',{viewport:{width:1024,height:768},hasTouch:true,isMobile:true});
-   const key=['index.html','coop.html','wardrobe.html','ladaburg.html','magic-school.html','michael-jackson-jungle.html','michael-jackson-merman.html','michael-jackson-vampire.html'];
+   const key=['index.html','coop.html','wardrobe.html','ladaburg.html','magic-school.html','school-hall.html','school-math.html','school-writing.html','school-reading.html','michael-jackson-jungle.html','michael-jackson-merman.html','michael-jackson-vampire.html'];
    await batch(browser,name+' phone',{viewport:{width:390,height:844},hasTouch:true,isMobile:true},key);
   }finally{await browser.close()}
  }
