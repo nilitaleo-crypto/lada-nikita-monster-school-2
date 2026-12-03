@@ -46,7 +46,7 @@ function begin(){if(active||scene.dataset.state!=='ready'||(online&&!window.__ti
 function resetChase(){game.classList.add('no-motion');for(const node of [$('chaseHero'),splash,...game.querySelectorAll('.shark-wrap')])node.getAnimations?.().forEach(a=>a.cancel());count=0;labelStones();game.setAttribute('aria-label',reverse?'Погоня по камням: обратный счёт от 30 до 1':'Погоня по камням: счёт до тридцати');draw();void game.offsetWidth;game.classList.remove('no-motion')}
 function restart(){if(!active||count!==30)return;if(!reverse)reverse=true;resetChase()}
 function gateStart(){if(active||disposed)return;if(scene.dataset.state==='ready'){if(assetState==='idle')loadArt();if(!online||window.__tivvigWorldBridgeStarted){start.hidden=false;start.disabled=false;clearInterval(gate);gate=null}}}
-start.addEventListener('click',begin);$('mathChaseRestart').addEventListener('click',restart);document.addEventListener('pointerdown',unlockSound,{passive:true});window.addEventListener('resize',()=>{if(active)draw()});
+start.addEventListener('click',begin);$('mathChaseRestart').addEventListener('click',restart);document.addEventListener('pointerdown',unlockSound,{passive:true});window.addEventListener('resize',()=>{if(active)draw();if(escapeActive)syncEscape()});
 const observer=new MutationObserver(gateStart);observer.observe(scene,{attributes:true,attributeFilter:['data-state']});gate=setInterval(gateStart,150);gateStart();
 
 /* Third chase: the forest-vampire path and arithmetic mechanic, with a forgiving shark pursuit. */
@@ -85,7 +85,7 @@ const escStyle=document.createElement('style');escStyle.textContent=`
 @media(prefers-reduced-motion:reduce){.escape-scene *{transition:none!important;animation:none!important}}
 `;document.head.append(escStyle);
 const ep=$('escapePath'),eq=$('escapeEquation'),choices=$('escapeChoices'),progress=$('escapeProgress'),done=$('escapeDone'),kat=$('escapeKatya'),shark=$('escapeShark'),other=$('escapeShark2'),escapeLoad=$('escapeLoad');
-const P=Array.from({length:11},(_,i)=>({x:24+i*6.4,y:84-i*2.4+(i%2?-2:0)}));
+const P=Array.from({length:11},(_,i)=>({x:30+i*5.8,y:84-i*2.4+(i%2?-2:0)}));
 P.forEach((p,i)=>{const r=document.createElement('i');r.className='escape-path-rock';r.style.left=p.x+'%';r.style.top=p.y+'%';r.dataset.goal=String(i===10);ep.append(r)});
 let escapeActive=false,round=0,run=0,mistakes=0,tasks=[],locked=false,finished=false;
 const seed=new URLSearchParams(location.search).get('seed')||'shark-math';
@@ -103,7 +103,7 @@ function syncEscapeArt(){
 }
 function at(node,x,y){node.style.left=x+'%';node.style.top=y+'%'}
 function syncEscape(){
- const p=P[round];const gap=Math.max(13,22-mistakes*2.4);at(kat,p.x-2.5,p.y-2);at(shark,Math.max(3,p.x-gap),p.y-3);at(other,Math.max(-3,p.x-gap-13),p.y+3);
+ const p=P[round],compact=matchMedia('(max-width:650px) and (orientation:portrait)').matches;const gap=(compact?33:30)-mistakes*1.5;at(kat,p.x-2.5,p.y-2);at(shark,Math.max(-4,p.x-gap),p.y-3);at(other,Math.max(-4,p.x-gap-11),p.y+3);
  escape.dataset.round=String(round);escape.dataset.transformed=String(round>=5);escape.style.setProperty('--jaw',String(round<5?1:1.26+(round-5)*.09+Math.min(mistakes,3)*.04));escape.style.setProperty('--cry',String(round<5?1:1.24+(round-5)*.055));progress.textContent=round+' / 10';
 }
 function renderTask(){
