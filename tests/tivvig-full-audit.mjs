@@ -18,6 +18,10 @@ function clean(ref){
  try{return decodeURIComponent(x)}catch{return null}
 }
 function staticAudit(){
+ for(const [folder,count,size,sha] of [["writing-accept",13,2783030,"7cfa5b251beeb59f6e18da3460c010109a296c2e942a3beb18823c84a410f97a"],["writing-reject",12,2683260,"ec65d093243782288e2f4466fd3ddeaadd2564190e31151c0a6d71481b08e00f"]]){
+  const b=Buffer.concat(Array.from({length:count},(_,i)=>fs.readFileSync('images/magic-school/daily/sharks/'+folder+'/part-'+String(i).padStart(2,'0')+'.bin')));
+  assert.equal(b.length,size);assert.equal(createHash('sha256').update(b).digest('hex'),sha);
+ }
  const introBytes=Buffer.concat(Array.from({length:12},(_,i)=>fs.readFileSync('images/magic-school/daily/sharks/writing-intro/part-'+String(i).padStart(2,'0')+'.bin')));
  assert.equal(introBytes.length,2542400,'Writing intro byte count');
  assert.equal(createHash('sha256').update(introBytes).digest('hex'),'d310463cd53daa28b5db6f8cc4877d0cf5d56fdbcf28dbf39ade78edbae4f7bb','Writing intro exact checksum');
@@ -72,7 +76,15 @@ async function testOne(ctx,file,profile){
      const box=await hit.boundingBox();assert(box.width>=44&&box.height>=44,'Small touch target '+route);
     }
    }else if(file==='magic-school.html') assert(await page.locator('a[href="school-hall.html"]').isVisible(),'School entrance not selectable');
-   else assert(await page.locator('nav a[href="school-hall.html"]').isVisible(),'Writing return route missing');
+   else {
+    assert(await page.locator('nav a[href="school-hall.html"]').isVisible(),'Writing return route missing');
+    for(const [button,key] of [['#writingAccept','accept'],['#writingReject','reject'],['#writingAccept','accept']]){
+     const hit=page.locator(button);const box=await hit.boundingBox();assert(box.width>=44&&box.height>=44,'Choice touch target');
+     await hit.click();await page.waitForFunction(k=>{const s=document.getElementById('schoolScene');return s.dataset.state==='ready'&&s.dataset.story===k},key,{timeout:20000});
+     assert.equal(await hit.getAttribute('aria-pressed'),'true');
+     await page.waitForFunction(()=>document.getElementById('schoolArt').complete&&document.getElementById('schoolArt').naturalWidth===1672);
+    }
+   }
   }
   await page.waitForTimeout(160);
   const state=await page.evaluate(()=>{

@@ -1,37 +1,43 @@
-/* Daily writing story introduction. Loaded only in the writing class. */
+/* Writing day: synchronized choices, lossless images, no new routes. */
 (()=>{
 'use strict';
-const scene=document.getElementById('schoolScene'),image=document.getElementById('schoolArt'),status=document.getElementById('schoolStatus'),load=document.getElementById('schoolLoad'),retry=document.getElementById('schoolRetry');
-const prefix='images/magic-school/daily/sharks/writing-intro/',count=12,size=2542400,sha='d310463cd53daa28b5db6f8cc4877d0cf5d56fdbcf28dbf39ade78edbae4f7bb';
-let busy=false,url=null;
-async function part(i){
- const path=prefix+'part-'+String(i).padStart(2,'0')+'.bin?v=1';
- const response=await fetch(path);
- if(!response.ok)throw Error('Part '+i+': '+response.status);
- const bytes=await response.arrayBuffer();
- if(bytes.byteLength!==(i===11?67400:225000))throw Error('Part length '+i);
- return new Uint8Array(bytes);
-}
-async function show(){
- if(busy)return;busy=true;retry.hidden=true;load.hidden=false;status.textContent='Загружаем сцену…';scene.dataset.state='loading';
+const assets={"intro":{"dir":"writing-intro","count":12,"size":2542400,"sha":"d310463cd53daa28b5db6f8cc4877d0cf5d56fdbcf28dbf39ade78edbae4f7bb","alt":"Венсдей и поклонник с цветами"},"accept":{"dir":"writing-accept","count":13,"size":2783030,"sha":"7cfa5b251beeb59f6e18da3460c010109a296c2e942a3beb18823c84a410f97a","alt":"Венсдей принимает букет"},"reject":{"dir":"writing-reject","count":12,"size":2683260,"sha":"ec65d093243782288e2f4466fd3ddeaadd2564190e31151c0a6d71481b08e00f","alt":"Венсдей прогоняет поклонника"}};
+const scene=document.getElementById('schoolScene'),image=document.getElementById('schoolArt'),status=document.getElementById('schoolStatus'),load=document.getElementById('schoolLoad'),retry=document.getElementById('schoolRetry'),accept=document.getElementById('writingAccept'),reject=document.getElementById('writingReject');
+let requested='intro',generation=0,controller=null,shownUrl=null;
+const cache=new Map();
+async function getArt(key,signal){
+ if(cache.has(key))return cache.get(key);
+ const a=assets[key],result=new Uint8Array(a.size);
+ for(let start=0;start<a.count;start+=4){
+  const group=await Promise.all(Array.from({length:Math.min(4,a.count-start)},async(_,k)=>{
+   const i=start+k,r=await fetch('images/magic-school/daily/sharks/'+a.dir+'/part-'+String(i).padStart(2,'0')+'.bin?v=1',{signal});
+   if(!r.ok)throw Error('Part '+i+': '+r.status);
+   const b=new Uint8Array(await r.arrayBuffer());
+   if(b.length!==Math.min(225000,a.size-i*225000))throw Error('Part length '+i);
+   return b;
+  }));group.forEach((b,i)=>result.set(b,(start+i)*225000));
+ }
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',result)),b=>b.toString(16).padStart(2,'0')).join('');
+ if(digest!==a.sha)throw Error('Writing scene checksum mismatch');
+ if(signal.aborted)throw new DOMException('Aborted','AbortError');
+ const url=URL.createObjectURL(new Blob([result],{type:'image/webp'}));
  try{
-  const result=new Uint8Array(size);
-  for(let start=0;start<count;start+=4){
-   const group=await Promise.all(Array.from({length:Math.min(4,count-start)},(_,i)=>part(start+i)));
-   group.forEach((bytes,i)=>result.set(bytes,(start+i)*225000));
-  }
-  if(!crypto.subtle)throw Error('Secure context required');
-  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',result)),x=>x.toString(16).padStart(2,'0')).join('');
-  if(digest!==sha)throw Error('Writing intro checksum mismatch');
-  if(url)URL.revokeObjectURL(url);
-  url=URL.createObjectURL(new Blob([result],{type:'image/webp'}));
-  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error('Image decode failed'));image.src=url});
-  if(image.naturalWidth!==1672||image.naturalHeight!==941)throw Error('Unexpected dimensions');
-  image.hidden=false;load.hidden=true;scene.dataset.state='ready';
- }catch(error){console.warn('Writing introduction:',error);scene.dataset.state='error';status.textContent='Не удалось загрузить сцену.';retry.hidden=false;image.hidden=true;if(url){URL.revokeObjectURL(url);url=null;image.removeAttribute('src')}}
- finally{busy=false}
+  const probe=new Image();probe.src=url;await probe.decode();
+  if(probe.naturalWidth!==1672||probe.naturalHeight!==941)throw Error('Image dimensions');
+  if(signal.aborted)throw new DOMException('Aborted','AbortError');
+  cache.set(key,url);return url;
+ }catch(e){URL.revokeObjectURL(url);throw e}
 }
-retry.addEventListener('click',show);
-window.addEventListener('pagehide',e=>{if(!e.persisted&&url)URL.revokeObjectURL(url)});
-show();
+async function show(key){
+ requested=key;const id=++generation;controller?.abort();controller=new AbortController();const signal=controller.signal;
+ accept.setAttribute('aria-pressed',String(key==='accept'));reject.setAttribute('aria-pressed',String(key==='reject'));
+ retry.hidden=true;load.hidden=false;status.textContent='Загружаем сцену…';scene.dataset.state='loading';scene.dataset.story=key;
+ try{
+  const url=await getArt(key,signal);if(id!==generation)return;
+  image.src=url;image.alt=assets[key].alt;shownUrl=url;image.hidden=false;load.hidden=true;scene.dataset.state='ready';
+ }catch(error){if(id!==generation||signal.aborted)return;console.warn('Writing scene:',error);scene.dataset.state='error';status.textContent='Не удалось загрузить сцену.';retry.hidden=false;}
+}
+accept.addEventListener('click',()=>show('accept'));reject.addEventListener('click',()=>show('reject'));retry.addEventListener('click',()=>show(requested));
+window.addEventListener('pagehide',e=>{if(!e.persisted){generation++;controller?.abort();for(const url of cache.values())URL.revokeObjectURL(url);cache.clear()}});
+show('intro');
 })();
