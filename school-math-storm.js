@@ -90,7 +90,8 @@ function choose(i){
  const q=tasks[step];if(i!==q.correct){b.dataset.wrong='true';b.disabled=true;errors=Math.min(4,errors+1);sync();tone(false);animation(s1,[{translate:'0 0'},{translate:'13% -6%',offset:.5},{translate:'0 0'}],{duration:430});return}
  revealing=true;storm.dataset.revealing='true';left.disabled=true;right.disabled=true;errors=Math.max(0,errors-1);
  const x=i===0?27.5:78,id=monsterOrder[step];hero.style.scale=i===0?'-1 1':'1 1';tone(true);
- const arrival=reduced.matches?120:540,ending=reduced.matches?1020:1740;
+ // Accessibility settings change motion, not shared round timing.
+ const arrival=540,ending=1740;
  animation(kat,[{left:'50%',top:'97%',scale:1},{left:x+'%',top:'63%',scale:.59,offset:.30},{left:x+'%',top:'64%',scale:.58,offset:.34},{left:'50%',top:'97%',scale:1.04,offset:.78},{left:'50%',top:'97%',scale:1}],{duration:ending,easing:'ease-in-out'});
  animation(b,[{background:'#fff6a500'},{background:'#fff6a55c',offset:.4},{background:'#fff6a500'}],{duration:500});
  after(arrival,()=>showMonster(i,id));
