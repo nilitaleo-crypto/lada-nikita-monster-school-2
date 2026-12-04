@@ -25,7 +25,7 @@
     {id:'hecate',name:'Наряд Гекаты с лирой',description:'Книга Орфея и Эвридики',src:'images/hecate-lyre-costume-layer.webp',available:'hecate'},
     {id:'egyptMoon',name:'Лунная принцесса Нила',description:'Награда за «Ночную тайну Нила»',src:'images/lada-egypt-moon-dress-layer.webp',available:'egyptMoon'},
     {id:'hippomath',name:'Наряд Бегематкатики',description:'Награда за семь вольеров зоопарка Нафири',src:'images/lada-hippomath-fitted.webp',available:'hippomath'},
-    {id:'shark',name:'Наряд акулы',description:'Награда за все три класса Дня акул',src:'images/lada-shark-fitted.webp',available:'shark'}
+    {id:'shark',name:'Наряд акулы',description:'Награда за все три класса Дня акул',src:'images/lada-shark-fitted-neck.webp',available:'shark'}
   ];
   function get(key){try{return window.localStorage.getItem(key)}catch(e){return null}}
   function set(key,value){try{window.localStorage.setItem(key,value);return true}catch(e){return false}}
@@ -84,7 +84,7 @@
     // Some older scenes crop outfits below the chin; the hippo hood must remain visible.
     img.style.clipPath=(id==='hippomath'||id==='shark')?'none':'';
     const base=Array.from(container.querySelectorAll('img')).find(n=>n!==img&&n.getAttribute('src')?.split('?')[0].endsWith('/lada-cutout.webp'));
-    if(base){if(id==='shark'){if(!fittedBases.has(base))fittedBases.set(base,base.style.clipPath);base.style.clipPath='ellipse(13.5% 10% at 49.6% 17.2%)'}else if(fittedBases.has(base)){base.style.clipPath=fittedBases.get(base);fittedBases.delete(base)}}
+    if(base){if(id==='shark'){if(!fittedBases.has(base))fittedBases.set(base,base.style.clipPath);base.style.clipPath='polygon(38% 7%,62% 7%,65% 15%,65% 23%,57% 25%,56% 31.5%,44% 31.5%,43% 25%,37% 23%,37% 15%)'}else if(fittedBases.has(base)){base.style.clipPath=fittedBases.get(base);fittedBases.delete(base)}}
     // The costume is transparent over the real Lada model. Never paste her hands
     // on top of the tunic: this makes them look as if they emerge from fabric.
     // Hecate's approved illustration has a transparent face aperture.

@@ -59,7 +59,7 @@
         canvas.width=w;canvas.height=h;
         const ctx=canvas.getContext('2d',{alpha:true});
         if(!ctx)throw new Error('Canvas is not supported');
-        if(item.id==='shark'){ctx.save();ctx.beginPath();ctx.ellipse(w*.496,h*.172,w*.135,h*.10,0,0,Math.PI*2);ctx.clip();ctx.drawImage(base,0,0,w,h);ctx.restore()}else ctx.drawImage(base,0,0,w,h);
+        if(item.id==='shark'){ctx.save();ctx.beginPath();const points=[[38,7],[62,7],[65,15],[65,23],[57,25],[56,31.5],[44,31.5],[43,25],[37,23],[37,15]];points.forEach(([x,y],i)=>i===0?ctx.moveTo(w*x/100,h*y/100):ctx.lineTo(w*x/100,h*y/100));ctx.closePath();ctx.clip();ctx.drawImage(base,0,0,w,h);ctx.restore()}else ctx.drawImage(base,0,0,w,h);
         ctx.drawImage(coat,0,0,w,h);
         // Match the star outfit's face opening in wardrobe.js.
         if(item.id==='stars'||item.id==='monankaka'){
