@@ -37,7 +37,11 @@ async function show(key){
   image.src=url;image.alt=assets[key].alt;shownUrl=url;image.hidden=false;load.hidden=true;scene.dataset.state='ready';if(key==='accept'||key==='reject'){(()=>{const claim=()=>window.TivvigRegistry?.unlockReward('tivvig_reward_shark_school_writing_v1');if(window.TivvigRegistry)claim();else window.addEventListener('tivvig:registry-ready',claim,{once:true})})();}
  }catch(error){if(id!==generation||signal.aborted)return;console.warn('Writing scene:',error);scene.dataset.state='error';status.textContent='Не удалось загрузить сцену.';retry.hidden=false;}
 }
-accept.addEventListener('click',()=>show('accept'));reject.addEventListener('click',()=>show('reject'));retry.addEventListener('click',()=>show(requested));
+const online=new URLSearchParams(location.search).get('coop')==='1'&&window.parent!==window;
+const ready=()=>!online||!!window.__tivvigWorldBridgeStarted;
+function gateChoices(){accept.disabled=reject.disabled=!ready()}
+gateChoices();if(!ready())window.addEventListener('tivvig:bridge-ready',gateChoices,{once:true});
+accept.addEventListener('click',()=>{if(ready())show('accept')});reject.addEventListener('click',()=>{if(ready())show('reject')});retry.addEventListener('click',()=>show(requested));
 window.addEventListener('pagehide',e=>{if(!e.persisted){generation++;controller?.abort();for(const url of cache.values())URL.revokeObjectURL(url);cache.clear()}});
 show('intro');
 })();
