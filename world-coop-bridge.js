@@ -111,10 +111,24 @@ function showRemoteCursor(value){
 }
 const replayQueue=[];
 let processing=false;
+// A round-specific answer can only be consumed once. Two devices may tap it
+// before the first Firebase event arrives; ignore the duplicate on both.
+const consumedMathAnswers=new Set();
+function isMathAnswer(selector){
+ return current==="school-math.html"&&/^#(?:stormGate-\d+-\d+-[01]|escapeAnswer-\d+-\d+-\d+|krakenTentacle-\d+-\d+-\d+-[1-8])$/.test(selector);
+}
 function replayNext(){
  if(!replayQueue.length){processing=false;return;}
  processing=true;
- const task=replayQueue[0],el=elementFor(task.selector);
+ const task=replayQueue[0];
+ // Start the timeout when this action reaches the front, not when it was
+ // buffered. Reconnecting can replay dozens of animated rounds in order.
+ if(task.startedAt===undefined)task.startedAt=Date.now();
+ const singleUse=isMathAnswer(task.selector);
+ if(singleUse&&consumedMathAnswers.has(task.selector)){
+   replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;
+ }
+ const el=elementFor(task.selector);
  // Older reading-room histories contain a manual Next action. Auto-advance
  // already consumed that transition; acknowledge the obsolete click without waiting.
  if(current==="dino-school-reading.html"&&task.selector==="#caveNext"&&Number(document.getElementById("caveStage")?.dataset.readingBuild)>=9){
@@ -129,11 +143,11 @@ function replayNext(){
  if(el&&!el.matches(":disabled")&&el.getClientRects().length){
    replayQueue.shift();
    replaying=true;
-   try{el.click();send("actionApplied",{selector:task.selector});}
+   try{el.click();if(singleUse)consumedMathAnswers.add(task.selector);send("actionApplied",{selector:task.selector});}
    catch(e){send("actionMissing",{selector:task.selector});}
    finally{replaying=false;}
    setTimeout(replayNext,70);
- }else if(Date.now()-task.since>6500){
+ }else if(Date.now()-task.startedAt>(current==="school-math.html"||current==="school-reading.html"?30000:6500)){
    replayQueue.shift();send("actionMissing",{selector:task.selector});setTimeout(replayNext,10);
  }else setTimeout(replayNext,140);
 }
@@ -159,7 +173,7 @@ window.addEventListener("message",e=>{
   replaying=true;scrollTo(0,Math.max(0,Math.min(1,value.y))*(document.documentElement.scrollHeight-innerHeight));replaying=false;return;
  }
  if(type==="click"&&!isMaze&&typeof value?.selector==="string"){
-  replayQueue.push({selector:value.selector,since:Date.now()});
+  replayQueue.push({selector:value.selector});
   if(!processing)replayNext();
  }
 });
@@ -172,5 +186,6 @@ window.addEventListener("tivvig:request-click",e=>{
  if(current==="hades-charon.html"&&/^#charon-route-[0-7]-[0-5]$/.test(selector)){send("click",{selector});return;}
  if(current==="egypt-zoo-hippo.html"&&/^#hippoBubble[0-2]$/.test(selector)){send("click",{selector});return;}
 });
+window.dispatchEvent(new Event("tivvig:bridge-ready"));
 send("ready",{page:current,epoch:q.get("seed")});
 })();
