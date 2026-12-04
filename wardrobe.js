@@ -25,7 +25,7 @@
     {id:'hecate',name:'Наряд Гекаты с лирой',description:'Книга Орфея и Эвридики',src:'images/hecate-lyre-costume-layer.webp',available:'hecate'},
     {id:'egyptMoon',name:'Лунная принцесса Нила',description:'Награда за «Ночную тайну Нила»',src:'images/lada-egypt-moon-dress-layer.webp',available:'egyptMoon'},
     {id:'hippomath',name:'Наряд Бегематкатики',description:'Награда за семь вольеров зоопарка Нафири',src:'images/lada-hippomath-fitted.webp',available:'hippomath'},
-    {id:'shark',name:'Наряд акулы',description:'Награда за все три класса Дня акул',src:'images/lada-shark-high-collar.webp',available:'shark'}
+    {id:'shark',name:'Наряд акулы',description:'Награда за все три класса Дня акул',src:'images/lada-shark-earless.webp',available:'shark'}
   ];
   function get(key){try{return window.localStorage.getItem(key)}catch(e){return null}}
   function set(key,value){try{window.localStorage.setItem(key,value);return true}catch(e){return false}}
