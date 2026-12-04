@@ -128,6 +128,13 @@ function replayNext(){
  if(singleUse&&consumedMathAnswers.has(task.selector)){
    replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;
  }
+ // Mirror actions carry a scene revision: a second tap from the other device
+ // cannot reopen an earlier exercise or hold up the rest of the replay queue.
+ if(current==="school-mirror.html"){
+   const m=/^#mirror(?:Choice|Next|Menu|Prev)-(\d+)(?:-\d+)?$/.exec(task.selector);
+   const revision=Number(document.getElementById("mirrorScene")?.dataset.mirrorRevision);
+   if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
+ }
  const el=elementFor(task.selector);
  // Older reading-room histories contain a manual Next action. Auto-advance
  // already consumed that transition; acknowledge the obsolete click without waiting.
@@ -147,7 +154,7 @@ function replayNext(){
    catch(e){send("actionMissing",{selector:task.selector});}
    finally{replaying=false;}
    setTimeout(replayNext,70);
- }else if(Date.now()-task.startedAt>(current==="school-math.html"||current==="school-reading.html"?30000:6500)){
+ }else if(Date.now()-task.startedAt>(current==="school-math.html"||current==="school-reading.html"||current==="school-mirror.html"?30000:6500)){
    replayQueue.shift();send("actionMissing",{selector:task.selector});setTimeout(replayNext,10);
  }else setTimeout(replayNext,140);
 }
