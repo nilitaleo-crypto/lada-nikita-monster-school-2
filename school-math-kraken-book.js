@@ -27,6 +27,6 @@ img.addEventListener('error',()=>{img.hidden=true;fallback.hidden=false});img.ad
 $('krakenBookOpen').addEventListener('click',()=>{if(open||game.dataset.phase!=='won')return;open=true;index=0;game.hidden=true;book.hidden=false;scene.classList.add('bestiary-active');render()});
 prev.addEventListener('click',()=>{if(open&&index>0){index--;render()}});next.addEventListener('click',()=>{if(open&&index<pages.length-1){index++;render()}});
 close.addEventListener('click',()=>{if(!open||finaleOpen)return;open=false;book.hidden=true;game.hidden=false;scene.classList.remove('bestiary-active')});
-finaleButton.addEventListener('click',()=>{if(!open||finaleOpen||index!==pages.length-1||game.dataset.phase!=='won')return;finaleOpen=true;book.hidden=true;finale.hidden=false;scene.classList.remove('bestiary-active');scene.classList.add('finale-active')});
+finaleButton.addEventListener('click',()=>{if(!open||finaleOpen||index!==pages.length-1||game.dataset.phase!=='won')return;finaleOpen=true;book.hidden=true;finale.hidden=false;(()=>{const claim=()=>window.TivvigRegistry?.unlockReward('tivvig_reward_shark_school_math_v1');if(window.TivvigRegistry)claim();else window.addEventListener('tivvig:registry-ready',claim,{once:true})})();scene.classList.remove('bestiary-active');scene.classList.add('finale-active')});
 $('sharkFinaleBack').addEventListener('click',()=>{if(!finaleOpen)return;finaleOpen=false;finale.hidden=true;book.hidden=false;scene.classList.remove('finale-active');scene.classList.add('bestiary-active')});
 })();

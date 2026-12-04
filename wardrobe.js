@@ -14,6 +14,9 @@
     'tivvig_reward_merman_waterhouse_v1',
     'tivvig_reward_vampire_nosferatu_v1'
   ];
+  const SHARK='tivvig_outfit_shark_unlocked_v1';
+  const SHARK_CLASSES=["tivvig_reward_shark_school_math_v1","tivvig_reward_shark_school_writing_v1","tivvig_reward_shark_school_reading_v1"];
+  const fittedBases=new WeakMap();
   const CATALOG=[
     {id:'default',name:'Обычный наряд',description:'Платье с цветами',src:null,available:'always'},
     {id:'mermaid',name:'Наряд русалки',description:'Лес Майкла Джексона',src:'images/mermaid-outfit.webp',available:'mermaid'},
@@ -21,7 +24,8 @@
     {id:'monankaka',name:'Доспехи ночных крыльев',description:'Кузница Вулкана в Дубовом квартале',src:'images/monankaka-armor.svg',available:'monankaka'},
     {id:'hecate',name:'Наряд Гекаты с лирой',description:'Книга Орфея и Эвридики',src:'images/hecate-lyre-costume-layer.webp',available:'hecate'},
     {id:'egyptMoon',name:'Лунная принцесса Нила',description:'Награда за «Ночную тайну Нила»',src:'images/lada-egypt-moon-dress-layer.webp',available:'egyptMoon'},
-    {id:'hippomath',name:'Наряд Бегематкатики',description:'Награда за семь вольеров зоопарка Нафири',src:'images/lada-hippomath-fitted.webp',available:'hippomath'}
+    {id:'hippomath',name:'Наряд Бегематкатики',description:'Награда за семь вольеров зоопарка Нафири',src:'images/lada-hippomath-fitted.webp',available:'hippomath'},
+    {id:'shark',name:'Наряд акулы',description:'Награда за все три класса Дня акул',src:'images/lada-shark-fitted.webp',available:'shark'}
   ];
   function get(key){try{return window.localStorage.getItem(key)}catch(e){return null}}
   function set(key,value){try{window.localStorage.setItem(key,value);return true}catch(e){return false}}
@@ -38,7 +42,7 @@
     if(get(NILE_CASE)==='unlocked'){set(EGYPT_MOON,'unlocked');return true}
     return false;
   }
-  function unlocked(id){return id==='default'||(id==='mermaid'&&checkUnlock().unlocked)||['stars','monankaka','hecate','egyptMoon','hippomath'].includes(id)}
+  function unlocked(id){return (id==='shark'&&(get(SHARK)==='unlocked'||SHARK_CLASSES.every(k=>get(k)==='unlocked')))||id==='default'||(id==='mermaid'&&checkUnlock().unlocked)||['stars','monankaka','hecate','egyptMoon','hippomath'].includes(id)}
   function selected(){const id=get(SELECTED)||'default';return unlocked(id)?id:'default'}
   function select(id){
     if(!CATALOG.some(x=>x.id===id)||!unlocked(id))return false;
@@ -78,7 +82,9 @@
     }
     if(img)img.style.zIndex='3';
     // Some older scenes crop outfits below the chin; the hippo hood must remain visible.
-    img.style.clipPath=id==='hippomath'?'none':'';
+    img.style.clipPath=(id==='hippomath'||id==='shark')?'none':'';
+    const base=Array.from(container.querySelectorAll('img')).find(n=>n!==img&&n.getAttribute('src')?.split('?')[0].endsWith('/lada-cutout.webp'));
+    if(base){if(id==='shark'){if(!fittedBases.has(base))fittedBases.set(base,base.style.clipPath);base.style.clipPath='ellipse(13.5% 10% at 49.6% 17.2%)'}else if(fittedBases.has(base)){base.style.clipPath=fittedBases.get(base);fittedBases.delete(base)}}
     // The costume is transparent over the real Lada model. Never paste her hands
     // on top of the tunic: this makes them look as if they emerge from fabric.
     // Hecate's approved illustration has a transparent face aperture.

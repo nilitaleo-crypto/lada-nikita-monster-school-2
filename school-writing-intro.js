@@ -34,7 +34,7 @@ async function show(key){
  retry.hidden=true;load.hidden=false;status.textContent='Загружаем сцену…';scene.dataset.state='loading';scene.dataset.story=key;
  try{
   const url=await getArt(key,signal);if(id!==generation)return;
-  image.src=url;image.alt=assets[key].alt;shownUrl=url;image.hidden=false;load.hidden=true;scene.dataset.state='ready';
+  image.src=url;image.alt=assets[key].alt;shownUrl=url;image.hidden=false;load.hidden=true;scene.dataset.state='ready';if(key==='accept'||key==='reject'){(()=>{const claim=()=>window.TivvigRegistry?.unlockReward('tivvig_reward_shark_school_writing_v1');if(window.TivvigRegistry)claim();else window.addEventListener('tivvig:registry-ready',claim,{once:true})})();}
  }catch(error){if(id!==generation||signal.aborted)return;console.warn('Writing scene:',error);scene.dataset.state='error';status.textContent='Не удалось загрузить сцену.';retry.hidden=false;}
 }
 accept.addEventListener('click',()=>show('accept'));reject.addEventListener('click',()=>show('reject'));retry.addEventListener('click',()=>show(requested));

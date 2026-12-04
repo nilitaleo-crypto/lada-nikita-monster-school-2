@@ -101,7 +101,7 @@ let skipLegacyRoomSelectionSave=false;
 // state snapshot must not cancel the latest selection on either device.
 let pendingWardrobeOutfit=null;
 let outfitWriteInFlight=null;
-const outfits=['default','mermaid','stars','monankaka','hecate','egyptMoon','hippomath'];
+const outfits=['default','mermaid','stars','monankaka','hecate','egyptMoon','hippomath','shark'];
 function profileRef(path=''){
  return ref(db,'teacherProfiles/'+uid+'/lada'+(path?'/'+path:''));
 }
@@ -200,7 +200,7 @@ function pushSelected(value){
     const confirmed=snapshot.val();
     if(outfits.includes(confirmed))showOutfit(confirmed);
   }).catch(()=>{});
-  if(['stars','monankaka','hecate','egyptMoon'].includes(value)&&String(e?.code||e).includes('permission-denied')){
+  if(['stars','monankaka','hecate','egyptMoon','hippomath','shark'].includes(value)&&String(e?.code||e).includes('permission-denied')){
    saveInfo('⚠ Новый наряд надет в этом занятии, но для облачного сохранения нужны обновлённые правила Firebase.',true);
    report('⚠ Наряд выбран в занятии; для постоянного сохранения обнови правила Firebase.');
    return;
@@ -241,6 +241,7 @@ function applySharedRewards(values){
   if(values[key]!=='unlocked')continue;
   try{if(localStorage.getItem(key)!=='unlocked')localStorage.setItem(key,'unlocked')}catch(e){}
  }
+ if(registry.checkSharkSchool?.())pushReward('tivvig_outfit_shark_unlocked_v1');
  sendToFrame('inventory',{kind:'rewards'});
 }
 function showOutfit(value){
@@ -683,7 +684,7 @@ teacher.addEventListener("click",async()=>{
    await set(dbref(""),initialRoom);
   }catch(error){
    // Older deployed rules do not accept the "stars" outfit. Keep the lesson usable.
-   if(!['stars','monankaka','hecate','egyptMoon'].includes(initialRoom.state.selected)||!String(error?.code||error).includes('permission-denied'))throw error;
+   if(!['stars','monankaka','hecate','egyptMoon','hippomath','shark'].includes(initialRoom.state.selected)||!String(error?.code||error).includes('permission-denied'))throw error;
    initialRoom.state.selected='default';
    await set(dbref(""),initialRoom);
    skipLegacyRoomSelectionSave=true;
