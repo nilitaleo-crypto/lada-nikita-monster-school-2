@@ -13,12 +13,13 @@ function teacherGuard(e){return !(e.isTrusted&&online&&(student||!window.__tivvi
 function button(id,label,fn,cls='tool'){const b=document.createElement('button');b.type='button';b.id=id+'-'+revision;b.className=cls;b.textContent=label;if(student&&cls.startsWith('tool'))b.tabIndex=-1;b.addEventListener('click',e=>{if(cls.startsWith('tool')&&!teacherGuard(e))return;fn()});return b}
 function add(id,label,fn,cls){toolbar.append(button(id,label,fn,cls))}
 function stars(n,total){return '✦'.repeat(n)+'·'.repeat(Math.max(0,total-n))}
+function showVaroGallery(id,urls){const gallery=$(id),im=gallery.querySelector('img'),status=gallery.querySelector('.varo-status');gallery.hidden=false;if(im.dataset.requested)return;im.dataset.requested='1';let n=0;im.onload=()=>{status.textContent=''};im.onerror=()=>{if(++n<urls.length)im.src=urls[n];else{status.textContent='Картина не загрузилась. Открой её в каталоге.';delete im.dataset.requested}};status.textContent='Загружаем картину…';im.src=urls[n]}
 function render(){
- scene.dataset.mode=mode;scene.dataset.winner=winner;
+ scene.dataset.mode=mode;scene.dataset.winner=winner;const inGallery=mode==='gallery';$('readingVaro').hidden=!inGallery;if(inGallery)showVaroGallery('readingVaro',['https://remedios-varo-art-images.s3.amazonaws.com/239-vampiros-vegetarianos.jpg','https://i.pinimg.com/originals/bb/65/69/bb6569cd4847eb9320c8daaba1a09a0c.jpg']);
  const inClass=mode==='class',inSheet=mode==='sheet',inReward=mode==='reward',showTeam=mode==='final'&&teamEarned&&teamReady;$('teamArt').hidden=!showTeam;$('literacyScene').hidden=!inSheet;$('literacyReward').hidden=!inReward;for(const id of ['board','classArt','rivalArt','ladaRobe','ladaHead'])$(id).hidden=!inClass;
- $('rivalArm').hidden=!inClass||winner!=='rival';$('ladaArm').hidden=!inClass||winner!=='lada';$('prep').hidden=inClass||inSheet||inReward||showTeam;$('prepArt').hidden=inClass||inSheet||inReward||showTeam||!prepReady;$('prepTeacher').hidden=inClass||inSheet||inReward||showTeam||!prepReady;
+ $('rivalArm').hidden=!inClass||winner!=='rival';$('ladaArm').hidden=!inClass||winner!=='lada';$('prep').hidden=inClass||inSheet||inReward||showTeam||inGallery;$('prepArt').hidden=inClass||inSheet||inReward||showTeam||inGallery||!prepReady;$('prepTeacher').hidden=inClass||inSheet||inReward||showTeam||inGallery||!prepReady;
  toolbar.replaceChildren();$('prepChoices').replaceChildren();
- const ready=inClass?classReady:inSheet?sheetReady===sheetLesson:inReward?true:prepReady;
+ const ready=inClass?classReady:inSheet?sheetReady===sheetLesson:inReward||inGallery?true:prepReady;
  scene.dataset.state=ready?'ready':'loading';$('readingLoad').hidden=ready;
  if(!ready)return;
  if(inClass){
@@ -40,9 +41,11 @@ function render(){
   item.options.forEach((word,i)=>{const b=button('puhlisChoice-'+i,word,()=>choose(i),'choice');if(i===packChoice)b.dataset.result=packResult;if(packResult==='right')b.disabled=true;$('prepChoices').append(b)});
   if(packResult==='right')add('puhlisNext','Дальше →',advancePrep,'tool primary');
   add('puhlisSkip','Пропустить',finish,'tool subtle');
+ }else if(inGallery){
+  add('puhlisRestart','Ещё раз',restart,'tool primary');const a=document.createElement('a');a.className='tool';a.href='school-hall.html';a.textContent='В холл';if(student)a.tabIndex=-1;toolbar.append(a);
  }else{
   $('prepQuestion').textContent='Вместе в путешествие!';$('prepQuestion').className='prep-question final-text';$('prepMarks').textContent='✦ ✦ ✦';
-  add('puhlisRestart','Ещё раз',restart,'tool primary');
+  add('puhlisNext','Картина →',()=>{if(mode==='final'){mode='gallery';bump();render()}},'tool primary');add('puhlisRestart','Ещё раз',restart,'tool subtle');
   const a=document.createElement('a');a.className='tool';a.href='school-hall.html';a.textContent='В холл';if(student)a.tabIndex=-1;toolbar.append(a);
  }
 }
@@ -53,7 +56,7 @@ function choose(i){if(mode!=='prep'||packResult==='right'||!prepReady)return;pac
 function advancePrep(){if(mode!=='prep'||packResult!=='right')return;if(++packIndex>=packing.length){finish();return}packResult='';packChoice=-1;bump();render()}
 function finish(){if(mode!=='prep')return;teamEarned=sheetMask===7&&packDone===packing.length;mode='final';bump();render();if(teamEarned&&!teamReady)loadTeam()}
 function loadTeam(){const img=$('teamArt');img.onload=()=>{teamReady=img.naturalWidth===1672&&img.naturalHeight===941;if(teamReady&&mode==='final'&&teamEarned)render()};img.onerror=()=>{teamReady=false;img.hidden=true};img.src='images/magic-school/puhlis-team-final.webp?v=1';if(img.complete&&img.naturalWidth===1672&&img.naturalHeight===941){teamReady=true;if(mode==='final'&&teamEarned)render()}}
-function restart(){if(mode!=='final')return;sheetMask=0;teamEarned=false;mode='class';queue=initial.slice();index=0;score=0;winner='';missed=[];packIndex=0;packDone=0;packResult='';packChoice=-1;bump();render()}
+function restart(){if(mode!=='final'&&mode!=='gallery')return;sheetMask=0;teamEarned=false;mode='class';queue=initial.slice();index=0;score=0;winner='';missed=[];packIndex=0;packDone=0;packResult='';packChoice=-1;bump();render()}
 function beginSheets(i){if(!['class','sheet','reward'].includes(mode)||i<0||i>2)return;mode='sheet';sheetLesson=i;sheetTask=0;winner='';sheetState=freshSheet();bump();render();if(sheetReady!==i)loadSheet()}
 function returnReading(){if(mode!=='sheet')return;sheetMask=0;teamEarned=false;mode='class';winner='';queue=initial.slice();index=0;score=0;missed=[];bump();render()}
 function sheetMark(w){if(mode!=='sheet'||winner)return;winner=w;bump();render()}
