@@ -80,11 +80,11 @@ async function testOne(ctx,file,profile){
   }
   if(file==='school-reading.html'){
    await page.waitForFunction(()=>document.getElementById('readingScene')?.dataset.state==='ready',{},{timeout:25000});
-   assert(await page.locator('#rivalArm').isHidden());const first=await page.locator('#readingPrompt').textContent();
+   assert(await page.locator('#rivalArm').isHidden());assert(await page.locator('#ladaArm').isHidden());const first=await page.locator('#readingPrompt').textContent();
    await page.waitForTimeout(350);assert(await page.locator('#rivalArm').isHidden(),'Rival must not raise hand automatically');
-   await page.locator('#puhlisRival-0').click();assert(await page.locator('#rivalArm').isVisible());assert.equal(await page.locator('#readingPrompt').textContent(),first);
+   await page.locator('#puhlisRival-0').click();assert(await page.locator('#rivalArm').isVisible());assert(await page.locator('#ladaArm').isHidden());assert.equal(await page.locator('#readingPrompt').textContent(),first);
    await page.locator('#puhlisNext-1').click();assert(await page.locator('#rivalArm').isHidden());assert.notEqual(await page.locator('#readingPrompt').textContent(),first);
-   await page.locator('#puhlisLada-2').click();assert(await page.locator('#rivalArm').isHidden());await page.locator('#puhlisNext-3').click();
+   await page.locator('#puhlisLada-2').click();assert(await page.locator('#rivalArm').isHidden());assert(await page.locator('#ladaArm').isVisible());assert(await page.locator('#ladaArm').evaluate(i=>i.complete&&i.naturalWidth===127&&i.naturalHeight===493));await page.locator('#puhlisNext-3').click();assert(await page.locator('#ladaArm').isHidden());
    await page.locator('#puhlisSkip-4').click();await page.waitForFunction(()=>document.getElementById('readingScene')?.dataset.state==='ready'&&document.getElementById('readingScene')?.dataset.mode==='prep',{},{timeout:25000});
    await page.locator('#puhlisChoice-0-5').click();assert.equal(await page.locator('#puhlisChoice-0-6').getAttribute('data-result'),'wrong');
    await page.locator('#puhlisChoice-1-6').click();assert.equal(await page.locator('#puhlisChoice-1-7').getAttribute('data-result'),'right');

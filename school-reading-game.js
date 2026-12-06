@@ -16,7 +16,7 @@ function stars(n,total){return '✦'.repeat(n)+'·'.repeat(Math.max(0,total-n))}
 function render(){
  scene.dataset.mode=mode;scene.dataset.winner=winner;
  const inClass=mode==='class';for(const id of ['board','classArt','rivalArt','ladaRobe','ladaHead'])$(id).hidden=!inClass;
- $('rivalArm').hidden=!inClass||winner!=='rival';$('prep').hidden=inClass;$('prepArt').hidden=inClass||!prepReady;$('prepTeacher').hidden=inClass||!prepReady;
+ $('rivalArm').hidden=!inClass||winner!=='rival';$('ladaArm').hidden=!inClass||winner!=='lada';$('prep').hidden=inClass;$('prepArt').hidden=inClass||!prepReady;$('prepTeacher').hidden=inClass||!prepReady;
  toolbar.replaceChildren();$('prepChoices').replaceChildren();
  const ready=inClass?classReady:prepReady;
  scene.dataset.state=ready?'ready':'loading';$('readingLoad').hidden=ready;
@@ -50,7 +50,7 @@ async function setImage(id,bytes,w,h){const img=$(id),url=URL.createObjectURL(ne
 async function loadClass(){if(busy)return;busy=true;$('readingRetry').hidden=true;$('readingStatus').textContent='Загружаем класс…';try{
  const bytes=await getParts('images/magic-school/reading-v2/',0,14,14,69490);
  if(bytes.length!==2133874||!globalThis.crypto?.subtle)throw Error('Invalid classroom bundle');const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');if(digest!=='ba07baffacb4d62c30c5099a88423e25b295899750fcfa8766bc070d3293ff30')throw Error('Class checksum');
- let offset=0;await Promise.all(assets.map(([id,n,w,h])=>{const slice=bytes.subarray(offset,offset+n);offset+=n;return setImage(id,slice,w,h)}));classReady=true;render();
+ let offset=0;await Promise.all(assets.map(([id,n,w,h])=>{const slice=bytes.subarray(offset,offset+n);offset+=n;return setImage(id,slice,w,h)}));const ladaArm=$('ladaArm');ladaArm.src=$('rivalArm').src;await ladaArm.decode();classReady=true;render();
  }catch(e){console.warn('Puhlis class',e);$('readingStatus').textContent='Не удалось загрузить класс.';$('readingRetry').hidden=false}finally{busy=false}}
 async function loadPrep(){if(busy||prepReady)return;busy=true;$('readingRetry').hidden=true;$('readingStatus').textContent='Готовимся к путешествию…';try{
  const prefix='images/magic-school/hall-v2/';const [hall,teacher]=await Promise.all([getParts(prefix,0,14,25,117100),getParts(prefix,22,25,25,117100)]);
