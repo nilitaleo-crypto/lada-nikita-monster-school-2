@@ -88,7 +88,7 @@ async function testOne(ctx,file,profile){
    await page.locator('#puhlisSkip-4').click();await page.waitForFunction(()=>document.getElementById('readingScene')?.dataset.state==='ready'&&document.getElementById('readingScene')?.dataset.mode==='prep',{},{timeout:25000});
    await page.locator('#puhlisChoice-0-5').click();assert.equal(await page.locator('#puhlisChoice-0-6').getAttribute('data-result'),'wrong');
    await page.locator('#puhlisChoice-1-6').click();assert.equal(await page.locator('#puhlisChoice-1-7').getAttribute('data-result'),'right');
-   await page.locator('#puhlisNext-7').click();await page.locator('#puhlisSkip-8').click();assert.equal(await page.locator('#readingScene').getAttribute('data-mode'),'final');
+   await page.locator('#puhlisNext-7').click();await page.locator('#puhlisSkip-8').click();assert.equal(await page.locator('#readingScene').getAttribute('data-mode'),'final');assert(await page.locator('#teamArt').isHidden(),'Skipping must not unlock team reward');
    await page.locator('#puhlisRestart-9').click();assert.equal(await page.locator('#readingPrompt').textContent(),first);
    await page.locator('#puhlisSheets-10').click();await page.waitForFunction(()=>document.getElementById('readingScene')?.dataset.mode==='sheet'&&document.getElementById('readingScene')?.dataset.state==='ready',{},{timeout:25000});
    assert.equal(await page.locator('#literacyOverlay').getAttribute('data-lesson'),'1');assert(await page.locator('#literacyArt').evaluate(i=>i.complete&&i.naturalWidth===1448));
@@ -109,6 +109,13 @@ async function testOne(ctx,file,profile){
      await page.locator('#teacherTools button[id^="puhlisSheetNext-"]').click();
    }
    await page.waitForFunction(()=>document.getElementById('readingScene')?.dataset.mode==='prep'&&document.getElementById('readingScene')?.dataset.state==='ready',{},{timeout:25000});
+   for(const answer of [1,0,2,0]){
+     await page.locator('#prepChoices button[id^="puhlisChoice-'+answer+'-"]').click();
+     await page.locator('#teacherTools button[id^="puhlisNext-"]').click();
+   }
+   await page.waitForFunction(()=>{const a=document.getElementById('teamArt');return document.getElementById('readingScene')?.dataset.mode==='final'&&a&&!a.hidden&&a.naturalWidth===1672&&a.naturalHeight===941},{},{timeout:25000});
+   assert(await page.locator('#teamArt').isVisible());assert(await page.locator('#prep').isHidden());assert(await page.locator('#prepTeacher').isHidden());
+   await page.locator('#teacherTools button[id^="puhlisRestart-"]').click();assert(await page.locator('#teamArt').isHidden());
   }
   await page.waitForTimeout(160);
   const state=await page.evaluate(()=>{

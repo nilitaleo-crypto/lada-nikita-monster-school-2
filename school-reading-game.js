@@ -7,7 +7,7 @@ const initial=[['МА','syllable'],['СО','syllable'],['ЛУ','syllable'],['Р�
 const packing=[{q:'Чем будем писать?',options:['КЛЮЧ','ПЕ-РО','КНИ-ГА'],answer:1},{q:'Что будем читать?',options:['КНИ-ГА','СУМ-КА','ЧА-ША'],answer:0},{q:'Чем откроем дверь?',options:['ПЕ-РО','ФО-НАРЬ','КЛЮЧ'],answer:2},{q:'Что осветит путь?',options:['ФО-НАРЬ','КНИ-ГА','КО-ЛЬЦО'],answer:0}];
 const assets=[['classArt',1863446,1672,941],['rivalArt',132284,365,358],['rivalArm',45378,127,493],['ladaRobe',92766,471,183]];
 const sheetNav=[$('sheetHome'),$('sheetSound'),$('sheetNext')];const chunk=147456,urls=[];let sheetLesson=0,sheetTask=0,sheetReady=-1,sheetToken=0,sheetState=freshSheet();function freshSheet(){return {pick:'',pairs:[],found:[],bad:''}}
-let revision=0,mode='class',queue=initial.slice(),index=0,score=0,winner='',missed=[],packIndex=0,packDone=0,packResult='',packChoice=-1,classReady=false,prepReady=false,busy=false;
+let sheetMask=0,teamEarned=false,teamReady=false;let revision=0,mode='class',queue=initial.slice(),index=0,score=0,winner='',missed=[],packIndex=0,packDone=0,packResult='',packChoice=-1,classReady=false,prepReady=false,busy=false;
 function bump(){scene.dataset.readingRevision=String(++revision)}
 function teacherGuard(e){return !(e.isTrusted&&online&&(student||!window.__tivvigWorldBridgeStarted))}
 function button(id,label,fn,cls='tool'){const b=document.createElement('button');b.type='button';b.id=id+'-'+revision;b.className=cls;b.textContent=label;if(student&&cls.startsWith('tool'))b.tabIndex=-1;b.addEventListener('click',e=>{if(cls.startsWith('tool')&&!teacherGuard(e))return;fn()});return b}
@@ -15,8 +15,8 @@ function add(id,label,fn,cls){toolbar.append(button(id,label,fn,cls))}
 function stars(n,total){return '✦'.repeat(n)+'·'.repeat(Math.max(0,total-n))}
 function render(){
  scene.dataset.mode=mode;scene.dataset.winner=winner;
- const inClass=mode==='class',inSheet=mode==='sheet',inReward=mode==='reward';$('literacyScene').hidden=!inSheet;$('literacyReward').hidden=!inReward;for(const id of ['board','classArt','rivalArt','ladaRobe','ladaHead'])$(id).hidden=!inClass;
- $('rivalArm').hidden=!inClass||winner!=='rival';$('ladaArm').hidden=!inClass||winner!=='lada';$('prep').hidden=inClass||inSheet||inReward;$('prepArt').hidden=inClass||inSheet||inReward||!prepReady;$('prepTeacher').hidden=inClass||inSheet||inReward||!prepReady;
+ const inClass=mode==='class',inSheet=mode==='sheet',inReward=mode==='reward',showTeam=mode==='final'&&teamEarned&&teamReady;$('teamArt').hidden=!showTeam;$('literacyScene').hidden=!inSheet;$('literacyReward').hidden=!inReward;for(const id of ['board','classArt','rivalArt','ladaRobe','ladaHead'])$(id).hidden=!inClass;
+ $('rivalArm').hidden=!inClass||winner!=='rival';$('ladaArm').hidden=!inClass||winner!=='lada';$('prep').hidden=inClass||inSheet||inReward||showTeam;$('prepArt').hidden=inClass||inSheet||inReward||showTeam||!prepReady;$('prepTeacher').hidden=inClass||inSheet||inReward||showTeam||!prepReady;
  toolbar.replaceChildren();$('prepChoices').replaceChildren();
  const ready=inClass?classReady:inSheet?sheetReady===sheetLesson:inReward?true:prepReady;
  scene.dataset.state=ready?'ready':'loading';$('readingLoad').hidden=ready;
@@ -51,15 +51,16 @@ function advance(){if(mode!=='class'||!winner)return;winner='';index++;if(index>
 function beginPrep(){if(mode!=='class'&&mode!=='sheet'&&mode!=='reward')return;mode='prep';winner='';packIndex=0;packDone=0;packResult='';packChoice=-1;bump();render();if(!prepReady)loadPrep()}
 function choose(i){if(mode!=='prep'||packResult==='right'||!prepReady)return;packChoice=i;packResult=i===packing[packIndex].answer?'right':'wrong';if(packResult==='right')packDone++;bump();render()}
 function advancePrep(){if(mode!=='prep'||packResult!=='right')return;if(++packIndex>=packing.length){finish();return}packResult='';packChoice=-1;bump();render()}
-function finish(){if(mode!=='prep')return;mode='final';bump();render()}
-function restart(){if(mode!=='final')return;mode='class';queue=initial.slice();index=0;score=0;winner='';missed=[];packIndex=0;packDone=0;packResult='';packChoice=-1;bump();render()}
+function finish(){if(mode!=='prep')return;teamEarned=sheetMask===7&&packDone===packing.length;mode='final';bump();render();if(teamEarned&&!teamReady)loadTeam()}
+function loadTeam(){const img=$('teamArt');img.onload=()=>{teamReady=img.naturalWidth===1672&&img.naturalHeight===941;if(teamReady&&mode==='final'&&teamEarned)render()};img.onerror=()=>{teamReady=false;img.hidden=true};img.src='images/magic-school/puhlis-team-final.webp?v=1';if(img.complete&&img.naturalWidth===1672&&img.naturalHeight===941){teamReady=true;if(mode==='final'&&teamEarned)render()}}
+function restart(){if(mode!=='final')return;sheetMask=0;teamEarned=false;mode='class';queue=initial.slice();index=0;score=0;winner='';missed=[];packIndex=0;packDone=0;packResult='';packChoice=-1;bump();render()}
 function beginSheets(i){if(!['class','sheet','reward'].includes(mode)||i<0||i>2)return;mode='sheet';sheetLesson=i;sheetTask=0;winner='';sheetState=freshSheet();bump();render();if(sheetReady!==i)loadSheet()}
-function returnReading(){if(mode!=='sheet')return;mode='class';winner='';queue=initial.slice();index=0;score=0;missed=[];bump();render()}
+function returnReading(){if(mode!=='sheet')return;sheetMask=0;teamEarned=false;mode='class';winner='';queue=initial.slice();index=0;score=0;missed=[];bump();render()}
 function sheetMark(w){if(mode!=='sheet'||winner)return;winner=w;bump();render()}
 function advanceSheet(){if(mode!=='sheet'||sheetReady!==sheetLesson)return;const list=window.PuhlisLiteracy.lessons[sheetLesson].tasks;if(sheetTask+1>=list.length){showReward();return}sheetTask++;winner='';sheetState=freshSheet();bump();render()}
 function showReward(){
  if(mode!=='sheet')return;
- mode='reward';winner='';const img=$('rewardArt'),status=$('rewardStatus'),lesson=sheetLesson;
+ mode='reward';sheetMask|=1<<sheetLesson;winner='';const img=$('rewardArt'),status=$('rewardStatus'),lesson=sheetLesson;
  const titles=['Лада и одноклассница отражают нападение тролля','Лада и одноклассница сражаются с тёмными магами','Лада и одноклассница защищают школу от драконов'];
  $('literacyReward').dataset.lesson=String(lesson+1);img.alt=titles[lesson];img.hidden=true;status.hidden=false;status.textContent='';img.onload=()=>{if(mode==='reward'&&sheetLesson===lesson){img.hidden=false;status.hidden=true}};img.onerror=()=>{if(mode==='reward'&&sheetLesson===lesson){status.textContent='Картина недоступна. Можно продолжить.';status.hidden=false}};
  img.src='images/magic-school/literacy-reward-'+(lesson+1)+'.webp?v=2';
