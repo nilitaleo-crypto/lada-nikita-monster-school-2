@@ -62,7 +62,7 @@ function showReward(){
  mode='reward';winner='';const img=$('rewardArt'),status=$('rewardStatus'),lesson=sheetLesson;
  const titles=['Лада и одноклассница отражают нападение тролля','Лада и одноклассница сражаются с тёмными магами','Лада и одноклассница защищают школу от драконов'];
  $('literacyReward').dataset.lesson=String(lesson+1);img.alt=titles[lesson];img.hidden=true;status.hidden=false;status.textContent='';img.onload=()=>{if(mode==='reward'&&sheetLesson===lesson){img.hidden=false;status.hidden=true}};img.onerror=()=>{if(mode==='reward'&&sheetLesson===lesson){status.textContent='Картина недоступна. Можно продолжить.';status.hidden=false}};
- img.src='images/magic-school/literacy-reward-'+(lesson+1)+'.webp?v='+(lesson===0?2:1);
+ img.src='images/magic-school/literacy-reward-'+(lesson+1)+'.webp?v=2';
  bump();render();
  if(img.complete&&img.naturalWidth>0){img.hidden=false;status.hidden=true}
 }

@@ -105,7 +105,7 @@ async function testOne(ctx,file,profile){
      }
      await page.waitForFunction(n=>document.getElementById('readingScene')?.dataset.mode==='reward'&&document.getElementById('literacyReward')?.dataset.lesson===String(n)&&!document.getElementById('rewardArt').hidden&&document.getElementById('rewardArt').naturalWidth===1672,lesson,{timeout:25000});
      assert(await page.locator('#literacyScene').isHidden());assert(await page.locator('#rewardArt').isVisible());
-     if(lesson===1){assert.equal(await page.locator('#rewardArt').evaluate(i=>i.naturalHeight),941,'First reward must be full 16:9 art');assert((await page.locator('#rewardArt').getAttribute('src')).endsWith('literacy-reward-1.webp?v=2'));}
+     assert.equal(await page.locator('#rewardArt').evaluate(i=>i.naturalHeight),941,'Every reward must be full 16:9 art');assert((await page.locator('#rewardArt').getAttribute('src')).endsWith('literacy-reward-'+lesson+'.webp?v=2'));
      await page.locator('#teacherTools button[id^="puhlisSheetNext-"]').click();
    }
    await page.waitForFunction(()=>document.getElementById('readingScene')?.dataset.mode==='prep'&&document.getElementById('readingScene')?.dataset.state==='ready',{},{timeout:25000});
