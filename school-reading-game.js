@@ -31,7 +31,7 @@ function render(){
   scene.dataset.deck=deck;
   const hint=$('boardInstruction'),art=$('boardPicture');
   hint.textContent=instruction;hint.hidden=!instruction;
-  art.hidden=!picture||!icons[picture];art.innerHTML=art.hidden?'':icons[picture];
+  const hasPicture=Boolean(picture&&icons[picture]);art.toggleAttribute('hidden',!hasPicture);art.innerHTML=hasPicture?icons[picture]:'';
   $('readingPrompt').textContent=word;$('readingPrompt').className='prompt '+kind+(picture?' illustrated':'');
   if(!student&&answer)toolbar.setAttribute('data-answer',answer);else toolbar.removeAttribute('data-answer');
   $('classMarks').textContent=stars(Math.min(score,7),7);$('classMarks').setAttribute('aria-label','Лада ответила первой '+score+' раз');
