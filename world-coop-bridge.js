@@ -63,7 +63,7 @@ document.addEventListener("click",e=>{
  if(isMaze)return;
  const target=e.target.closest(gameClickTargets);
  if(!target || target.matches("button[disabled]"))return;
- if(current==="school-reading.html"&&role!=="teacher"&&target.closest("#teacherTools")){e.preventDefault();e.stopImmediatePropagation();return;}
+ if(current==="school-reading.html"&&role!=="teacher"&&(target.closest("#teacherTools")||target.matches('.sheet-home,.sheet-next'))){e.preventDefault();e.stopImmediatePropagation();return;}
  // iPad WebAudio must be unlocked by a real local gesture, not a Firebase replay.
  // The sound-check button is strictly LOCAL on each iPad/iPhone/computer.
   if(target.matches('[data-tivvig-local-audio],[data-tivvig-local-hold]'))return;
@@ -137,7 +137,7 @@ function replayNext(){
    if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
  }
  if(current==="school-reading.html"){
-   const m=/^#puhlis(?:Lada|Rival|Next|Skip|Restart|Choice-\d+)-(\d+)$/.exec(task.selector);
+   const m=/^#puhlis(?:Lada|Rival|Next|Skip|Restart|Choice-\d+|Sheets|Sheet(?:Lada|Rival|Next|Prev|Jump|Skip|Home|Advance|Sound|Pick-\d+))-(\d+)$/.exec(task.selector);
    const revision=Number(document.getElementById("readingScene")?.dataset.readingRevision);
    if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
  }
