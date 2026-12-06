@@ -71,7 +71,7 @@ const count=events.length;
 assert.equal(api.select('default'),true);
 assert.equal(events.length,count,'Repeated default selection is not rebroadcast');
 assert.equal(writes,2,'Only actual outfit changes persist');
-assert.equal(api.unlocked('shark'),false,'Shark costume remains locked until all three classes');
+assert.equal(api.unlocked('shark'),true,'Archived shark outfit remains available');
 for(const cls of ['math','writing','reading'])store.set('tivvig_reward_shark_school_'+cls+'_v1','unlocked');
 assert.equal(api.select('shark'),true);api.equip(container);
 assert.equal(layer.getAttribute('src'),'images/lada-shark-earless.webp');

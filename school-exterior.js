@@ -2,14 +2,14 @@
 (()=>{
 'use strict';
 const scene=document.getElementById('schoolScene'),image=document.getElementById('schoolArt'),status=document.getElementById('schoolStatus'),load=document.getElementById('schoolLoad'),retry=document.getElementById('schoolRetry');
-const prefix='images/magic-school/exterior/',count=12,size=2696910,sha='88c8ed43439ba330a97509f24bac8c406209a10855d3de45758757fda63ec4e6';
+const prefix='images/magic-school/exterior-v2/',count=15,size=2065310,sha='804ac69c977a73a2b834b0d5704359d517024444cbeda534d82795040a52099d';
 let busy=false,url=null;
 async function part(i){
  const path=prefix+'part-'+String(i).padStart(2,'0')+'.bin?v=1';
  const response=await fetch(path);
  if(!response.ok)throw Error('Part '+i+': '+response.status);
  const bytes=await response.arrayBuffer();
- if(bytes.byteLength!==(i===11?221910:225000))throw Error('Part length '+i);
+ if(bytes.byteLength!==(i===14?926:147456))throw Error('Part length '+i);
  return new Uint8Array(bytes);
 }
 async function show(){
@@ -18,7 +18,7 @@ async function show(){
   const result=new Uint8Array(size);
   for(let start=0;start<count;start+=4){
    const group=await Promise.all(Array.from({length:Math.min(4,count-start)},(_,i)=>part(start+i)));
-   group.forEach((bytes,i)=>result.set(bytes,(start+i)*225000));
+   group.forEach((bytes,i)=>result.set(bytes,(start+i)*147456));
   }
   if(!crypto.subtle)throw Error('Secure context required');
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',result)),x=>x.toString(16).padStart(2,'0')).join('');

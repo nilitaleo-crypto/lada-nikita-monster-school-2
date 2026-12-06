@@ -87,7 +87,7 @@ main{display:flex;flex-direction:column;align-items:center;justify-content:cente
 <div id="lose" class="panel" role="dialog" aria-modal="true" aria-labelledby="loseTitle" hidden><div class="card"><h2 id="loseTitle">Вампир догнал Ладу!</h2><p>Попробуем убежать ещё раз?</p><div class="actions"><button class="action" id="retry" type="button">↻ Начать заново</button><a class="action secondary" href="michael-jackson-merman.html">← К русалу</a></div></div></div>
 <div id="win" class="panel" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden><div class="card"><h2 id="winTitle">✦ Вампир исцелён! ✦</h2><div class="hug" aria-label="Лада обнимает исцелённого вампира"><img class="healed" src="images/vampire-3.svg" alt="Исцелённый добрый вампир" draggable="false"><img class="little" src="images/lada-vampire.svg" alt="Настоящая фотография улыбающейся Лады с клыками" draggable="false"><div class="embrace" aria-hidden="true"></div></div><p>Лада нашла волшебный кристалл и вылечила вампира.</p><div class="actions"><button type="button" id="openPrize" class="action">✦ Награда</button><button type="button" id="replayWin" class="action secondary">↻ Ещё раз</button></div></div></div>
 <div id="prize" class="panel" role="dialog" aria-modal="true" aria-labelledby="prizeTitle" hidden><div class="card"><h2 id="prizeTitle">Награда — Носферату</h2><img class="reward-img" src="images/nosferatu.svg" alt="Оригинальный чёрно-белый кадр из фильма Носферату, 1922: граф Орлок на корабле"><p>«Носферату. Симфония ужаса», Ф. В. Мурнау, 1922</p><div class="actions"><a class="action" href="wardrobe.html" id="outfitRewardLink" hidden>♛ Открыть новый наряд</a><button type="button" id="replayPrize" class="action secondary">↻ Ещё раз</button><a class="action secondary" href="index.html">Карта</a></div></div></div>
-<script src="wardrobe.js?v=18"></script>
+<script src="wardrobe.js?v=19"></script>
 <script>
 (()=>{'use strict';
 const P=[{x:9,y:82},{x:18,y:82},{x:27,y:78},{x:36,y:73},{x:45,y:69},{x:55,y:64},{x:65,y:59},{x:75,y:53},{x:84,y:47},{x:91,y:39}];
@@ -123,7 +123,7 @@ function reset(){el('outfitRewardLink').hidden=true;el('winTitle').textContent='
 el('reset').addEventListener('click',reset);el('retry').addEventListener('click',reset);el('replayWin').addEventListener('click',reset);el('replayPrize').addEventListener('click',reset);el('openPrize').addEventListener('click',()=>{el('win').hidden=true;show('prize')});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('prize').hidden){el('prize').hidden=true;show('win')}});reset();
 })();
 </script>
-<script src="game-registry.js?v=11" defer></script>
+<script src="game-registry.js?v=12" defer></script>
 <script src="world-coop-bridge.js?v=12" defer></script>
 <script src="lada-avatar.js?v=4" defer></script>
 </body></html>

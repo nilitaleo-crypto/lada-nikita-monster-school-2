@@ -25,7 +25,7 @@
     {id:'hecate',name:'Наряд Гекаты с лирой',description:'Книга Орфея и Эвридики',src:'images/hecate-lyre-costume-layer.webp',available:'hecate'},
     {id:'egyptMoon',name:'Лунная принцесса Нила',description:'Награда за «Ночную тайну Нила»',src:'images/lada-egypt-moon-dress-layer.webp',available:'egyptMoon'},
     {id:'hippomath',name:'Наряд Бегематкатики',description:'Награда за семь вольеров зоопарка Нафири',src:'images/lada-hippomath-fitted.webp',available:'hippomath'},
-    {id:'shark',name:'Наряд акулы',description:'Награда за все три класса Дня акул',src:'images/lada-shark-earless.webp',available:'shark'}
+    {id:'shark',name:'Наряд акулы',description:'Память об акульей школе',src:'images/lada-shark-earless.webp',available:'always'}
   ];
   function get(key){try{return window.localStorage.getItem(key)}catch(e){return null}}
   function set(key,value){try{window.localStorage.setItem(key,value);return true}catch(e){return false}}
@@ -42,7 +42,7 @@
     if(get(NILE_CASE)==='unlocked'){set(EGYPT_MOON,'unlocked');return true}
     return false;
   }
-  function unlocked(id){return (id==='shark'&&(get(SHARK)==='unlocked'||SHARK_CLASSES.every(k=>get(k)==='unlocked')))||id==='default'||(id==='mermaid'&&checkUnlock().unlocked)||['stars','monankaka','hecate','egyptMoon','hippomath'].includes(id)}
+  function unlocked(id){return id==='shark'||id==='default'||(id==='mermaid'&&checkUnlock().unlocked)||['stars','monankaka','hecate','egyptMoon','hippomath'].includes(id)}
   function selected(){const id=get(SELECTED)||'default';return unlocked(id)?id:'default'}
   function select(id){
     if(!CATALOG.some(x=>x.id===id)||!unlocked(id))return false;
