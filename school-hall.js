@@ -14,6 +14,6 @@ if(!globalThis.crypto?.subtle)throw Error('Secure context required');const diges
 let offset=0;const decodes=assets.map(([id,n,w,h])=>{const image=document.getElementById(id);const url=URL.createObjectURL(new Blob([bytes.subarray(offset,offset+n)],{type:'image/webp'}));offset+=n;urls.push(url);return new Promise((resolve,reject)=>{image.onload=()=>{image.onload=image.onerror=null;if(image.naturalWidth!==w||image.naturalHeight!==h)reject(Error(id+' dimensions'));else resolve()};image.onerror=()=>reject(Error(id+' decode failed'));image.src=url})});
 await Promise.all(decodes);document.getElementById('schoolArt').hidden=false;load.hidden=true;scene.dataset.state='ready';
 }catch(error){console.warn('Magic hall:',error);scene.dataset.state='error';status.textContent='Не удалось загрузить холл.';retry.hidden=false;clear()}finally{busy=false}}
-teachers.forEach(button=>button.addEventListener('click',()=>{const on=button.getAttribute('aria-pressed')!=='true';teachers.forEach(b=>b.setAttribute('aria-pressed',String(b===button&&on)))}));
+teachers.filter(button=>button.tagName==='BUTTON').forEach(button=>button.addEventListener('click',()=>{const on=button.getAttribute('aria-pressed')!=='true';teachers.filter(b=>b.tagName==='BUTTON').forEach(b=>b.setAttribute('aria-pressed',String(b===button&&on)))}));
 retry.addEventListener('click',show);window.addEventListener('pagehide',e=>{if(!e.persisted)clear()});show();
 })();

@@ -6,7 +6,7 @@ import {spawn} from 'node:child_process';
 import {chromium,webkit} from 'playwright';
 
 const ROOT=process.cwd(), PORT=19147, BASE='http://127.0.0.1:'+PORT+'/';
-const archivedRoutes=new Set(['school-math.html','school-writing.html','school-reading.html']);
+const archivedRoutes=new Set(['school-math.html','school-writing.html']);
 const pages=fs.readdirSync(ROOT).filter(f=>f.endsWith('.html')&&!archivedRoutes.has(f)).sort();
 const sources=fs.readdirSync(ROOT).filter(f=>/\.(html|css|js)$/.test(f));
 const failures=[], results=[];
@@ -25,6 +25,9 @@ function staticAudit(){
  const hallBytes=Buffer.concat(Array.from({length:26},(_,i)=>fs.readFileSync('images/magic-school/hall-v2/part-'+String(i).padStart(2,'0')+'.bin')));
  assert.equal(hallBytes.length,3803500,'Hall asset bundle size');
  assert.equal(createHash('sha256').update(hallBytes).digest('hex'),'aca4a9c5d1d61dc0c40eb92777e1b5e6e3c679df041bd8df981097e4cfa7564f','Hall bundle exact checksum');
+ const readingBytes=Buffer.concat(Array.from({length:15},(_,i)=>fs.readFileSync('images/magic-school/reading-v2/part-'+String(i).padStart(2,'0')+'.bin')));
+ assert.equal(readingBytes.length,2133874,'Reading bundle size');
+ assert.equal(createHash('sha256').update(readingBytes).digest('hex'),'ba07baffacb4d62c30c5099a88423e25b295899750fcfa8766bc070d3293ff30','Reading bundle checksum');
  for(const name of sources){
   const source=fs.readFileSync(name,'utf8'),refs=[];
   if(name.endsWith('.html'))
@@ -70,9 +73,23 @@ async function testOne(ctx,file,profile){
    for(const [id,w,h] of [['schoolArt',1672,941],['katyaArt',494,987],['wednesdayArt',460,984],['puhlisArt',562,864]]){
     assert.deepEqual(await page.locator('#'+id).evaluate(i=>[i.naturalWidth,i.naturalHeight]),[w,h]);
    }
-   for(const id of ['hallKatya','hallWednesday','hallPuhlis']){const b=page.locator('#'+id);const box=await b.boundingBox();assert(box&&box.width>=44&&box.height>=44);await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true');}
+   for(const id of ['hallKatya','hallWednesday']){const b=page.locator('#'+id);const box=await b.boundingBox();assert(box&&box.width>=44&&box.height>=44);await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true');}
    assert.equal(await page.locator('.teacher[aria-pressed=true]').count(),1);
-   assert.equal(await page.locator('a[href="school-math.html"],a[href="school-reading.html"],a[href="school-writing.html"]').count(),0);
+   assert.equal(await page.locator('#hallPuhlis').getAttribute('href'),'school-reading.html');
+   assert.equal(await page.locator('a[href="school-math.html"],a[href="school-writing.html"]').count(),0);
+  }
+  if(file==='school-reading.html'){
+   await page.waitForFunction(()=>document.getElementById('readingScene')?.dataset.state==='ready',{},{timeout:25000});
+   assert(await page.locator('#rivalArm').isHidden());const first=await page.locator('#readingPrompt').textContent();
+   await page.waitForTimeout(350);assert(await page.locator('#rivalArm').isHidden(),'Rival must not raise hand automatically');
+   await page.locator('#puhlisRival-0').click();assert(await page.locator('#rivalArm').isVisible());assert.equal(await page.locator('#readingPrompt').textContent(),first);
+   await page.locator('#puhlisNext-1').click();assert(await page.locator('#rivalArm').isHidden());assert.notEqual(await page.locator('#readingPrompt').textContent(),first);
+   await page.locator('#puhlisLada-2').click();assert(await page.locator('#rivalArm').isHidden());await page.locator('#puhlisNext-3').click();
+   await page.locator('#puhlisSkip-4').click();await page.waitForFunction(()=>document.getElementById('readingScene')?.dataset.state==='ready'&&document.getElementById('readingScene')?.dataset.mode==='prep',{},{timeout:25000});
+   await page.locator('#puhlisChoice-0-5').click();assert.equal(await page.locator('#puhlisChoice-0-6').getAttribute('data-result'),'wrong');
+   await page.locator('#puhlisChoice-1-6').click();assert.equal(await page.locator('#puhlisChoice-1-7').getAttribute('data-result'),'right');
+   await page.locator('#puhlisNext-7').click();await page.locator('#puhlisSkip-8').click();assert.equal(await page.locator('#readingScene').getAttribute('data-mode'),'final');
+   await page.locator('#puhlisRestart-9').click();assert.equal(await page.locator('#readingPrompt').textContent(),first);
   }
   await page.waitForTimeout(160);
   const state=await page.evaluate(()=>{
@@ -104,7 +121,7 @@ try{
   try{
    await batch(browser,name+' desktop',{viewport:{width:1280,height:800}});
    await batch(browser,name+' tablet',{viewport:{width:1024,height:768},hasTouch:true,isMobile:true});
-   const key=['index.html','coop.html','wardrobe.html','ladaburg.html','magic-school.html','school-hall.html','school-mirror.html','michael-jackson-jungle.html','michael-jackson-merman.html','michael-jackson-vampire.html'];
+   const key=['index.html','coop.html','wardrobe.html','ladaburg.html','magic-school.html','school-hall.html','school-mirror.html','school-reading.html','michael-jackson-jungle.html','michael-jackson-merman.html','michael-jackson-vampire.html'];
    await batch(browser,name+' phone',{viewport:{width:390,height:844},hasTouch:true,isMobile:true},key);
   }finally{await browser.close()}
  }

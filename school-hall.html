@@ -10,8 +10,8 @@
 <div class="load" id="schoolLoad" role="status"><span id="schoolStatus">Загружаем холл…</span> <button class="retry" id="schoolRetry" data-tivvig-local-audio type="button" hidden>Повторить</button></div>
 <button type="button" id="hallKatya" class="teacher" aria-label="МатематиКатя — математика и английский" aria-pressed="false" style="--x:25%;--bottom:9%;--h:71%;--ratio:494/987"><img id="katyaArt" alt="" draggable="false"></button>
 <button type="button" id="hallWednesday" class="teacher" aria-label="Злая Венсдей — письмо" aria-pressed="false" style="--x:52%;--bottom:8%;--h:73%;--ratio:460/984"><img id="wednesdayArt" alt="" draggable="false"></button>
-<button type="button" id="hallPuhlis" class="teacher" aria-label="Миссис Пухлис — чтение" aria-pressed="false" style="--x:78%;--bottom:9%;--h:63%;--ratio:562/864"><img id="puhlisArt" alt="" draggable="false"></button>
+<a href="school-reading.html" id="hallPuhlis" class="teacher" aria-label="Миссис Пухлис — чтение" style="--x:78%;--bottom:9%;--h:63%;--ratio:562/864"><img id="puhlisArt" alt="" draggable="false"></a>
 </div><p id="gameConnection" role="status" aria-live="polite"></p></main>
-<script src="school-hall.js?v=2" defer></script><script src="game-runtime.js?v=1" defer></script>
+<script src="school-hall.js?v=3" defer></script><script src="game-runtime.js?v=1" defer></script>
 <script>(()=>{const link=document.getElementById('hallMirror');if(new URLSearchParams(location.search).get('coop')!=='1'||window.parent===window)return;const enable=()=>{link.removeAttribute('aria-disabled');link.removeAttribute('tabindex')};if(!window.__tivvigWorldBridgeStarted){link.setAttribute('aria-disabled','true');link.tabIndex=-1;window.addEventListener('tivvig:bridge-ready',enable,{once:true});link.addEventListener('click',e=>{if(!window.__tivvigWorldBridgeStarted)e.preventDefault()})}})();</script>
 </body></html>
