@@ -90,18 +90,6 @@ async function testOne(ctx,file,profile){
    await page.locator('#puhlisChoice-1-6').click();assert.equal(await page.locator('#puhlisChoice-1-7').getAttribute('data-result'),'right');
    await page.locator('#puhlisNext-7').click();await page.locator('#puhlisSkip-8').click();assert.equal(await page.locator('#readingScene').getAttribute('data-mode'),'final');
    await page.locator('#puhlisRestart-9').click();assert.equal(await page.locator('#readingPrompt').textContent(),first);
-   await page.locator('#puhlisDeck-grammar-10').click();assert.equal(await page.locator('#readingScene').getAttribute('data-deck'),'grammar');
-   assert(await page.locator('#workbookPage').isVisible());assert.equal(await page.locator('#workbookPage').getAttribute('data-lesson'),'1');
-   assert.equal(await page.locator('.book-title').textContent(),'Найди подарок');assert.equal(await page.locator('#workbookPage .book-item').count(),5);
-   await page.locator('#puhlisRival-11').click();assert(await page.locator('#rivalArm').isVisible());await page.locator('#puhlisNext-12').click();
-   assert.equal(await page.locator('.book-title').textContent(),'Первый звук');
-   const paintedDuck=page.locator('#workbookPage .book-atlas').first();assert(await paintedDuck.isVisible());assert((await paintedDuck.evaluate(e=>getComputedStyle(e).backgroundImage)).includes('puhlis-illustrated-atlas-v3.webp'));
-   await page.locator('#puhlisLessonNext-13').click();assert.equal(await page.locator('#workbookPage').getAttribute('data-lesson'),'2');
-   await page.locator('#puhlisLessonPrev-14').click();assert.equal(await page.locator('#workbookPage').getAttribute('data-lesson'),'1');
-   await page.locator('#puhlisDeck-speech-15').click();assert.equal(await page.locator('#readingScene').getAttribute('data-deck'),'speech');
-   assert.equal(await page.locator('.book-title').textContent(),'Чистоговорки');
-   assert((await page.locator('#workbookPage').textContent()).includes('БЫ-БЭ-БА-БО-БУ-БЫ'));
-   await page.locator('#puhlisDeck-reading-16').click();assert.equal(await page.locator('#readingPrompt').textContent(),first);assert(await page.locator('#workbookPage').isHidden());
   }
   await page.waitForTimeout(160);
   const state=await page.evaluate(()=>{

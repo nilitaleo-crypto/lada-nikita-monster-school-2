@@ -137,7 +137,7 @@ function replayNext(){
    if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
  }
  if(current==="school-reading.html"){
-   const m=/^#puhlis(?:Lada|Rival|Next|Skip|Restart|Choice-\d+|Deck-(?:reading|grammar|speech)|LessonPrev|LessonNext)-(\d+)$/.exec(task.selector);
+   const m=/^#puhlis(?:Lada|Rival|Next|Skip|Restart|Choice-\d+)-(\d+)$/.exec(task.selector);
    const revision=Number(document.getElementById("readingScene")?.dataset.readingRevision);
    if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
  }
