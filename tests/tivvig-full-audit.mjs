@@ -95,6 +95,7 @@ async function testOne(ctx,file,profile){
    assert.equal(await page.locator('.book-title').textContent(),'Найди подарок');assert.equal(await page.locator('#workbookPage .book-item').count(),5);
    await page.locator('#puhlisRival-11').click();assert(await page.locator('#rivalArm').isVisible());await page.locator('#puhlisNext-12').click();
    assert.equal(await page.locator('.book-title').textContent(),'Первый звук');
+   const paintedDuck=page.locator('#workbookPage .book-atlas').first();assert(await paintedDuck.isVisible());assert((await paintedDuck.evaluate(e=>getComputedStyle(e).backgroundImage)).includes('puhlis-illustrated-atlas-v3.webp'));
    await page.locator('#puhlisLessonNext-13').click();assert.equal(await page.locator('#workbookPage').getAttribute('data-lesson'),'2');
    await page.locator('#puhlisLessonPrev-14').click();assert.equal(await page.locator('#workbookPage').getAttribute('data-lesson'),'1');
    await page.locator('#puhlisDeck-speech-15').click();assert.equal(await page.locator('#readingScene').getAttribute('data-deck'),'speech');
