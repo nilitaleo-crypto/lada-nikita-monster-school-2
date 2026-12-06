@@ -6,7 +6,7 @@ import {spawn} from 'node:child_process';
 import {chromium,webkit} from 'playwright';
 
 const ROOT=process.cwd(), PORT=19147, BASE='http://127.0.0.1:'+PORT+'/';
-const archivedRoutes=new Set(['school-math.html','school-writing.html']);
+const archivedRoutes=new Set(['school-math.html']);
 const pages=fs.readdirSync(ROOT).filter(f=>f.endsWith('.html')&&!archivedRoutes.has(f)).sort();
 const sources=fs.readdirSync(ROOT).filter(f=>/\.(html|css|js)$/.test(f));
 const failures=[], results=[];
@@ -73,10 +73,36 @@ async function testOne(ctx,file,profile){
    for(const [id,w,h] of [['schoolArt',1672,941],['katyaArt',494,987],['wednesdayArt',460,984],['puhlisArt',562,864]]){
     assert.deepEqual(await page.locator('#'+id).evaluate(i=>[i.naturalWidth,i.naturalHeight]),[w,h]);
    }
-   for(const id of ['hallKatya','hallWednesday']){const b=page.locator('#'+id);const box=await b.boundingBox();assert(box&&box.width>=44&&box.height>=44);await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true');}
+   for(const id of ['hallKatya']){const b=page.locator('#'+id);const box=await b.boundingBox();assert(box&&box.width>=44&&box.height>=44);await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true');}
    assert.equal(await page.locator('.teacher[aria-pressed=true]').count(),1);
    assert.equal(await page.locator('#hallPuhlis').getAttribute('href'),'school-reading.html');
-   assert.equal(await page.locator('a[href="school-math.html"],a[href="school-writing.html"]').count(),0);
+   assert.equal(await page.locator('#hallWednesday').getAttribute('href'),'school-writing.html');
+   assert.equal(await page.locator('a[href="school-math.html"]').count(),0);
+  }
+  if(file==='school-writing.html'){
+   await page.waitForFunction(()=>window.WednesdayWriting?.state.paths>0);
+   const state=()=>page.evaluate(()=>window.WednesdayWriting.state);
+   assert.equal((await state()).page,0);
+   assert.equal((await state()).mode,'sheet');
+   await page.locator('#palette button').nth(1).click();assert.equal((await state()).paint,'#be587a');
+   const g=page.locator('#guides path').first();
+   const pts=await g.evaluate(p=>Array.from({length:35},(_,i)=>{const q=p.getPointAtLength(p.getTotalLength()*i/34),z=new DOMPoint(q.x,q.y).matrixTransform(p.getScreenCTM());return {x:z.x,y:z.y}}));
+   await page.mouse.move(pts[0].x,pts[0].y);await page.mouse.down();for(const pt of pts.slice(1))await page.mouse.move(pt.x,pt.y);await page.mouse.up();
+   assert.equal(await page.locator('#marks [data-complete=true]').count(),1,'Tracing marks a completed contour');
+   for(let i=0;i<3;i++){
+    assert.equal((await state()).page,i);assert.equal((await state()).mode,'sheet');
+    if(i===1){
+     for(let j=0;j<15;j++){const pt=await page.locator('#writingBoard').evaluate((svg,j)=>{const p=new DOMPoint(244+j*50,j%2?654:704).matrixTransform(svg.getScreenCTM());return{x:p.x,y:p.y}},j);await page.mouse.click(pt.x,pt.y)}
+     assert.equal((await state()).dotStep,15);
+    }
+    await page.locator('#nextTool').click();assert.equal((await state()).mode,'reward');
+    assert(await page.locator('#rewardCaption').isVisible());
+    await page.locator('#nextTool').click();
+   }
+   assert.equal((await state()).mode,'finished');
+   await page.locator('#resetTool').click();assert.equal((await state()).page,0);
+   assert.equal((await state()).mode,'sheet');
+   await page.locator('#skipTool').click();assert.equal((await state()).mode,'reward');
   }
   if(file==='school-reading.html'){
    await page.waitForFunction(()=>document.getElementById('readingScene')?.dataset.state==='ready',{},{timeout:25000});
@@ -147,7 +173,7 @@ try{
   try{
    await batch(browser,name+' desktop',{viewport:{width:1280,height:800}});
    await batch(browser,name+' tablet',{viewport:{width:1024,height:768},hasTouch:true,isMobile:true});
-   const key=['index.html','coop.html','wardrobe.html','ladaburg.html','magic-school.html','school-hall.html','school-mirror.html','school-reading.html','michael-jackson-jungle.html','michael-jackson-merman.html','michael-jackson-vampire.html'];
+   const key=['index.html','coop.html','wardrobe.html','ladaburg.html','magic-school.html','school-hall.html','school-mirror.html','school-reading.html','school-writing.html','michael-jackson-jungle.html','michael-jackson-merman.html','michael-jackson-vampire.html'];
    await batch(browser,name+' phone',{viewport:{width:390,height:844},hasTouch:true,isMobile:true},key);
   }finally{await browser.close()}
  }
