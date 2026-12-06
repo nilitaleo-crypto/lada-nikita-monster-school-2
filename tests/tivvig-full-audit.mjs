@@ -95,14 +95,16 @@ async function testOne(ctx,file,profile){
      for(let j=0;j<15;j++){const pt=await page.locator('#writingBoard').evaluate((svg,j)=>{const p=new DOMPoint(244+j*50,j%2?654:704).matrixTransform(svg.getScreenCTM());return{x:p.x,y:p.y}},j);await page.mouse.click(pt.x,pt.y)}
      assert.equal((await state()).dotStep,15);
     }
+    await page.locator('#nextTool').click();assert.equal((await state()).mode,'offer');
+    await page.waitForFunction(i=>{const img=document.getElementById('rejectArt');return !img.hidden&&img.naturalWidth===1672&&img.naturalHeight===941&&img.src.includes('offer-'+(i+1)+'.webp')},i,{timeout:20000});
     await page.locator('#nextTool').click();assert.equal((await state()).mode,'reward');
-    assert(await page.locator('#rewardCaption').isVisible());
+    await page.waitForFunction(i=>{const img=document.getElementById('rejectArt');return !img.hidden&&img.naturalWidth===1672&&img.naturalHeight===941&&img.src.includes('reject-'+(i+1)+'.webp')},i,{timeout:20000});
     await page.locator('#nextTool').click();
    }
    assert.equal((await state()).mode,'finished');
    await page.locator('#resetTool').click();assert.equal((await state()).page,0);
    assert.equal((await state()).mode,'sheet');
-   await page.locator('#skipTool').click();assert.equal((await state()).mode,'reward');
+   await page.locator('#skipTool').click();assert.equal((await state()).mode,'offer');
   }
   if(file==='school-reading.html'){
    await page.waitForFunction(()=>document.getElementById('readingScene')?.dataset.state==='ready',{},{timeout:25000});
