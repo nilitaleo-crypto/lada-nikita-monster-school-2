@@ -91,12 +91,16 @@ async function testOne(ctx,file,profile){
    await page.locator('#puhlisNext-7').click();await page.locator('#puhlisSkip-8').click();assert.equal(await page.locator('#readingScene').getAttribute('data-mode'),'final');
    await page.locator('#puhlisRestart-9').click();assert.equal(await page.locator('#readingPrompt').textContent(),first);
    await page.locator('#puhlisDeck-grammar-10').click();assert.equal(await page.locator('#readingScene').getAttribute('data-deck'),'grammar');
-   assert(await page.locator('#boardPicture').isVisible());assert.equal(await page.locator('#readingPrompt').textContent(),'Е   И   Я');
+   assert(await page.locator('#workbookPage').isVisible());assert.equal(await page.locator('#workbookPage').getAttribute('data-lesson'),'1');
+   assert.equal(await page.locator('.book-title').textContent(),'Найди подарок');
    await page.locator('#puhlisRival-11').click();assert(await page.locator('#rivalArm').isVisible());await page.locator('#puhlisNext-12').click();
-   assert(await page.locator('#boardPicture').isHidden());assert.equal(await page.locator('#readingPrompt').textContent(),'А  К  О  М  И');
-   await page.locator('#puhlisDeck-speech-13').click();assert.equal(await page.locator('#readingScene').getAttribute('data-deck'),'speech');
-   assert.equal(await page.locator('#readingPrompt').textContent(),'ДА — ДО — ДУ');
-   await page.locator('#puhlisDeck-reading-14').click();assert.equal(await page.locator('#readingPrompt').textContent(),first);
+   assert.equal(await page.locator('.book-title').textContent(),'Первый звук');
+   await page.locator('#puhlisLessonNext-13').click();assert.equal(await page.locator('#workbookPage').getAttribute('data-lesson'),'2');
+   await page.locator('#puhlisLessonPrev-14').click();assert.equal(await page.locator('#workbookPage').getAttribute('data-lesson'),'1');
+   await page.locator('#puhlisDeck-speech-15').click();assert.equal(await page.locator('#readingScene').getAttribute('data-deck'),'speech');
+   assert.equal(await page.locator('.book-title').textContent(),'Чистоговорки');
+   assert((await page.locator('#workbookPage').textContent()).includes('БЫ-БЭ-БА-БО-БУ-БЫ'));
+   await page.locator('#puhlisDeck-reading-16').click();assert.equal(await page.locator('#readingPrompt').textContent(),first);assert(await page.locator('#workbookPage').isHidden());
   }
   await page.waitForTimeout(160);
   const state=await page.evaluate(()=>{
