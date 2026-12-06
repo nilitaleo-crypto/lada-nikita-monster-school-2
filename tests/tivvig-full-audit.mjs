@@ -93,10 +93,13 @@ async function testOne(ctx,file,profile){
    await page.locator('#puhlisSheets-10').click();await page.waitForFunction(()=>document.getElementById('readingScene')?.dataset.mode==='sheet'&&document.getElementById('readingScene')?.dataset.state==='ready',{},{timeout:25000});
    assert.equal(await page.locator('#literacyOverlay').getAttribute('data-lesson'),'1');assert(await page.locator('#literacyArt').evaluate(i=>i.complete&&i.naturalWidth===1448));
    await page.locator('#puhlisSheetPick-0-11').click();await page.locator('#puhlisSheetPick-4-12').click();assert.equal(await page.locator('.sheet-lines line').count(),1);
-   await page.locator('#puhlisSheetLada-13').click();assert(await page.locator('.sheet-winner.lada').isVisible());await page.locator('#puhlisSheetNext-14').click();assert.equal(await page.locator('#literacyOverlay').getAttribute('data-task'),'2');
-   await page.locator('#puhlisSheetJump-15').click();await page.waitForFunction(()=>document.getElementById('literacyOverlay')?.dataset.lesson==='2'&&document.getElementById('readingScene')?.dataset.state==='ready');
-   await page.locator('#puhlisSheetJump-16').click();await page.waitForFunction(()=>document.getElementById('literacyOverlay')?.dataset.lesson==='3'&&document.getElementById('readingScene')?.dataset.state==='ready');
-   await page.locator('#puhlisSheetHome-17').click();assert.equal(await page.locator('#readingScene').getAttribute('data-mode'),'class');
+   assert.equal(await page.locator('.puhlis-magic-event[data-effect=gift][data-gift="Д"]').count(),1);assert.equal(await page.locator('.puhlis-magic-toy').count(),1);assert.equal(await page.locator('.puhlis-magic-event').evaluate(e=>getComputedStyle(e).pointerEvents),'none');
+   await page.locator('#puhlisSheetLada-13').click();assert(await page.locator('.sheet-winner.lada').isVisible());assert.equal(await page.locator('.puhlis-magic-event').count(),0);await page.locator('#puhlisSheetNext-14').click();assert.equal(await page.locator('#literacyOverlay').getAttribute('data-task'),'2');
+   await page.locator('#puhlisSheetPick-0-15').click();assert.equal(await page.locator('.puhlis-magic-event').count(),0);
+   await page.locator('#puhlisSheetPick-1-16').click();assert.equal(await page.locator('.puhlis-magic-event[data-effect=duck]').count(),1);
+   await page.locator('#puhlisSheetJump-17').click();await page.waitForFunction(()=>document.getElementById('literacyOverlay')?.dataset.lesson==='2'&&document.getElementById('readingScene')?.dataset.state==='ready');
+   await page.locator('#puhlisSheetJump-18').click();await page.waitForFunction(()=>document.getElementById('literacyOverlay')?.dataset.lesson==='3'&&document.getElementById('readingScene')?.dataset.state==='ready');
+   await page.locator('#puhlisSheetHome-19').click();assert.equal(await page.locator('#readingScene').getAttribute('data-mode'),'class');
   }
   await page.waitForTimeout(160);
   const state=await page.evaluate(()=>{

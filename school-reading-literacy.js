@@ -29,6 +29,7 @@ function draw(parent,lesson,task,state,revision,onAction,winner){
  b.dataset.status=done?'done':state.pick===p.key?'selected':state.bad===p.key?'bad':'';
  b.disabled=Boolean(winner)||done;b.addEventListener('click',()=>onAction(i));parent.append(b)});
  parent.dataset.lesson=String(lesson+1);parent.dataset.task=String(task+1);
+ try{window.PuhlisMagic?.draw(parent,lesson,task,state)}catch(error){console.warn('Optional literacy effect:',error)}
 }
 window.PuhlisLiteracy={lessons,base,draw};
 })();
