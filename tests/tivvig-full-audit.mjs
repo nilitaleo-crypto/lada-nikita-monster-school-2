@@ -90,6 +90,13 @@ async function testOne(ctx,file,profile){
    await page.locator('#puhlisChoice-1-6').click();assert.equal(await page.locator('#puhlisChoice-1-7').getAttribute('data-result'),'right');
    await page.locator('#puhlisNext-7').click();await page.locator('#puhlisSkip-8').click();assert.equal(await page.locator('#readingScene').getAttribute('data-mode'),'final');
    await page.locator('#puhlisRestart-9').click();assert.equal(await page.locator('#readingPrompt').textContent(),first);
+   await page.locator('#puhlisDeck-grammar-10').click();assert.equal(await page.locator('#readingScene').getAttribute('data-deck'),'grammar');
+   assert(await page.locator('#boardPicture').isVisible());assert.equal(await page.locator('#readingPrompt').textContent(),'Е   И   Я');
+   await page.locator('#puhlisRival-11').click();assert(await page.locator('#rivalArm').isVisible());await page.locator('#puhlisNext-12').click();
+   assert(await page.locator('#boardPicture').isHidden());assert.equal(await page.locator('#readingPrompt').textContent(),'А  К  О  М  И');
+   await page.locator('#puhlisDeck-speech-13').click();assert.equal(await page.locator('#readingScene').getAttribute('data-deck'),'speech');
+   assert.equal(await page.locator('#readingPrompt').textContent(),'ДА — ДО — ДУ');
+   await page.locator('#puhlisDeck-reading-14').click();assert.equal(await page.locator('#readingPrompt').textContent(),first);
   }
   await page.waitForTimeout(160);
   const state=await page.evaluate(()=>{
