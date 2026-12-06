@@ -17,6 +17,8 @@ function allowed(key,expression) {
  assert(pieces.length>0,'No allowed key patterns in Firebase rule');
  return pieces.some(re=>re.test(key));
 }
+const routeRule=rules["rooms"]["$roomId"]["page"]["path"][".validate"];
+for(const route of ['magic-school.html','school-hall.html','school-mirror.html','school-reading.html'])assert(routeRule.includes("'"+route+"'"),'Room route not permitted: '+route);
 assert.equal(new Set(rewardKeys).size,rewardKeys.length,'Duplicate reward IDs in registry');
 assert(rewardKeys.length>=40,'Reward registry unexpectedly shrunk');
 for(const key of rewardKeys){
