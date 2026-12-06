@@ -116,7 +116,7 @@ let processing=false;
 // before the first Firebase event arrives; ignore the duplicate on both.
 const consumedMathAnswers=new Set();
 function isMathAnswer(selector){
- return current==="school-math.html"&&/^#(?:stormGate-\d+-\d+-[01]|escapeAnswer-\d+-\d+-\d+|krakenTentacle-\d+-\d+-\d+-[1-8])$/.test(selector);
+ return current==="school-math.html"&&/^#(?:stormGate-\d+-\d+-[01]|escapeAnswer-\d+-\d+-\d+|krakenTentacle-\d+-\d+-\d+-[1-8]|logic(?:Reveal|Next)-\d+-\d+|logicReset-\d+-\d+)$/.test(selector);
 }
 function replayNext(){
  if(!replayQueue.length){processing=false;return;}
