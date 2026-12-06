@@ -92,7 +92,7 @@ async function testOne(ctx,file,profile){
    await page.locator('#puhlisRestart-9').click();assert.equal(await page.locator('#readingPrompt').textContent(),first);
    await page.locator('#puhlisDeck-grammar-10').click();assert.equal(await page.locator('#readingScene').getAttribute('data-deck'),'grammar');
    assert(await page.locator('#workbookPage').isVisible());assert.equal(await page.locator('#workbookPage').getAttribute('data-lesson'),'1');
-   assert.equal(await page.locator('.book-title').textContent(),'Найди подарок');
+   assert.equal(await page.locator('.book-title').textContent(),'Найди подарок');assert.equal(await page.locator('#workbookPage .book-item').count(),5);
    await page.locator('#puhlisRival-11').click();assert(await page.locator('#rivalArm').isVisible());await page.locator('#puhlisNext-12').click();
    assert.equal(await page.locator('.book-title').textContent(),'Первый звук');
    await page.locator('#puhlisLessonNext-13').click();assert.equal(await page.locator('#workbookPage').getAttribute('data-lesson'),'2');
