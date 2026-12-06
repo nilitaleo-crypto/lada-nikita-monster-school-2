@@ -15,10 +15,10 @@ function add(id,label,fn,cls){toolbar.append(button(id,label,fn,cls))}
 function stars(n,total){return '✦'.repeat(n)+'·'.repeat(Math.max(0,total-n))}
 function render(){
  scene.dataset.mode=mode;scene.dataset.winner=winner;
- const inClass=mode==='class',inSheet=mode==='sheet';$('literacyScene').hidden=!inSheet;for(const id of ['board','classArt','rivalArt','ladaRobe','ladaHead'])$(id).hidden=!inClass;
- $('rivalArm').hidden=!inClass||winner!=='rival';$('ladaArm').hidden=!inClass||winner!=='lada';$('prep').hidden=inClass||inSheet;$('prepArt').hidden=inClass||inSheet||!prepReady;$('prepTeacher').hidden=inClass||inSheet||!prepReady;
+ const inClass=mode==='class',inSheet=mode==='sheet',inReward=mode==='reward';$('literacyScene').hidden=!inSheet;$('literacyReward').hidden=!inReward;for(const id of ['board','classArt','rivalArt','ladaRobe','ladaHead'])$(id).hidden=!inClass;
+ $('rivalArm').hidden=!inClass||winner!=='rival';$('ladaArm').hidden=!inClass||winner!=='lada';$('prep').hidden=inClass||inSheet||inReward;$('prepArt').hidden=inClass||inSheet||inReward||!prepReady;$('prepTeacher').hidden=inClass||inSheet||inReward||!prepReady;
  toolbar.replaceChildren();$('prepChoices').replaceChildren();
- const ready=inClass?classReady:inSheet?sheetReady===sheetLesson:prepReady;
+ const ready=inClass?classReady:inSheet?sheetReady===sheetLesson:inReward?true:prepReady;
  scene.dataset.state=ready?'ready':'loading';$('readingLoad').hidden=ready;
  if(!ready)return;
  if(inClass){
@@ -33,6 +33,8 @@ function render(){
   home.onclick=e=>{if(teacherGuard(e))returnReading()};next.onclick=e=>{if(teacherGuard(e))advanceSheet()};sound.onclick=()=>speakSheet();
   if(!winner){add('puhlisSheetLada','Лада первая',()=>sheetMark('lada'),'tool primary');add('puhlisSheetRival','Она первая',()=>sheetMark('rival'))}
   add('puhlisSheetNext','Дальше →',advanceSheet,'tool primary');if(sheetLesson>0)add('puhlisSheetPrev','‹ Лист',()=>beginSheets(sheetLesson-1),'tool subtle');if(sheetLesson<2)add('puhlisSheetJump','Лист ›',()=>beginSheets(sheetLesson+1),'tool subtle');add('puhlisSheetSkip','Пропустить',beginPrep,'tool subtle');
+ }else if(inReward){
+  add('puhlisSheetNext','Дальше →',advanceReward,'tool primary');
  }else if(mode==='prep'){
   const item=packing[packIndex];$('prepQuestion').textContent=item.q;$('prepQuestion').className='prep-question';$('prepMarks').textContent=stars(packDone,packing.length);
   item.options.forEach((word,i)=>{const b=button('puhlisChoice-'+i,word,()=>choose(i),'choice');if(i===packChoice)b.dataset.result=packResult;if(packResult==='right')b.disabled=true;$('prepChoices').append(b)});
@@ -46,15 +48,25 @@ function render(){
 }
 function mark(w){if(mode!=='class'||winner)return;winner=w;if(w==='lada')score++;else missed.push(queue[index]);bump();render()}
 function advance(){if(mode!=='class'||!winner)return;winner='';index++;if(index>=queue.length){if(score>=7){beginSheets(0);return}queue=missed.length?missed.slice():initial.slice();missed=[];index=0}bump();render()}
-function beginPrep(){if(mode!=='class'&&mode!=='sheet')return;mode='prep';winner='';packIndex=0;packDone=0;packResult='';packChoice=-1;bump();render();if(!prepReady)loadPrep()}
+function beginPrep(){if(mode!=='class'&&mode!=='sheet'&&mode!=='reward')return;mode='prep';winner='';packIndex=0;packDone=0;packResult='';packChoice=-1;bump();render();if(!prepReady)loadPrep()}
 function choose(i){if(mode!=='prep'||packResult==='right'||!prepReady)return;packChoice=i;packResult=i===packing[packIndex].answer?'right':'wrong';if(packResult==='right')packDone++;bump();render()}
 function advancePrep(){if(mode!=='prep'||packResult!=='right')return;if(++packIndex>=packing.length){finish();return}packResult='';packChoice=-1;bump();render()}
 function finish(){if(mode!=='prep')return;mode='final';bump();render()}
 function restart(){if(mode!=='final')return;mode='class';queue=initial.slice();index=0;score=0;winner='';missed=[];packIndex=0;packDone=0;packResult='';packChoice=-1;bump();render()}
-function beginSheets(i){if(!['class','sheet'].includes(mode)||i<0||i>2)return;mode='sheet';sheetLesson=i;sheetTask=0;winner='';sheetState=freshSheet();bump();render();if(sheetReady!==i)loadSheet()}
+function beginSheets(i){if(!['class','sheet','reward'].includes(mode)||i<0||i>2)return;mode='sheet';sheetLesson=i;sheetTask=0;winner='';sheetState=freshSheet();bump();render();if(sheetReady!==i)loadSheet()}
 function returnReading(){if(mode!=='sheet')return;mode='class';winner='';queue=initial.slice();index=0;score=0;missed=[];bump();render()}
 function sheetMark(w){if(mode!=='sheet'||winner)return;winner=w;bump();render()}
-function advanceSheet(){if(mode!=='sheet'||sheetReady!==sheetLesson)return;const list=window.PuhlisLiteracy.lessons[sheetLesson].tasks;if(sheetTask+1>=list.length){if(sheetLesson===2){beginPrep();return}beginSheets(sheetLesson+1);return}sheetTask++;winner='';sheetState=freshSheet();bump();render()}
+function advanceSheet(){if(mode!=='sheet'||sheetReady!==sheetLesson)return;const list=window.PuhlisLiteracy.lessons[sheetLesson].tasks;if(sheetTask+1>=list.length){showReward();return}sheetTask++;winner='';sheetState=freshSheet();bump();render()}
+function showReward(){
+ if(mode!=='sheet')return;
+ mode='reward';winner='';const img=$('rewardArt'),status=$('rewardStatus'),lesson=sheetLesson;
+ const titles=['Лада и одноклассница отражают нападение тролля','Лада и одноклассница сражаются с тёмными магами','Лада и одноклассница защищают школу от драконов'];
+ $('literacyReward').dataset.lesson=String(lesson+1);img.alt=titles[lesson];img.hidden=true;status.hidden=false;status.textContent='';img.onload=()=>{if(mode==='reward'&&sheetLesson===lesson){img.hidden=false;status.hidden=true}};img.onerror=()=>{if(mode==='reward'&&sheetLesson===lesson){status.textContent='Картина недоступна. Можно продолжить.';status.hidden=false}};
+ img.src='images/magic-school/literacy-reward-'+(lesson+1)+'.webp?v=1';
+ bump();render();
+ if(img.complete&&img.naturalWidth>0){img.hidden=false;status.hidden=true}
+}
+function advanceReward(){if(mode!=='reward')return;if(sheetLesson===2)beginPrep();else beginSheets(sheetLesson+1)}
 function sheetPick(i){if(mode!=='sheet'||winner||sheetReady!==sheetLesson)return;const t=window.PuhlisLiteracy.lessons[sheetLesson].tasks[sheetTask],p=t.points[i];if(!p||sheetState.found.includes(p.key)||sheetState.pairs.some(a=>a.includes(p.key)))return;
  sheetState.bad='';if(t.kind==='match'){if(!sheetState.pick){sheetState.pick=p.key}else if(sheetState.pick===p.key){sheetState.pick=''}else if(sheetState.pick[0]===p.key[0]){sheetState.pick=p.key}else{if(sheetState.pick.slice(1)===p.key.slice(1)){sheetState.pairs.push([sheetState.pick,p.key]);sheetState.pick=''}else{sheetState.bad=p.key;sheetState.pick=''}}}
  else if(t.kind==='choice'){if(t.answer.includes(p.key))sheetState.found.push(p.key);else sheetState.bad=p.key}

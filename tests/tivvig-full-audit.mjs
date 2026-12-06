@@ -97,6 +97,17 @@ async function testOne(ctx,file,profile){
    await page.locator('#puhlisSheetJump-15').click();await page.waitForFunction(()=>document.getElementById('literacyOverlay')?.dataset.lesson==='2'&&document.getElementById('readingScene')?.dataset.state==='ready');
    await page.locator('#puhlisSheetJump-16').click();await page.waitForFunction(()=>document.getElementById('literacyOverlay')?.dataset.lesson==='3'&&document.getElementById('readingScene')?.dataset.state==='ready');
    await page.locator('#puhlisSheetHome-17').click();assert.equal(await page.locator('#readingScene').getAttribute('data-mode'),'class');
+   await page.locator('#puhlisSheets-18').click();
+   for(const [lesson,count] of [[1,5],[2,4],[3,5]]){
+     await page.waitForFunction(n=>document.getElementById('readingScene')?.dataset.state==='ready'&&document.getElementById('readingScene')?.dataset.mode==='sheet'&&document.getElementById('literacyOverlay')?.dataset.lesson===String(n),lesson,{timeout:25000});
+     for(let step=0;step<count;step++){
+       await page.locator('#teacherTools button[id^="puhlisSheetNext-"]').click();
+     }
+     await page.waitForFunction(n=>document.getElementById('readingScene')?.dataset.mode==='reward'&&document.getElementById('literacyReward')?.dataset.lesson===String(n)&&!document.getElementById('rewardArt').hidden&&document.getElementById('rewardArt').naturalWidth===1672,lesson,{timeout:25000});
+     assert(await page.locator('#literacyScene').isHidden());assert(await page.locator('#rewardArt').isVisible());
+     await page.locator('#teacherTools button[id^="puhlisSheetNext-"]').click();
+   }
+   await page.waitForFunction(()=>document.getElementById('readingScene')?.dataset.mode==='prep'&&document.getElementById('readingScene')?.dataset.state==='ready',{},{timeout:25000});
   }
   await page.waitForTimeout(160);
   const state=await page.evaluate(()=>{
