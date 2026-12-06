@@ -22,6 +22,9 @@ function staticAudit(){
  const schoolBytes=Buffer.concat(Array.from({length:15},(_,i)=>fs.readFileSync('images/magic-school/exterior-v2/part-'+String(i).padStart(2,'0')+'.bin')));
  assert.equal(schoolBytes.length,2065310,'School exterior byte count');
  assert.equal(createHash('sha256').update(schoolBytes).digest('hex'),'804ac69c977a73a2b834b0d5704359d517024444cbeda534d82795040a52099d','School exterior exact checksum');
+ const hallBytes=Buffer.concat(Array.from({length:26},(_,i)=>fs.readFileSync('images/magic-school/hall-v2/part-'+String(i).padStart(2,'0')+'.bin')));
+ assert.equal(hallBytes.length,3803500,'Hall asset bundle size');
+ assert.equal(createHash('sha256').update(hallBytes).digest('hex'),'aca4a9c5d1d61dc0c40eb92777e1b5e6e3c679df041bd8df981097e4cfa7564f','Hall bundle exact checksum');
  for(const name of sources){
   const source=fs.readFileSync(name,'utf8'),refs=[];
   if(name.endsWith('.html'))
@@ -62,7 +65,13 @@ async function testOne(ctx,file,profile){
    assert.deepEqual(art,{w:1672,h:941,visible:true});
    const door=page.locator('a[href="school-hall.html"]');assert(await door.isVisible());const box=await door.boundingBox();assert(box.width>=44&&box.height>=44,'School door touch target');
   }else if(file==='school-hall.html'){
+   await page.waitForFunction(()=>document.getElementById('schoolScene')?.dataset.state==='ready',{},{timeout:25000});
    assert(await page.locator('#hallMirror').isVisible());
+   for(const [id,w,h] of [['schoolArt',1672,941],['katyaArt',494,987],['wednesdayArt',460,984],['puhlisArt',562,864]]){
+    assert.deepEqual(await page.locator('#'+id).evaluate(i=>[i.naturalWidth,i.naturalHeight]),[w,h]);
+   }
+   for(const id of ['hallKatya','hallWednesday','hallPuhlis']){const b=page.locator('#'+id);const box=await b.boundingBox();assert(box&&box.width>=44&&box.height>=44);await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true');}
+   assert.equal(await page.locator('.teacher[aria-pressed=true]').count(),1);
    assert.equal(await page.locator('a[href="school-math.html"],a[href="school-reading.html"],a[href="school-writing.html"]').count(),0);
   }
   await page.waitForTimeout(160);

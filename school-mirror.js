@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),scene=$('mirrorScene'),image=$('mirrorArt'),corrected=$('mirrorCorrected'),face=$('mirrorFace'),title=$('mirrorTitle'),cue=$('mirrorCue'),shape=$('mirrorShape'),host=$('mirrorButtons'),load=$('mirrorLoad'),status=$('mirrorStatus'),retry=$('mirrorRetry'),hint=$('mirrorHint'),note=$('mirrorNote'),noteText=$('mirrorNoteText');
-const base='images/magic-school/daily/sharks/mirror-gym/';
+const base='images/magic-school/mirror-gym/';
 const assets={
  menu:{file:'menu.webp',size:1900446,sha:'66ba8dcce94169389050e7a6f5330787f5a639eff20565c1766efb6026fc8e38',w:1672,h:941},
  fence:{file:'fence.webp',size:1920758,sha:'d205dc943c0090aa9249148b4b5ffcbe88f06758c1f0ad613be321f7dca38f63',w:1448,h:1086},
