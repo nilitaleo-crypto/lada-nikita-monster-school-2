@@ -11,11 +11,12 @@ if(window.__tivvigWorldBridgeStarted)return;
 window.__tivvigWorldBridgeStarted=true;
 if(current==="index.html")document.querySelectorAll('a[href="coop.html"]').forEach(a=>{a.style.display="none";});
 const isMaze=current==="vulkan-labirint.html";
+const schoolReplay=["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html"].includes(current);let historyPending=false,historyEnded=false,replayBlocked=false;
 let role=q.get("role")==="teacher"?"teacher":"student",replaying=false,lastCursor=0,lastScroll=0;
 let lastOutfitNotice=null;
 const tag="[data-tivvig-online]";
 const gameClickTargets='button,[role=button],[data-open-reward],#rewardImg,#scene,#stage,#arena,#reward,#win,#viewer,#lightbox,#rewardReveal,#prize,#transformation';
-const send=(type,value)=>window.parent.postMessage({from:"tivvig-world",type,value,page:current},location.origin);
+const send=(type,value)=>window.parent.postMessage({from:"tivvig-world",type,value,page:current,epoch:q.get("seed")},location.origin);
 window.addEventListener("tivvig:reward-unlocked",e=>{
  const key=e.detail?.key;
  if(typeof key==="string"&&window.TivvigRegistry?.byReward[key])send("rewardUnlocked",{key});
@@ -50,6 +51,7 @@ function routeFor(link){
 }
 document.addEventListener("click",e=>{
  if(replaying||!e.isTrusted)return;
+ if(schoolReplay&&(historyPending||replayBlocked)){const target=e.target.closest("a[href],"+gameClickTargets);if(target&&!target.matches("[data-tivvig-local-audio]")){e.preventDefault();e.stopImmediatePropagation();return;}}
  const anchor=e.target.closest("a[href]");
  if(anchor){
   const page=routeFor(anchor);
@@ -118,8 +120,11 @@ const consumedMathAnswers=new Set();
 function isMathAnswer(selector){
  return current==="school-math.html"&&/^#(?:stormGate-\d+-\d+-[01]|escapeAnswer-\d+-\d+-\d+|krakenTentacle-\d+-\d+-\d+-[1-8]|logic(?:Reveal|Next)-\d+-\d+|logicReset-\d+-\d+)$/.test(selector);
 }
+function finishHistory(){if(schoolReplay&&historyPending&&historyEnded&&!replayQueue.length&&!replayBlocked){historyPending=false;send("historyApplied",{});}}
+function failReplay(selector){replayQueue.length=0;processing=false;replayBlocked=true;send("actionMissing",{selector});}
 function replayNext(){
- if(!replayQueue.length){processing=false;return;}
+ if(replayBlocked){processing=false;return;}
+ if(!replayQueue.length){processing=false;finishHistory();return;}
  processing=true;
  const task=replayQueue[0];
  // Start the timeout when this action reaches the front, not when it was
@@ -155,6 +160,7 @@ function replayNext(){
  // Never replay a room-supplied CSS selector against arbitrary links/elements.
  // Only targets that a real click in this game would have synchronized are safe.
  if(el&&!el.matches(gameClickTargets)){
+   if(schoolReplay){failReplay(task.selector);return;}
    replayQueue.shift();send("actionMissing",{selector:task.selector});
    setTimeout(replayNext,10);return;
  }
@@ -162,16 +168,20 @@ function replayNext(){
    replayQueue.shift();
    replaying=true;
    try{el.click();if(singleUse)consumedMathAnswers.add(task.selector);send("actionApplied",{selector:task.selector});}
-   catch(e){send("actionMissing",{selector:task.selector});}
+   catch(e){if(schoolReplay){failReplay(task.selector);return;}send("actionMissing",{selector:task.selector});}
    finally{replaying=false;}
    setTimeout(replayNext,70);
- }else if(Date.now()-task.startedAt>(current==="school-math.html"||current==="school-reading.html"||current==="school-mirror.html"?30000:6500)){
+ }else if(Date.now()-task.startedAt>(schoolReplay?60000:6500)){
+   if(schoolReplay){failReplay(task.selector);return;}
    replayQueue.shift();send("actionMissing",{selector:task.selector});setTimeout(replayNext,10);
  }else setTimeout(replayNext,140);
 }
 window.addEventListener("message",e=>{
  if(e.source!==window.parent||e.origin!==location.origin||e.data?.from!=="tivvig-parent")return;
+ if(e.data.epoch!=null&&e.data.epoch!==q.get("seed"))return;
  const {type,value}=e.data;
+ if(schoolReplay&&type==="replayStart"){historyPending=true;historyEnded=false;return;}
+ if(schoolReplay&&type==="replayEnd"){historyEnded=true;finishHistory();return;}
  if(type==="role"){role=value==="teacher"?"teacher":"student";return;}
  if(type==="natalyaRestore"&&current==="egypt-natalya-prison.html"){
   window.TivvigNatalyaDebug?.restore(value);return;
@@ -190,7 +200,7 @@ window.addEventListener("message",e=>{
  if(type==="scroll"&&role==="teacher"&&Number.isFinite(value?.y)){
   replaying=true;scrollTo(0,Math.max(0,Math.min(1,value.y))*(document.documentElement.scrollHeight-innerHeight));replaying=false;return;
  }
- if(type==="click"&&!isMaze&&typeof value?.selector==="string"){
+ if(type==="click"&&!isMaze&&!replayBlocked&&typeof value?.selector==="string"){
   replayQueue.push({selector:value.selector});
   if(!processing)replayNext();
  }

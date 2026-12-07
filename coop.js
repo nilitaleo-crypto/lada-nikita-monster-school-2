@@ -67,6 +67,7 @@ function reconstructNatalya(events){
  return phase?{phase,level,step}:null;
 }
 let readiness={teacher:false,student:false},frameWatchdog=null;
+const schoolReplayPages=new Set(["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html"]);let schoolHistoryPending=false,schoolReplayFailed=false;
 const readyMark={teacher:'#tivvig-ready-teacher',student:'#tivvig-ready-student'};
 function updateReadyStatus(){
  const el=$('pageSyncStatus');if(!el)return;
@@ -74,7 +75,7 @@ function updateReadyStatus(){
  const a=readiness.teacher?'✓':'…',b=readiness.student?'✓':'…';
  el.textContent='Общая игра: '+(titles[currentPage]||currentPage)+' · компьютер '+a+' · iPad '+b;
  if(!readiness.teacher||!readiness.student)el.textContent+=' · ожидаем загрузку';
- if(frameReady){
+ if(frameReady&&!schoolHistoryPending&&!schoolReplayFailed){
    // A remote participant's missing READY marker must never disable this participant's controls.
    pageGate(false);
    if(readiness.teacher&&readiness.student){
@@ -331,6 +332,7 @@ function installFrameNavigation(){
   doc.__tivvigParentRouter=true;
   doc.addEventListener('click',e=>{
    if(!sessionStarted||!e.isTrusted)return;
+   if(schoolHistoryPending||schoolReplayFailed){e.preventDefault();e.stopImmediatePropagation();return;}
    const link=e.target?.closest?.('a[href]');
    if(!link)return;
    const page=routeFromFrame(link);
@@ -376,7 +378,7 @@ function randomId(bytesCount=24){
 function dbref(path){return ref(db,"rooms/"+room+(path?"/"+path:""));}
 function sendToFrame(type,value){
  if(!frameReady||!$frame.contentWindow)return;
- $frame.contentWindow.postMessage({from:"tivvig-parent",type,value},location.origin);
+ $frame.contentWindow.postMessage({from:"tivvig-parent",type,value,epoch:currentEpoch},location.origin);
 }
 function updatePresence(){
  const visible=role==="student"?"Ты подключена к занятию":studentPresence?"Лада в игре":"ожидаем Ладу";
@@ -469,13 +471,15 @@ function frameIsReady(value){
  if(!value||value.page!==currentPage||value.epoch!==currentEpoch)return;
  if(currentPage===NATALYA_PAGE&&!natalyaHistoryReady){natalyaPendingReady=value;return;}
  installFrameNavigation();
- frameReady=true;
+ frameReady=true;schoolHistoryPending=schoolReplayPages.has(currentPage);schoolReplayFailed=false;
  if(frameWatchdog){clearTimeout(frameWatchdog);frameWatchdog=null;}
- pageGate(false);
+ pageGate(schoolHistoryPending,schoolHistoryPending?'Восстанавливаем действия общей игры…':undefined);
  syncExistingData();
  if(currentPage===NATALYA_PAGE&&natalyaCheckpoint)
   sendToFrame("natalyaRestore",natalyaCheckpoint);
+ if(schoolHistoryPending)sendToFrame("replayStart",{});
  for(const item of eventBuffer)applyEvent(item);
+ if(schoolHistoryPending)sendToFrame("replayEnd",{});
  const marker=readyMark[role],action=push(dbref('actions/'+currentEpoch));
  set(action,{by:uid,kind:'click',selector:marker,at:Date.now()})
  .catch(e=>report('Страница открылась, но сигнал готовности не передан: '+explain(e)));
@@ -512,7 +516,7 @@ function listenNatalyaEvents(epoch){
 function startPage(path,epoch){
  if(!allowedPages.has(path)||typeof epoch!=="string"||epoch.length<12)return;
  if(path===currentPage&&epoch===currentEpoch)return;
- currentPage=path;currentEpoch=epoch;frameReady=false;
+ currentPage=path;currentEpoch=epoch;frameReady=false;schoolHistoryPending=false;schoolReplayFailed=false;
  if(!outfitWriteInFlight)pendingWardrobeOutfit=null;
  readiness={teacher:false,student:false};
  if(frameWatchdog)clearTimeout(frameWatchdog);
@@ -539,7 +543,8 @@ function startPage(path,epoch){
  // Other games keep the established replay bridge. Natalia restores one checkpoint
  // from its history and subscribes only to actions made afterwards.
  if(path===NATALYA_PAGE)listenNatalyaEvents(epoch);
- else offEvents=onChildAdded(query(dbref("actions/"+epoch),orderByKey(),limitToLast(512)),snapshot=>{
+ else offEvents=onChildAdded(schoolReplayPages.has(path)?query(dbref("actions/"+epoch),orderByKey()):query(dbref("actions/"+epoch),orderByKey(),limitToLast(512)),snapshot=>{
+   if(currentEpoch!==epoch||currentPage!==path)return;
    const action={key:snapshot.key,value:snapshot.val()};
    eventBuffer.push(action);
    applyEvent(action);
@@ -576,7 +581,7 @@ async function reloadSharedFrame(){
  url.searchParams.set('coop','1');url.searchParams.set('role',role);
  url.searchParams.set('seed',currentEpoch);url.searchParams.set('build','compact-1');
  url.searchParams.set('retry',String(Date.now()));
- frameReady=false;
+ frameReady=false;schoolHistoryPending=false;schoolReplayFailed=false;
  // Rebuild Natalia from Firebase events; never click through the old history.
  appliedEvents.clear();
  if(currentPage===NATALYA_PAGE){
@@ -735,18 +740,20 @@ window.addEventListener("message",e=>{
  if(!sessionStarted||!role||!room||e.origin!==location.origin||e.source!==$frame.contentWindow)return;
  const data=e.data||{};
  if(data.from!=="tivvig-world"&&data.from!=="tivvig-maze")return;
- if(data.from==="tivvig-world"&&data.page!==currentPage)return;
+ if(data.from==="tivvig-world"&&(data.page!==currentPage||(data.epoch!=null&&data.epoch!==currentEpoch)))return;
  const type=data.type,value=data.value;
  if(type==="ready"){
    if(data.from==='tivvig-world')frameIsReady(value);
    return;
  }
- if(type==="actionApplied"){
+ if(type==="historyApplied"&&schoolReplayPages.has(currentPage)){if(!schoolReplayFailed){schoolHistoryPending=false;updateReadyStatus();}return;}
+ if(type==="actionApplied"){if(schoolReplayFailed)return;
   remoteActionCount++;
   report('✓ Применено на этом устройстве: '+remoteActionCount+' · через Firebase');
   return;
  }
  if(type==="actionMissing"){
+  if(schoolReplayPages.has(currentPage)){schoolReplayFailed=true;schoolHistoryPending=false;pageGate(true,'Не удалось восстановить действие. Нажми «Перезагрузить игру», чтобы восстановить общую историю.');report('⚠ Синхронизация остановлена: '+(value?.selector||'действие'));return;}
   report('⚠ Не удалось повторить действие на этой странице. Вернись на карту и снова открой игру.');
   return;
  }
@@ -757,6 +764,7 @@ window.addEventListener("message",e=>{
  if(type==="rewardUnlocked"&&rewardSet.has(value?.key)){pushReward(value.key);return;}
  if(type==="click"&&currentPage!=="vulkan-labirint.html"&&typeof value?.selector==="string"&&value.selector.length<450){
   // Never execute a failed action on only one screen. Firebase is authoritative.
+  if(schoolHistoryPending||schoolReplayFailed){report('Восстанови общую игру перед следующим действием.');return;}
   if(!connected){
    report('⚠ Нет связи с Firebase. Действие не выполнено; повтори после подключения.');
    return;
