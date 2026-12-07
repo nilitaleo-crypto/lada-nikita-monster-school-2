@@ -136,6 +136,11 @@ function replayNext(){
    const revision=Number(document.getElementById("mirrorScene")?.dataset.mirrorRevision);
    if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
  }
+ if(current==="school-zoo.html"){
+   const m=/^#zoo(?:Open|Close)-(\d+)(?:-[a-z]+)?$/.exec(task.selector);
+   const revision=Number(document.getElementById("zooScene")?.dataset.zooRevision);
+   if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
+ }
  if(current==="school-reading.html"){
    const m=/^#puhlis(?:Lada|Rival|Next|Skip|Restart|Choice-\d+|Sheets|Sheet(?:Lada|Rival|Next|Prev|Jump|Skip|Home|Advance|Sound|Pick-\d+))-(\d+)$/.exec(task.selector);
    const revision=Number(document.getElementById("readingScene")?.dataset.readingRevision);
