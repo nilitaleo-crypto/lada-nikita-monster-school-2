@@ -67,7 +67,7 @@ function reconstructNatalya(events){
  return phase?{phase,level,step}:null;
 }
 let readiness={teacher:false,student:false},frameWatchdog=null;
-const schoolReplayPages=new Set(["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html"]);let schoolHistoryPending=false,schoolReplayFailed=false,schoolHistoryReady=false,schoolPendingReady=null,schoolHistoryGeneration=0;
+const schoolReplayPages=new Set(["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html"]);let schoolHistoryPending=false,schoolReplayFailed=false,schoolHistoryReady=false,schoolPendingReady=null,schoolHistoryGeneration=0,lastSchoolActionKey=null;
 const readyMark={teacher:'#tivvig-ready-teacher',student:'#tivvig-ready-student'};
 function updateReadyStatus(){
  const el=$('pageSyncStatus');if(!el)return;
@@ -462,6 +462,15 @@ function applyEvent(e){
     if(e.value.by===uid)pushSelected(chosen);
    }
   }
+  if(schoolReplayPages.has(currentPage)){
+   if(schoolReplayFailed)return;
+   if(lastSchoolActionKey!==null&&e.key<lastSchoolActionKey){
+    schoolReplayFailed=true;schoolHistoryPending=false;
+    pageGate(true,'Получено действие вне очереди. Перезагрузи игру, чтобы восстановить общий порядок.');
+    report('⚠ Получено запоздавшее действие; история сохранена в Firebase.');return;
+   }
+   lastSchoolActionKey=e.key;
+  }
   sendToFrame("click",{selector:e.value.selector});
  }
 }
@@ -479,7 +488,8 @@ function frameIsReady(value){
  if(currentPage===NATALYA_PAGE&&natalyaCheckpoint)
   sendToFrame("natalyaRestore",natalyaCheckpoint);
  if(schoolHistoryPending)sendToFrame("replayStart",{});
- for(const item of eventBuffer)applyEvent(item);
+ const replayItems=schoolHistoryPending?eventBuffer.slice().sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0):eventBuffer;
+ for(const item of replayItems)applyEvent(item);
  if(schoolHistoryPending)sendToFrame("replayEnd",{});
  const marker=readyMark[role],action=push(dbref('actions/'+currentEpoch));
  set(action,{by:uid,kind:'click',selector:marker,at:Date.now()})
@@ -537,7 +547,7 @@ function listenSchoolEvents(path,epoch){
 function startPage(path,epoch){
  if(!allowedPages.has(path)||typeof epoch!=="string"||epoch.length<12)return;
  if(path===currentPage&&epoch===currentEpoch)return;
- currentPage=path;currentEpoch=epoch;frameReady=false;schoolHistoryPending=false;schoolReplayFailed=false;schoolHistoryReady=false;schoolPendingReady=null;++schoolHistoryGeneration;
+ currentPage=path;currentEpoch=epoch;frameReady=false;schoolHistoryPending=false;schoolReplayFailed=false;schoolHistoryReady=false;schoolPendingReady=null;lastSchoolActionKey=null;++schoolHistoryGeneration;
  if(!outfitWriteInFlight)pendingWardrobeOutfit=null;
  readiness={teacher:false,student:false};
  if(frameWatchdog)clearTimeout(frameWatchdog);
@@ -603,7 +613,7 @@ async function reloadSharedFrame(){
  url.searchParams.set('coop','1');url.searchParams.set('role',role);
  url.searchParams.set('seed',currentEpoch);url.searchParams.set('build','compact-1');
  url.searchParams.set('retry',String(Date.now()));
- frameReady=false;schoolHistoryPending=false;schoolReplayFailed=false;
+ frameReady=false;schoolHistoryPending=false;schoolReplayFailed=false;lastSchoolActionKey=null;
  // Rebuild Natalia from Firebase events; never click through the old history.
  appliedEvents.clear();
  if(currentPage===NATALYA_PAGE){
@@ -792,7 +802,11 @@ window.addEventListener("message",e=>{
    return;
   }
   const action=push(dbref("actions/"+currentEpoch));
+  const actionEpoch=currentEpoch,actionPage=currentPage;
   set(action,{by:uid,kind:"click",selector:value.selector,at:Date.now()}).catch(e=>{
+   if(actionEpoch===currentEpoch&&actionPage===currentPage&&schoolReplayPages.has(actionPage)){
+    schoolReplayFailed=true;schoolHistoryPending=false;pageGate(true,'Firebase не подтвердил нажатие. Перезагрузи игру, чтобы восстановить общий порядок.');
+   }
    report('⚠ Нажатие не подтверждено Firebase. Проверь соединение и повтори: '+explain(e));
   });
  }

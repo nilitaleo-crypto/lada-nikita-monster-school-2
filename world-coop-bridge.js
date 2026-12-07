@@ -136,6 +136,11 @@ function replayNext(){
  }
  // Mirror actions carry a scene revision: a second tap from the other device
  // cannot reopen an earlier exercise or hold up the rest of the replay queue.
+ if(current==="school-math.html"){
+   const m=/^#logic(?:Reveal|Next|Reset)-(\d+)-(\d+)$/.exec(task.selector);
+   const state=window.KatyaLogic?.state;
+   if(m&&state&&(Number(m[1])<state.revision||(Number(m[1])===state.revision&&Number(m[2])<state.index))){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
+ }
  if(current==="school-mirror.html"){
    const m=/^#mirror(?:Choice|Next|Menu|Prev)-(\d+)(?:-\d+)?$/.exec(task.selector);
    const revision=Number(document.getElementById("mirrorScene")?.dataset.mirrorRevision);
