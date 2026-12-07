@@ -269,6 +269,21 @@ function applySharedSelection(value){
 
 const $frame=$("mazeFrame");
 
+/* Use scene-relative coordinates in school games, independent of viewport margins. */
+function cursorBounds(){
+ const frame=$frame.getBoundingClientRect();
+ if(!schoolReplayPages.has(currentPage)&&currentPage!=='school-hall.html')return frame;
+ try{
+  const doc=$frame.contentDocument,win=$frame.contentWindow;
+  const scene=doc?.querySelector('#mirrorScene,#zooScene,#mathScene,#readingScene,#schoolScene,.stage');
+  const r=scene?.getBoundingClientRect();
+  if(r&&r.width>1&&r.height>1&&win.innerWidth>0&&win.innerHeight>0){
+   const sx=frame.width/win.innerWidth,sy=frame.height/win.innerHeight;
+   return {left:frame.left+r.left*sx,top:frame.top+r.top*sy,width:r.width*sx,height:r.height*sy,right:frame.left+r.right*sx,bottom:frame.top+r.bottom*sy};
+  }
+ }catch{}
+ return frame;
+}
 /* The remote pointer lives OUTSIDE game iframes, so navigation never destroys it. */
 function refreshRemotePointer(){
  const dot=$('sharedCursor'),label=$('sharedCursorLabel');
@@ -277,7 +292,7 @@ function refreshRemotePointer(){
  if(!value||!Number.isFinite(value.x)||!Number.isFinite(value.y)||!connected){
   dot.hidden=true;return;
  }
- const frameRect=$frame.getBoundingClientRect(),wrapRect=$('gameWrap').getBoundingClientRect();
+ const frameRect=cursorBounds(),wrapRect=$('gameWrap').getBoundingClientRect();
  if(frameRect.width<1||frameRect.height<1){dot.hidden=true;return;}
  const x=Math.max(0,Math.min(1,value.x)),y=Math.max(0,Math.min(1,value.y));
  dot.style.left=(frameRect.left-wrapRect.left+frameRect.width*x)+'px';
@@ -292,7 +307,7 @@ window.addEventListener('scroll',refreshRemotePointer,{capture:true,passive:true
 let outerPointerAt=0;
 function emitOuterPointer(e){
  if(!sessionStarted||!connected||!currentPage||!role)return;
- const rect=$frame.getBoundingClientRect();
+ const rect=cursorBounds();
  if(!rect.width||!rect.height)return;
  if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)return;
  const now=Date.now();
@@ -822,7 +837,11 @@ window.addEventListener("message",e=>{
  }
  if(type==="cursor"&&validPoint(value)){
   const now=Date.now();if(value.active&&now-localCursorAt<95)return;localCursorAt=now;
-  set(dbref(role==="teacher"?"teacherCursor":"studentCursor"),{x:value.x,y:value.y,active:value.active===true,at:now}).catch(e=>report(explain(e)));
+  const frame=$frame.getBoundingClientRect(),bounds=cursorBounds();
+  if(!bounds.width||!bounds.height)return;
+  const x=(frame.left+value.x*frame.width-bounds.left)/bounds.width,y=(frame.top+value.y*frame.height-bounds.top)/bounds.height;
+  if(x<0||x>1||y<0||y>1)return;
+  set(dbref(role==="teacher"?"teacherCursor":"studentCursor"),{x,y,active:value.active===true,at:now}).catch(e=>report(explain(e)));
  }
  if(type==="hint"&&role==="teacher"&&currentPage==="vulkan-labirint.html"&&Array.isArray(value?.points)){
   const points=value.points.filter(validPoint).slice(0,150).map(p=>({x:p.x,y:p.y}));

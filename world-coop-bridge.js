@@ -141,6 +141,11 @@ function replayNext(){
    const state=window.KatyaLogic?.state;
    if(m&&state&&(Number(m[1])<state.revision||(Number(m[1])===state.revision&&Number(m[2])<state.index))){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
  }
+ if(current==="school-writing.html"){
+   const m=/^#write-(?:shape|dot|ctl|paint)-(\d+)-/.exec(task.selector);
+   const generation=window.WednesdayWriting?.state?.generation;
+   if(m&&Number.isFinite(generation)&&Number(m[1])<generation){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
+ }
  if(current==="school-mirror.html"){
    const m=/^#mirror(?:Choice|Next|Menu|Prev)-(\d+)(?:-\d+)?$/.exec(task.selector);
    const revision=Number(document.getElementById("mirrorScene")?.dataset.mirrorRevision);
