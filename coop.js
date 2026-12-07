@@ -67,7 +67,7 @@ function reconstructNatalya(events){
  return phase?{phase,level,step}:null;
 }
 let readiness={teacher:false,student:false},frameWatchdog=null;
-const schoolReplayPages=new Set(["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html"]);let schoolHistoryPending=false,schoolReplayFailed=false;
+const schoolReplayPages=new Set(["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html"]);let schoolHistoryPending=false,schoolReplayFailed=false,schoolHistoryReady=false,schoolPendingReady=null,schoolHistoryGeneration=0;
 const readyMark={teacher:'#tivvig-ready-teacher',student:'#tivvig-ready-student'};
 function updateReadyStatus(){
  const el=$('pageSyncStatus');if(!el)return;
@@ -470,6 +470,7 @@ function frameIsReady(value){
  // Never mark a newly loaded iframe ready because of an old iframe load event.
  if(!value||value.page!==currentPage||value.epoch!==currentEpoch)return;
  if(currentPage===NATALYA_PAGE&&!natalyaHistoryReady){natalyaPendingReady=value;return;}
+ if(schoolReplayPages.has(currentPage)&&!schoolHistoryReady){schoolPendingReady=value;return;}
  installFrameNavigation();
  frameReady=true;schoolHistoryPending=schoolReplayPages.has(currentPage);schoolReplayFailed=false;
  if(frameWatchdog){clearTimeout(frameWatchdog);frameWatchdog=null;}
@@ -513,10 +514,30 @@ function listenNatalyaEvents(epoch){
   pageGate(true,'Проверь соединение и перезагрузи игру.');
  });
 }
+function listenSchoolEvents(path,epoch){
+ const generation=++schoolHistoryGeneration;
+ schoolHistoryReady=false;schoolPendingReady=null;
+ const actionQuery=query(dbref('actions/'+epoch),orderByKey());
+ get(actionQuery).then(snapshot=>{
+  if(generation!==schoolHistoryGeneration||currentEpoch!==epoch||currentPage!==path)return;
+  const known=new Set();
+  snapshot.forEach(s=>{known.add(s.key);eventBuffer.push({key:s.key,value:s.val()});});
+  schoolHistoryReady=true;
+  offEvents=onChildAdded(actionQuery,s=>{
+   if(generation!==schoolHistoryGeneration||currentEpoch!==epoch||currentPage!==path||known.has(s.key))return;
+   known.add(s.key);const action={key:s.key,value:s.val()};eventBuffer.push(action);applyEvent(action);
+  },e=>{report(explain(e));pageGate(true,'Не удалось получить действия общей игры. Перезагрузи игру.');});
+  if(schoolPendingReady)frameIsReady(schoolPendingReady);
+ }).catch(e=>{
+  if(generation!==schoolHistoryGeneration)return;
+  report('⚠ Не удалось получить историю игры: '+explain(e));
+  pageGate(true,'Не удалось получить общую историю. Проверь связь и перезагрузи игру.');
+ });
+}
 function startPage(path,epoch){
  if(!allowedPages.has(path)||typeof epoch!=="string"||epoch.length<12)return;
  if(path===currentPage&&epoch===currentEpoch)return;
- currentPage=path;currentEpoch=epoch;frameReady=false;schoolHistoryPending=false;schoolReplayFailed=false;
+ currentPage=path;currentEpoch=epoch;frameReady=false;schoolHistoryPending=false;schoolReplayFailed=false;schoolHistoryReady=false;schoolPendingReady=null;++schoolHistoryGeneration;
  if(!outfitWriteInFlight)pendingWardrobeOutfit=null;
  readiness={teacher:false,student:false};
  if(frameWatchdog)clearTimeout(frameWatchdog);
@@ -526,7 +547,7 @@ function startPage(path,epoch){
      pageGate(true,'Игра не подтвердила загрузку. Нажми «Перезагрузить игру» над экраном.');
      report('⚠ Игра не запустилась полностью: не получено подтверждение от игровой страницы.');
    }
- },10000);
+ },schoolReplayPages.has(path)?30000:10000);
  eventBuffer=[];appliedEvents.clear();
  ++natalyaGeneration;natalyaCheckpoint=null;natalyaHistoryReady=false;natalyaPendingReady=null;
  if(offEvents){offEvents();offEvents=null;}
@@ -543,7 +564,8 @@ function startPage(path,epoch){
  // Other games keep the established replay bridge. Natalia restores one checkpoint
  // from its history and subscribes only to actions made afterwards.
  if(path===NATALYA_PAGE)listenNatalyaEvents(epoch);
- else offEvents=onChildAdded(schoolReplayPages.has(path)?query(dbref("actions/"+epoch),orderByKey()):query(dbref("actions/"+epoch),orderByKey(),limitToLast(512)),snapshot=>{
+ else if(schoolReplayPages.has(path))listenSchoolEvents(path,epoch);
+ else offEvents=onChildAdded(query(dbref("actions/"+epoch),orderByKey(),limitToLast(512)),snapshot=>{
    if(currentEpoch!==epoch||currentPage!==path)return;
    const action={key:snapshot.key,value:snapshot.val()};
    eventBuffer.push(action);
@@ -587,10 +609,10 @@ async function reloadSharedFrame(){
  if(currentPage===NATALYA_PAGE){
   if(offEvents){offEvents();offEvents=null;}
   eventBuffer=[];listenNatalyaEvents(currentEpoch);
- }
+ }else if(schoolReplayPages.has(currentPage)){if(offEvents){offEvents();offEvents=null;}eventBuffer=[];listenSchoolEvents(currentPage,currentEpoch);}
  pageGate(true,'Восстанавливаем подключение к общей игре '+(titles[currentPage]||currentPage)+'…');
  if(frameWatchdog)clearTimeout(frameWatchdog);
- frameWatchdog=setTimeout(()=>{if(!frameReady)pageGate(true,'Не удалось открыть игру: проверь интернет и правила Firebase.')},10000);
+ frameWatchdog=setTimeout(()=>{if(!frameReady)pageGate(true,'Не удалось открыть игру: проверь интернет и правила Firebase.')},schoolReplayPages.has(currentPage)?30000:10000);
  $frame.src=url.href;
  report('Восстанавливаем ту же страницу, что записана в Firebase.');
 }
