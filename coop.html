@@ -136,6 +136,7 @@ html,body{max-width:100%;overflow-x:clip}
  loader.onload=()=>{
   const module=document.createElement("script");
   module.type="module";module.src="coop.js?v=27&fresh="+Date.now();
+  module.onerror=()=>{const m=document.getElementById("message");if(m){m.className="error";m.textContent="Не удалось загрузить модуль Firebase. Проверь интернет и обнови страницу.";}};
   document.body.append(module);
  };
  loader.onerror=()=>{
