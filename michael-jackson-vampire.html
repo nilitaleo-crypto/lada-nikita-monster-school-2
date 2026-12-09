@@ -114,13 +114,13 @@ function show(id){el(id).hidden=false;el(id).querySelector('button')?.focus({pre
 async function play(value,button){if(busy||over)return;busy=true;const correct=value===answer;button.classList.add(correct?'right':'wrong');[...choices.children].forEach(b=>b.disabled=true);el('status').textContent=correct?'Верно! ✨':'Упс! Вампир приближается!';await pause(230);pL=Math.min(9,pL+1);pV=Math.min(9,pV+(correct?1:2));sync();await pause(820);
  if(pV>=pL){over=true;show('lose');return}
  if(ladaForm===1&&pL>=6)await transformLada();if(enemyForm===1&&pV>=4)await transformEnemy();
- if(pL>=9){over=true;el('status').textContent='Кристалл найден!';flash(9,'✦');el('crystal').style.opacity='0';await pause(600);enemyImg.src='images/vampire-3.svg';enemyImg.alt='Исцелённый вампир';enemy.classList.remove('mid');flash(pV,'✧');await pause(650);try{localStorage.setItem('tivvig_reward_vampire_nosferatu_v1','unlocked')}catch(e){}
+ if(pL>=9){over=true;el('status').textContent='Кристалл найден!';flash(9,'✦');el('crystal').style.opacity='0';await pause(600);enemyImg.src='images/vampire-3.svg';enemyImg.alt='Исцелённый вампир';enemy.classList.remove('mid');flash(pV,'✧');await pause(650);if(!window.TivvigRegistry?.unlockReward('tivvig_reward_vampire_nosferatu_v1')){try{localStorage.setItem('tivvig_reward_vampire_nosferatu_v1','unlocked')}catch(e){}}
  const earned=window.TivvigWardrobe?.checkUnlock();
  if(earned?.unlocked){el('outfitRewardLink').hidden=false;el('winTitle').textContent='✦ Вампир исцелён! Новый наряд открыт! ✦'}
  show('win');return}
  turn++;makeTask();busy=false;el('status').textContent='Добеги до волшебного кристалла!'}
 function reset(){el('outfitRewardLink').hidden=true;el('winTitle').textContent='✦ Вампир исцелён! ✦';pL=3;pV=0;ladaForm=1;enemyForm=1;turn=0;busy=false;over=false;lastSignature='';enemy.classList.remove('mid');lada.classList.remove('vampirized');ladaImg.src='images/lada-cutout.webp';enemyImg.src='images/vampire-1.svg';el('crystal').style.opacity='';el('status').textContent='Добеги до волшебного кристалла!';hide();sync();makeTask()}
-el('reset').addEventListener('click',reset);el('retry').addEventListener('click',reset);el('replayWin').addEventListener('click',reset);el('replayPrize').addEventListener('click',reset);el('openPrize').addEventListener('click',()=>{el('win').hidden=true;show('prize')});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('prize').hidden){el('prize').hidden=true;show('win')}});reset();
+el('reset').addEventListener('click',reset);el('retry').addEventListener('click',reset);el('replayWin').addEventListener('click',reset);el('replayPrize').addEventListener('click',reset);el('openPrize').addEventListener('click',()=>{el('win').hidden=true;show('prize')});document.addEventListener('keydown',e=>{if(new URLSearchParams(location.search).get('coop')==='1'&&window.parent!==window)return;if(e.key==='Escape'&&!el('prize').hidden){el('prize').hidden=true;show('win')}});reset();
 })();
 </script>
 <script src="game-runtime.js?v=1" defer></script>
