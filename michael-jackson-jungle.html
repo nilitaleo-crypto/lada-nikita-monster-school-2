@@ -134,7 +134,7 @@ main{display:flex;flex-direction:column;align-items:center;justify-content:cente
    e.stopPropagation();if(found.has(i))return;
    found.add(i);const pos=fromEvent(e);puff(pos.x,pos.y,true);sync();
    if(found.size===2){
-     try{localStorage.setItem('tivvig_reward_jungle_friends_v1','unlocked');}catch(e){}
+     if(!window.TivvigRegistry?.unlockReward('tivvig_reward_jungle_friends_v1')){try{localStorage.setItem('tivvig_reward_jungle_friends_v1','unlocked')}catch(e){}}
      pendingReward=setTimeout(openReward,1150);
    }
  }));
@@ -150,7 +150,7 @@ main{display:flex;flex-direction:column;align-items:center;justify-content:cente
  document.getElementById('reset').addEventListener('click',reset);
  document.getElementById('again').addEventListener('click',reset);
  reward.addEventListener('click',e=>{if(e.target===reward){reward.classList.remove('show');reward.setAttribute('aria-hidden','true');}});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&reward.classList.contains('show')){reward.classList.remove('show');reward.setAttribute('aria-hidden','true');}});
+ document.addEventListener('keydown',e=>{if(new URLSearchParams(location.search).get('coop')==='1'&&window.parent!==window)return;if(e.key==='Escape'&&reward.classList.contains('show')){reward.classList.remove('show');reward.setAttribute('aria-hidden','true');}});
  // Лёгкие частицы пыльцы — только декоративный слой. Никаких звуковых API.
  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
    for(let i=0;i<16;i++){
