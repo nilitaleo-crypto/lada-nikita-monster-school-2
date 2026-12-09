@@ -67,7 +67,7 @@ function reconstructNatalya(events){
  return phase?{phase,level,step}:null;
 }
 let readiness={teacher:false,student:false},frameWatchdog=null;
-const schoolReplayPages=new Set(["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html"]);let schoolHistoryPending=false,schoolReplayFailed=false,schoolHistoryReady=false,schoolPendingReady=null,schoolHistoryGeneration=0,lastSchoolActionKey=null;
+const schoolReplayPages=new Set(["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html","school-flight.html"]);let schoolHistoryPending=false,schoolReplayFailed=false,schoolHistoryReady=false,schoolPendingReady=null,schoolHistoryGeneration=0,lastSchoolActionKey=null;
 const readyMark={teacher:'#tivvig-ready-teacher',student:'#tivvig-ready-student'};
 function updateReadyStatus(){
  const el=$('pageSyncStatus');if(!el)return;
@@ -275,7 +275,7 @@ function cursorBounds(){
  if(!schoolReplayPages.has(currentPage)&&currentPage!=='school-hall.html')return frame;
  try{
   const doc=$frame.contentDocument,win=$frame.contentWindow;
-  const scene=doc?.querySelector('#mirrorScene,#zooScene,#mathScene,#readingScene,#schoolScene,.stage');
+  const scene=doc?.querySelector('#mirrorScene,#zooScene,#mathScene,#readingScene,#schoolScene,#flightScene,.stage');
   const r=scene?.getBoundingClientRect();
   if(r&&r.width>1&&r.height>1&&win.innerWidth>0&&win.innerHeight>0){
    const sx=frame.width/win.innerWidth,sy=frame.height/win.innerHeight;

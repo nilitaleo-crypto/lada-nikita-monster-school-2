@@ -11,7 +11,7 @@ if(window.__tivvigWorldBridgeStarted)return;
 window.__tivvigWorldBridgeStarted=true;
 if(current==="index.html")document.querySelectorAll('a[href="coop.html"]').forEach(a=>{a.style.display="none";});
 const isMaze=current==="vulkan-labirint.html";
-const schoolReplay=["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html"].includes(current);let historyPending=false,historyEnded=false,replayBlocked=false;
+const schoolReplay=["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html","school-flight.html"].includes(current);let historyPending=false,historyEnded=false,replayBlocked=false;
 let role=q.get("role")==="teacher"?"teacher":"student",replaying=false,lastCursor=0,lastScroll=0;
 let lastOutfitNotice=null;
 const tag="[data-tivvig-online]";
@@ -65,6 +65,7 @@ document.addEventListener("click",e=>{
  if(isMaze)return;
  const target=e.target.closest(gameClickTargets);
  if(!target || target.matches("button[disabled]"))return;
+ if(current==="school-flight.html"&&role!=="teacher"&&/^flight(?:Start|Confirm|Again|Reset)-\d+$/.test(target.id)){e.preventDefault();e.stopImmediatePropagation();return;}
  if(current==="school-reading.html"&&role!=="teacher"&&(target.closest("#teacherTools")||target.matches('.sheet-home,.sheet-next'))){e.preventDefault();e.stopImmediatePropagation();return;}
  // iPad WebAudio must be unlocked by a real local gesture, not a Firebase replay.
  // The sound-check button is strictly LOCAL on each iPad/iPhone/computer.
@@ -145,6 +146,11 @@ function replayNext(){
    const m=/^#write-(?:shape|dot|ctl|paint)-(\d+)-/.exec(task.selector);
    const generation=window.WednesdayWriting?.state?.generation;
    if(m&&Number.isFinite(generation)&&Number(m[1])<generation){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
+ }
+ if(current==="school-flight.html"){
+   const m=/^#flight(?:Start|Confirm|Again|Reset)-(\d+)$/.exec(task.selector);
+   const revision=Number(document.getElementById("flightScene")?.dataset.flightRevision);
+   if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
  }
  if(current==="school-mirror.html"){
    const m=/^#mirror(?:Choice|Next|Menu|Prev)-(\d+)(?:-\d+)?$/.exec(task.selector);
