@@ -11,7 +11,7 @@ if(window.__tivvigWorldBridgeStarted)return;
 window.__tivvigWorldBridgeStarted=true;
 if(current==="index.html")document.querySelectorAll('a[href="coop.html"]').forEach(a=>{a.style.display="none";});
 const isMaze=current==="vulkan-labirint.html";
-const schoolReplay=["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html","school-flight.html","school-flight-fork.html"].includes(current);let historyPending=false,historyEnded=false,replayBlocked=false;
+const schoolReplay=["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html","school-flight.html","school-flight-fork.html","school-flight-words.html"].includes(current);let historyPending=false,historyEnded=false,replayBlocked=false;
 let role=q.get("role")==="teacher"?"teacher":"student",replaying=false,lastCursor=0,lastScroll=0;
 let lastOutfitNotice=null;
 const tag="[data-tivvig-online]";
@@ -65,6 +65,7 @@ document.addEventListener("click",e=>{
  if(isMaze)return;
  const target=e.target.closest(gameClickTargets);
  if(!target || target.matches("button[disabled]"))return;
+ if(current==="school-flight-words.html"&&role!=="teacher"&&/^wordReset-\d+$/.test(target.id)){e.preventDefault();e.stopImmediatePropagation();return;}
  if(current==="school-flight-fork.html"&&role!=="teacher"&&/^fork(?:Again|Reset)-\d+$/.test(target.id)){e.preventDefault();e.stopImmediatePropagation();return;}
  if(current==="school-flight.html"&&role!=="teacher"&&/^flight(?:Start|Confirm|Again|Reset)-\d+$/.test(target.id)){e.preventDefault();e.stopImmediatePropagation();return;}
  if(current==="school-reading.html"&&role!=="teacher"&&(target.closest("#teacherTools")||target.matches('.sheet-home,.sheet-next'))){e.preventDefault();e.stopImmediatePropagation();return;}
@@ -147,6 +148,11 @@ function replayNext(){
    const m=/^#write-(?:shape|dot|ctl|paint)-(\d+)-/.exec(task.selector);
    const generation=window.WednesdayWriting?.state?.generation;
    if(m&&Number.isFinite(generation)&&Number(m[1])<generation){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
+ }
+ if(current==="school-flight-words.html"){
+   const m=/^#word(?:Pick|Next|Reset)-(\d+)(?:-[0-2])?$/.exec(task.selector);
+   const revision=Number(document.getElementById("flightScene")?.dataset.flightRevision);
+   if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
  }
  if(current==="school-flight-fork.html"){
    const m=/^#fork(?:Pick|Again|Reset)-(\d+)(?:-[0-2])?$/.exec(task.selector);

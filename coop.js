@@ -67,7 +67,7 @@ function reconstructNatalya(events){
  return phase?{phase,level,step}:null;
 }
 let readiness={teacher:false,student:false},frameWatchdog=null;
-const schoolReplayPages=new Set(["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html","school-flight.html","school-flight-fork.html"]);let schoolHistoryPending=false,schoolReplayFailed=false,schoolHistoryReady=false,schoolPendingReady=null,schoolHistoryGeneration=0,lastSchoolActionKey=null;
+const schoolReplayPages=new Set(["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html","school-flight.html","school-flight-fork.html","school-flight-words.html"]);let schoolHistoryPending=false,schoolReplayFailed=false,schoolHistoryReady=false,schoolPendingReady=null,schoolHistoryGeneration=0,lastSchoolActionKey=null;
 const readyMark={teacher:'#tivvig-ready-teacher',student:'#tivvig-ready-student'};
 function updateReadyStatus(){
  const el=$('pageSyncStatus');if(!el)return;
