@@ -154,7 +154,7 @@ main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap
    count++;animateWater(b);progress();
    if(count===8){
      completed=true;
-     try{localStorage.setItem('tivvig_reward_merman_waterhouse_v1','unlocked');}catch(e){}
+     if(!window.TivvigRegistry?.unlockReward('tivvig_reward_merman_waterhouse_v1')){try{localStorage.setItem('tivvig_reward_merman_waterhouse_v1','unlocked')}catch(e){}}
      pending=setTimeout(()=>show(transformation),reduced?300:1350);
    }
  }
@@ -170,7 +170,7 @@ main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap
  document.getElementById('repeatTransform').addEventListener('click',reset);
  document.getElementById('repeatPrize').addEventListener('click',reset);
  document.getElementById('showReward').addEventListener('click',()=>{transformation.hidden=true;show(prize);});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!transformation.hidden){hideAll();}else if(e.key==='Escape'&&!prize.hidden){hideAll();}});
+ document.addEventListener('keydown',e=>{if(new URLSearchParams(location.search).get('coop')==='1'&&window.parent!==window)return;if(e.key==='Escape'&&!transformation.hidden){hideAll();}else if(e.key==='Escape'&&!prize.hidden){hideAll();}});
  progress();
 })();
 </script>
