@@ -105,6 +105,18 @@ async function testOne(ctx,file,profile){
    assert.equal((await state()).mode,'sheet');assert.equal((await state()).dotStep,0);
    await page.locator('#nextTool').click();assert.equal((await state()).mode,'offer');
    await page.waitForFunction(()=>{const img=document.getElementById('rejectArt');return !img.hidden&&img.naturalWidth===1672&&img.naturalHeight===941&&img.src.includes('accept-2.webp')},{},{timeout:20000});
+   assert(await page.locator('#nextTool').isVisible());
+   await page.locator('#nextTool').click();assert.equal((await state()).page,2);assert.equal((await state()).mode,'sheet');
+   assert.equal((await state()).paths,12,'Three rows of four toy contours');
+   const toy=page.locator('#guides path').first();
+   const toyPoints=await toy.evaluate(p=>Array.from({length:60},(_,i)=>{const q=p.getPointAtLength(p.getTotalLength()*i/59),z=new DOMPoint(q.x,q.y).matrixTransform(p.getScreenCTM());return{x:z.x,y:z.y}}));
+   await page.mouse.move(toyPoints[0].x,toyPoints[0].y);await page.mouse.down();for(const pt of toyPoints.slice(1))await page.mouse.move(pt.x,pt.y);await page.mouse.up();
+   assert.equal(await page.locator('#marks path.ink').first().getAttribute('data-complete'),'true','Toy contour is traceable');
+   await page.locator('#resetTool').click();assert.equal((await state()).page,2);assert.equal((await state()).mode,'sheet');
+   await page.locator('#nextTool').click();assert.equal((await state()).mode,'offer');
+   await page.waitForFunction(()=>{const i=document.getElementById('rejectArt');return !i.hidden&&i.naturalWidth===1672&&i.naturalHeight===941&&i.src.includes('offer-3.webp')},{},{timeout:20000});
+   await page.locator('#nextTool').click();assert.equal((await state()).mode,'reward');
+   await page.waitForFunction(()=>{const i=document.getElementById('rejectArt');return !i.hidden&&i.naturalWidth===1672&&i.naturalHeight===941&&i.src.includes('reject-3.webp')},{},{timeout:20000});
    assert(await page.locator('#nextTool').isHidden());
    assert.equal(await page.locator('#finishTool').getAttribute('href'),'school-hall.html');
    await page.locator('#finishTool').click();await page.waitForURL('**/school-hall.html',{timeout:10000});
