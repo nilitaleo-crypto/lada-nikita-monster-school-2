@@ -112,6 +112,31 @@ async function testOne(ctx,file,profile){
    await page.locator('#skipTool').click();assert.equal((await state()).mode,'offer');
    await page.waitForFunction(()=>!document.getElementById('rejectArt').hidden,{},{timeout:20000});
   }
+  if(file==='school-flight.html'){
+   await page.waitForFunction(()=>window.FlightState?.ready);
+   await page.locator('#flightStart-0').click();
+   assert.equal(await page.evaluate(()=>window.FlightState.collected),'Б');
+   assert.equal(await page.locator('.lada').getAttribute('src'),'images/lada-cutout.webp');
+   const drag=async()=>{
+    const token=await page.locator('#dragToken').boundingBox();
+    const step=await page.evaluate(()=>window.FlightState.step);
+    const dest=await page.locator('#ringHost .node').nth(step+1).boundingBox();
+    assert(token&&dest,'Rider and next letter must be visible');
+    await page.mouse.move(token.x+token.width/2,token.y+token.height/2);
+    await page.mouse.down();
+    await page.mouse.move(dest.x+dest.width/2,dest.y+dest.height/2,{steps:14});
+    await page.mouse.up();
+    await page.waitForFunction(n=>window.FlightState.step===n,step+1,{timeout:5000});
+    await page.waitForTimeout(500);
+   };
+   await drag();assert.equal(await page.evaluate(()=>window.FlightState.collected),'БР');
+   await drag();assert.equal(await page.locator('#flightResult').textContent(),'БРА');
+   assert(await page.locator('#flightResult').isVisible());
+   await page.locator('button[id^="flightNext-"]').click();
+   assert.equal(await page.evaluate(()=>window.FlightState.collected),'К');
+   await page.locator('button[id^="flightReset-"]').click();
+   assert.equal(await page.evaluate(()=>window.FlightState.collected),'Б');
+  }
   if(file==='school-reading.html'){
    await page.waitForFunction(()=>document.getElementById('readingScene')?.dataset.state==='ready',{},{timeout:25000});
    assert(await page.locator('#rivalArm').isHidden());assert(await page.locator('#ladaArm').isHidden());const first=await page.locator('#readingPrompt').textContent();
