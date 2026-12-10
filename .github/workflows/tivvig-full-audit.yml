@@ -11,6 +11,8 @@ on:
       - 'tests/firebase-sync-contract.mjs'
       - 'tests/wardrobe-stability.mjs'
       - 'tests/tablet-viewport.spec.mjs'
+      - 'tools/**'
+      - 'tests/asset-audit.py'
       - 'firebase.database.rules.json'
       - '.github/workflows/tivvig-full-audit.yml'
   workflow_dispatch:
@@ -25,6 +27,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -36,6 +40,13 @@ jobs:
         run: node tests/firebase-sync-contract.mjs
       - name: Check wardrobe updates, sprite reuse and anti-recursive navigation
         run: node tests/wardrobe-stability.mjs
+      - name: Validate new WebP assets
+        env:
+          BASE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          python3 -m pip install --user Pillow
+          python3 tests/asset-audit.py --base "$BASE_SHA" --head "$HEAD_SHA"
       - name: Install browser tests
         run: npm install --no-save --package-lock=false playwright@1.57.0
       - name: Install Chromium and WebKit

@@ -8,6 +8,7 @@
  registry.src=url.href;
  registry.onload=()=>{
   window.dispatchEvent(new Event("tivvig:registry-ready"));
+  if(new URLSearchParams(location.search).get("coop")!=="1"||window.parent===window)return;
   const bridge=document.createElement("script");
   bridge.src="world-coop-bridge.js?v=15&fresh="+Date.now();
   bridge.onerror=()=>showError("Не загрузилась синхронизация игры. Проверь интернет.");

@@ -97,8 +97,9 @@ async function testOne(ctx,file,profile){
    const g=page.locator('#guides path').first();
    const pts=await g.evaluate(p=>Array.from({length:121},(_,i)=>{const q=p.getPointAtLength(p.getTotalLength()*i/120),z=new DOMPoint(q.x,q.y).matrixTransform(p.getScreenCTM());return {x:z.x,y:z.y}}));
    await page.mouse.move(pts[0].x,pts[0].y);await page.mouse.down();for(const pt of pts.slice(1))await page.mouse.move(pt.x,pt.y);await page.mouse.up();
-   assert.equal(await page.locator('#marks [data-complete=true]').count(),1,'Tracing marks a completed contour');
-   for(let j=0;j<15;j++){const pt=await page.locator('#writingBoard').evaluate((svg,j)=>{const p=new DOMPoint(244+j*50,j%2?654:704).matrixTransform(svg.getScreenCTM());return{x:p.x,y:p.y}},j);await page.mouse.click(pt.x,pt.y)}
+   assert.equal(await page.locator('#marks path.ink').first().getAttribute('data-complete'),'true','Tracing marks the first contour');
+   await page.locator('#resetTool').click();
+   for(let j=0;j<15;j++){const pt=await page.locator('#drawingSpace').evaluate((svg,j)=>{const p=new DOMPoint(244+j*50,j%2?654:704).matrixTransform(svg.getScreenCTM());return{x:p.x,y:p.y}},j);await page.mouse.click(pt.x,pt.y)}
    assert.equal((await state()).dotStep,15,'All puppy dots connected');
    await page.locator('#resetTool').click();assert.equal((await state()).page,1);
    assert.equal((await state()).mode,'sheet');assert.equal((await state()).dotStep,0);
@@ -168,6 +169,39 @@ async function testOne(ctx,file,profile){
  }catch(e){failures.push(profile+' '+file+' '+String(e).slice(0,450))}
  finally{await page.close()}
 }
+async function syncSmoke(browser,name){
+ const ctx=await browser.newContext({viewport:{width:1280,height:800}});
+ const page=await ctx.newPage();
+ const epoch='test-epoch-123456789';
+ try{
+  await page.route(BASE+'__sync_harness.html',r=>r.fulfill({contentType:'text/html',body:`<!doctype html><meta charset="utf-8"><style>iframe{width:48%;height:680px}</style><script>window.syncEvents=[];addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.from==='tivvig-world')syncEvents.push(e.data)})</script><iframe id="teacher" src="remote-sync-test.html?coop=1&role=teacher&seed=${epoch}"></iframe><iframe id="student" src="remote-sync-test.html?coop=1&role=student&seed=${epoch}"></iframe>`}));
+  await page.goto(BASE+'__sync_harness.html');
+  const ready=()=>page.waitForFunction(()=>window.syncEvents.filter(e=>e.type==='ready').length>=2,{},{timeout:15000});
+  await ready();
+  const teacher=page.frameLocator('#teacher'),student=page.frameLocator('#student');
+  const count=async f=>f.locator('#count').textContent();
+  async function deliver(targetEpoch,ids=['teacher','student']){
+   await page.evaluate(({targetEpoch,ids})=>ids.forEach(id=>document.getElementById(id).contentWindow.postMessage({from:'tivvig-parent',type:'click',value:{selector:'#starButton'},epoch:targetEpoch},location.origin)),{targetEpoch,ids});
+  }
+  async function waitCount(n){await page.waitForFunction(n=>['teacher','student'].every(id=>document.getElementById(id).contentDocument.getElementById('count').textContent===n+' / 5'),n,{timeout:5000});}
+  await teacher.locator('#starButton').click();
+  await page.waitForFunction(()=>syncEvents.some(e=>e.type==='click'));
+  assert.equal(await count(teacher),'0 / 5');assert.equal(await count(student),'0 / 5');
+  await deliver('wrong-epoch');await page.waitForTimeout(250);
+  assert.equal(await count(teacher),'0 / 5');assert.equal(await count(student),'0 / 5');
+  await deliver(epoch);await waitCount(1);
+  await student.locator('#starButton').click();
+  await page.waitForFunction(()=>syncEvents.filter(e=>e.type==='click').length>=2);
+  assert.equal(await count(student),'1 / 5');
+  await deliver(epoch);await waitCount(2);
+  await page.evaluate(()=>{window.syncEvents=[];document.getElementById('student').src+='&retry=1'});
+  await page.waitForFunction(()=>syncEvents.some(e=>e.type==='ready'),{},{timeout:15000});
+  assert.equal(await count(student),'0 / 5');
+  await deliver(epoch,['student']);await deliver(epoch,['student']);await waitCount(2);
+  console.log('COOP BRIDGE PASS',name,'two iframes, both click directions, stale epoch, replay after reload (simulated server)');
+ }catch(e){failures.push(name+' co-op bridge '+String(e));}
+ finally{await ctx.close()}
+}
 async function batch(browser,profile,config,subset=pages){
  const ctx=await browser.newContext({...config,reducedMotion:'reduce'});
  for(let i=0;i<subset.length;i+=4)await Promise.all(subset.slice(i,i+4).map(p=>testOne(ctx,p,profile)));
@@ -178,6 +212,7 @@ try{
  for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   const browser=await engine.launch({headless:true});
   try{
+   await syncSmoke(browser,name);
    await batch(browser,name+' desktop',{viewport:{width:1280,height:800}});
    await batch(browser,name+' tablet',{viewport:{width:1024,height:768},hasTouch:true,isMobile:true});
    await batch(browser,name+' phone',{viewport:{width:390,height:844},hasTouch:true,isMobile:true});
