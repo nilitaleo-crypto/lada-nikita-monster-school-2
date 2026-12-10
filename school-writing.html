@@ -78,7 +78,7 @@ function gate(){registerControls();const rev=generation,p=page,m=mode;for(const 
 $('nextTool').onclick=()=>control('next');$('skipTool').onclick=()=>control('skip');$('resetTool').onclick=()=>control('reset');window.addEventListener('tivvig:bridge-ready',gate);
 const ART_BASE='images/magic-school/wednesday-gifts/';
 const artCache=new Map();
-function artURL(kind,p){return ART_BASE+(kind==='offer'&&p===1?'accept-2':kind+'-'+(p+1))+'.webp?v=1'}
+function artURL(){return ART_BASE+'accept-2.webp?v=1'}
 function preload(kind,p){const url=artURL(kind,p);if(!artCache.has(url)){const im=new Image();im.src=url;const ready=im.decode().then(()=>{if(im.naturalWidth!==1672||im.naturalHeight!==941)throw Error('Art dimensions');return url});ready.catch(()=>artCache.delete(url));artCache.set(url,ready)}return artCache.get(url)}
 async function showSceneArt(){const token=++artToken,img=$('rejectArt');if(mode==='sheet'){preload('offer',page).catch(()=>{});return}
 try{const url=await preload('offer',page);if(token!==artToken)return;img.src=url;await img.decode();if(token!==artToken)return;img.hidden=false;$('rewardFallback').setAttribute('display','none')}
