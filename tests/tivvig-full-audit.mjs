@@ -88,6 +88,12 @@ async function testOne(ctx,file,profile){
    await page.waitForFunction(()=>document.getElementById('schoolScene')?.dataset.state==='ready',{},{timeout:25000});
   }
   if(file==='school-writing.html'){
+   await page.waitForFunction(()=>window.WednesdayWriting?.state.mode==='intro');
+   assert(await page.locator('#writingIntro').isVisible());
+   await page.locator('#introToys').click();assert.equal(await page.evaluate(()=>window.WednesdayWriting.state.page),2);
+   assert.equal(await page.evaluate(()=>window.WednesdayWriting.state.paths),12);
+   await page.goto(BASE+file,{waitUntil:'load'});
+   await page.locator('#introDog').click();
    await page.waitForFunction(()=>window.WednesdayWriting?.state.paths>0);
    const state=()=>page.evaluate(()=>window.WednesdayWriting.state);
    assert.equal((await state()).page,1);
@@ -121,6 +127,7 @@ async function testOne(ctx,file,profile){
    assert.equal(await page.locator('#finishTool').getAttribute('href'),'school-hall.html');
    await page.locator('#finishTool').click();await page.waitForURL('**/school-hall.html',{timeout:10000});
    await page.goto(BASE+file,{waitUntil:'load'});
+   await page.locator('#introDog').click();
    await page.locator('#skipTool').click();assert.equal((await state()).mode,'offer');
    await page.waitForFunction(()=>!document.getElementById('rejectArt').hidden,{},{timeout:20000});
   }
