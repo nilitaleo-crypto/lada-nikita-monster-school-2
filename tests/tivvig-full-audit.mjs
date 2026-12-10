@@ -117,6 +117,16 @@ async function testOne(ctx,file,profile){
    await page.locator('#flightStart-0').click();
    assert.equal(await page.evaluate(()=>window.FlightState.collected),'Б');
    assert.equal(await page.locator('.lada').getAttribute('src'),'images/lada-cutout.webp');
+   const assertClearLetters=async()=>{
+    const label=await page.locator('#letters').boundingBox();
+    const animal=await page.locator('#animal').boundingBox();
+    const broom=await page.locator('#dragToken .broom').boundingBox();
+    const stage=await page.locator('#flightScene').boundingBox();
+    assert(label&&animal&&broom&&stage,'Flight artwork must be visible');
+    assert(label.y+label.height+1<=Math.min(animal.y,broom.y),'Letter must stay above animal and broom');
+    assert(label.y>=stage.y&&label.x>=stage.x&&label.x+label.width<=stage.x+stage.width,'Letters must fit inside scene');
+   };
+   await assertClearLetters();
    const drag=async()=>{
     const token=await page.locator('#dragToken').boundingBox();
     const step=await page.evaluate(()=>window.FlightState.step);
@@ -129,8 +139,8 @@ async function testOne(ctx,file,profile){
     await page.waitForFunction(n=>window.FlightState.step===n,step+1,{timeout:5000});
     await page.waitForTimeout(500);
    };
-   await drag();assert.equal(await page.evaluate(()=>window.FlightState.collected),'БР');
-   await drag();assert.equal(await page.locator('#flightResult').textContent(),'БРА');
+   await drag();assert.equal(await page.evaluate(()=>window.FlightState.collected),'БР');await assertClearLetters();
+   await drag();assert.equal(await page.locator('#flightResult').textContent(),'БРА');await assertClearLetters();
    assert(await page.locator('#flightResult').isVisible());
    await page.locator('button[id^="flightNext-"]').click();
    assert.equal(await page.evaluate(()=>window.FlightState.collected),'К');
