@@ -87,6 +87,21 @@ async function testOne(ctx,file,profile){
    await page.goto(BASE+file,{waitUntil:'load'});
    await page.waitForFunction(()=>document.getElementById('schoolScene')?.dataset.state==='ready',{},{timeout:25000});
   }
+  if(file==='school-time.html'){
+   await page.waitForFunction(()=>window.TimeRoom?.state.ready);
+   assert.equal(await page.locator('#timeRoom').getAttribute('data-frame'),'0');
+   await page.locator('#timeClock').click();
+   assert(await page.locator('#timeSprite').evaluate(e=>e.classList.contains('ring')));
+   await page.locator('#timeHourglass').click();
+   assert.equal(await page.locator('#timeRoom').getAttribute('data-frame'),'1');
+   await page.locator('#timeNext').click();
+   assert.equal(await page.locator('#timeRoom').getAttribute('data-frame'),'2');
+   await page.locator('#timeNext').click();
+   assert.equal(await page.locator('#timeRoom').getAttribute('data-frame'),'3');
+   await page.locator('#timePrev').click();
+   assert.equal(await page.locator('#timeRoom').getAttribute('data-frame'),'2');
+   await page.waitForFunction(()=>window.TimeRoom?.state.ready);
+  }
   if(file==='school-writing.html'){
    await page.waitForFunction(()=>window.WednesdayWriting?.state.mode==='intro');
    assert(await page.locator('#writingIntro').isVisible());

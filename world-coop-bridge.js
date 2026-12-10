@@ -11,7 +11,7 @@ if(window.__tivvigWorldBridgeStarted)return;
 window.__tivvigWorldBridgeStarted=true;
 if(current==="index.html")document.querySelectorAll('a[href="coop.html"]').forEach(a=>{a.style.display="none";});
 const isMaze=current==="vulkan-labirint.html";
-const schoolReplay=["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html","school-flight.html","school-flight-fork.html","school-flight-words.html","school-flight-storm.html"].includes(current);let historyPending=false,historyEnded=false,replayBlocked=false;
+const schoolReplay=["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html","school-flight.html","school-flight-fork.html","school-flight-words.html","school-flight-storm.html","school-time.html"].includes(current);let historyPending=false,historyEnded=false,replayBlocked=false;
 let role=q.get("role")==="teacher"?"teacher":"student",replaying=false,lastCursor=0,lastScroll=0;
 let lastOutfitNotice=null;
 const tag="[data-tivvig-online]";
