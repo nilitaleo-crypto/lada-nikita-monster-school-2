@@ -68,7 +68,7 @@ document.addEventListener("click",e=>{
  if(current==="school-flight-words.html"&&role!=="teacher"&&/^wordReset-\d+$/.test(target.id)){e.preventDefault();e.stopImmediatePropagation();return;}
  if(current==="school-flight-storm.html"&&role!=="teacher"&&/^storm(?:Again|Reset)-\d+$/.test(target.id)){e.preventDefault();e.stopImmediatePropagation();return;}
  if(current==="school-flight-fork.html"&&role!=="teacher"&&/^fork(?:Again|Reset)-\d+$/.test(target.id)){e.preventDefault();e.stopImmediatePropagation();return;}
- if(current==="school-flight.html"&&role!=="teacher"&&/^flight(?:Start|Confirm|Again|Reset)-\d+$/.test(target.id)){e.preventDefault();e.stopImmediatePropagation();return;}
+ if(current==="school-flight.html"&&role!=="teacher"&&/^flight(?:Start|Confirm|Again|Reset|Next)-\d+$/.test(target.id)){e.preventDefault();e.stopImmediatePropagation();return;}
  if(current==="school-reading.html"&&role!=="teacher"&&(target.closest("#teacherTools")||target.matches('.sheet-home,.sheet-next'))){e.preventDefault();e.stopImmediatePropagation();return;}
  // iPad WebAudio must be unlocked by a real local gesture, not a Firebase replay.
  // The sound-check button is strictly LOCAL on each iPad/iPhone/computer.
@@ -166,7 +166,7 @@ function replayNext(){
    if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
  }
  if(current==="school-flight.html"){
-   const m=/^#flight(?:Start|Confirm|Again|Reset)-(\d+)$/.exec(task.selector);
+   const m=/^#flight(?:Start|Confirm|Again|Reset|Next)-(\d+)$/.exec(task.selector);
    const revision=Number(document.getElementById("flightScene")?.dataset.flightRevision);
    if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
  }
@@ -244,6 +244,7 @@ window.addEventListener("tivvig:request-click",e=>{
  if(replaying)return;
  const selector=e.detail?.selector;
  if(typeof selector!=="string")return;
+ if(current==="school-flight.html"&&/^#flightConfirm-\d+$/.test(selector)){const revision=Number(document.getElementById("flightScene")?.dataset.flightRevision);if(!historyPending&&!replayBlocked&&selector==="#flightConfirm-"+revision)send("click",{selector});return;}
  if(current==="hades-cerberus.html"&&/^#cerberus-route-[0-8]-(a|b)$/.test(selector)){send("click",{selector});return;}
  if(current==="hades-charon.html"&&/^#charon-route-[0-7]-[0-5]$/.test(selector)){send("click",{selector});return;}
  if(current==="egypt-zoo-hippo.html"&&/^#hippoBubble[0-2]$/.test(selector)){send("click",{selector});return;}
