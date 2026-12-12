@@ -94,15 +94,17 @@ async function testOne(ctx,file,profile){
    assert(await page.locator('#timePrev').isDisabled());
    await page.locator('#timeClock').click();
    assert(await page.locator('#timeSprite').evaluate(e=>e.classList.contains('ring')));
-   for(let i=1;i<=4;i++){
+   for(let i=1;i<=9;i++){
     await page.locator('#timeNext').click();
     assert.equal(await state(),String(i));
-    await page.waitForFunction(n=>{const a=document.querySelector('#timeArt');return a.complete&&a.naturalWidth===1439&&a.src.endsWith('bolik-'+n+'.webp')},i+1);
+    await page.waitForFunction(n=>{const a=document.querySelector('#timeArt');return a.complete&&a.naturalWidth===(n<5?1439:1320)&&a.src.endsWith((n<5?'bolik-'+(n+1):'volik-'+(n-4))+'.webp')},i);
+    assert.equal(await page.locator('#timeTitle').textContent(),i<5?'Утро Болика':'Утро Волика');
     await page.locator('#timeObject').click();
+    if(i===5){await page.locator('#timeClock').click();assert(await page.locator('#timeSprite').evaluate(e=>e.classList.contains('ring')));}
    }
    assert(await page.locator('#timeNext').isDisabled());
-   await page.locator('#timePrev').click();
-   assert.equal(await state(),'3');
+   for(let i=8;i>=4;i--){await page.locator('#timePrev').click();assert.equal(await state(),String(i));}
+   assert.equal(await page.locator('#timeTitle').textContent(),'Утро Болика');
   }
   if(file==='school-writing.html'){
    await page.waitForFunction(()=>window.WednesdayWriting?.state.mode==='intro');
