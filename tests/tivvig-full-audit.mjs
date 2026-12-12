@@ -88,19 +88,21 @@ async function testOne(ctx,file,profile){
    await page.waitForFunction(()=>document.getElementById('schoolScene')?.dataset.state==='ready',{},{timeout:25000});
   }
   if(file==='school-time.html'){
+   const state=()=>page.locator('#timeRoom').getAttribute('data-frame');
    await page.waitForFunction(()=>window.TimeRoom?.state.ready);
-   assert.equal(await page.locator('#timeRoom').getAttribute('data-frame'),'0');
+   assert.equal(await state(),'0');
+   assert(await page.locator('#timePrev').isDisabled());
    await page.locator('#timeClock').click();
    assert(await page.locator('#timeSprite').evaluate(e=>e.classList.contains('ring')));
-   await page.locator('#timeHourglass').click();
-   assert.equal(await page.locator('#timeRoom').getAttribute('data-frame'),'1');
-   await page.locator('#timeNext').click();
-   assert.equal(await page.locator('#timeRoom').getAttribute('data-frame'),'2');
-   await page.locator('#timeNext').click();
-   assert.equal(await page.locator('#timeRoom').getAttribute('data-frame'),'3');
+   for(let i=1;i<=4;i++){
+    await page.locator('#timeNext').click();
+    assert.equal(await state(),String(i));
+    await page.waitForFunction(n=>{const a=document.querySelector('#timeArt');return a.complete&&a.naturalWidth===1439&&a.src.endsWith('bolik-'+n+'.webp')},i+1);
+    await page.locator('#timeObject').click();
+   }
+   assert(await page.locator('#timeNext').isDisabled());
    await page.locator('#timePrev').click();
-   assert.equal(await page.locator('#timeRoom').getAttribute('data-frame'),'2');
-   await page.waitForFunction(()=>window.TimeRoom?.state.ready);
+   assert.equal(await state(),'3');
   }
   if(file==='school-writing.html'){
    await page.waitForFunction(()=>window.WednesdayWriting?.state.mode==='intro');
