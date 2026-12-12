@@ -87,6 +87,17 @@ async function testOne(ctx,file,profile){
    await page.goto(BASE+file,{waitUntil:'load'});
    await page.waitForFunction(()=>document.getElementById('schoolScene')?.dataset.state==='ready',{},{timeout:25000});
   }
+  if(file==='school-greenhouse.html'){
+   await page.waitForFunction(()=>window.Greenhouse?.state.ready);
+   const state=()=>page.evaluate(()=>window.Greenhouse.state);
+   const answers=[[0,1,0,1],[1,0,2,1],[1,0,1,2],[1,1,0,1]];
+   for(let l=0;l<4;l++){
+    await page.locator('button[id$="-open-'+l+'"]').click();assert.equal((await state()).lesson,l);
+    for(let i=0;i<4;i++){const a=answers[l][i];await page.locator('button[id$="-pick-'+(a===0?1:0)+'"]').click();assert.equal((await state()).step,i);const b=page.locator('button[id$="-pick-'+a+'"]');const box=await b.boundingBox();assert(box&&box.width>=44&&box.height>=44);await b.click();assert.equal((await state()).step,i+1);}
+    await page.locator('button[id$="-finish"]').click();
+   }
+   assert.deepEqual((await state()).completed,[0,1,2,3]);
+  }
   if(file==='school-time.html'){
    const state=()=>page.locator('#timeRoom').getAttribute('data-frame');
    await page.waitForFunction(()=>window.TimeRoom?.state.ready);

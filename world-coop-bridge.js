@@ -11,7 +11,7 @@ if(window.__tivvigWorldBridgeStarted)return;
 window.__tivvigWorldBridgeStarted=true;
 if(current==="index.html")document.querySelectorAll('a[href="coop.html"]').forEach(a=>{a.style.display="none";});
 const isMaze=current==="vulkan-labirint.html";
-const schoolReplay=["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html","school-flight.html","school-flight-fork.html","school-flight-words.html","school-flight-storm.html","school-time.html"].includes(current);let historyPending=false,historyEnded=false,replayBlocked=false;
+const schoolReplay=["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html","school-flight.html","school-flight-fork.html","school-flight-words.html","school-flight-storm.html","school-time.html","school-greenhouse.html"].includes(current);let historyPending=false,historyEnded=false,replayBlocked=false;
 let role=q.get("role")==="teacher"?"teacher":"student",replaying=false,lastCursor=0,lastScroll=0;
 let lastOutfitNotice=null;
 const tag="[data-tivvig-online]";
@@ -186,6 +186,7 @@ function replayNext(){
    const revision=Number(document.getElementById("readingScene")?.dataset.readingRevision);
    if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
  }
+ if(current==="school-greenhouse.html"){const m=/^#green-(\d+)-/.exec(task.selector);const revision=window.Greenhouse?.state?.revision;if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}}
  const el=elementFor(task.selector);
  // Older reading-room histories contain a manual Next action. Auto-advance
  // already consumed that transition; acknowledge the obsolete click without waiting.
