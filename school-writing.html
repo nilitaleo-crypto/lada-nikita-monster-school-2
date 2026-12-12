@@ -49,6 +49,25 @@
 @keyframes toyShake{25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
 @media(orientation:portrait){.roomSpeech{font-size:15px}.toySprite{width:34vw}.sortChoices{gap:5px}.sortChoices button{padding:6px;min-width:45%}.roomTeacher{top:22%}}
 @media(prefers-reduced-motion:reduce){.toySprite,#finalCat,.sortChoices button.wrong{animation:none}.roomBackdrop{transition:none}}
+
+/* 16 generated sprites: each isolated cell has transparent edges. */
+.atlasToy,#finalCat{background-image:url('images/magic-school/wednesday-toys-v2.webp?v=1');background-size:400% 400%;background-position:var(--sx,0%) var(--sy,0%);background-repeat:no-repeat}
+#finalCat{background-position:0% 0%}
+.toySort{left:32%;right:5%;top:14%;bottom:10%;gap:0;justify-content:space-between}
+#sortToy{display:block;flex:0 0 auto;width:min(27vw,24vh);min-width:78px;min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:0;background-color:transparent;touch-action:none;cursor:grab;user-select:none;z-index:4;animation:none;transition:filter .15s}
+#sortToy:active{cursor:grabbing}#sortToy.dragging{position:fixed;margin:0;z-index:20;pointer-events:none;transition:none;filter:drop-shadow(0 5px 12px #ffe1a8)}
+.sortChoices{height:48%;align-items:stretch;gap:14%;justify-content:center}
+.sortChoices .toyChest{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;width:43%;height:100%;border:0;background:transparent;padding:0;gap:0;position:relative;touch-action:manipulation}
+.chestArt{display:block;width:min(100%,25vh);aspect-ratio:1;max-height:88%;filter:drop-shadow(0 7px 10px #170d20aa);pointer-events:none}
+.chestLabel{font:bold clamp(14px,2vw,23px) Georgia,serif;background:#30213ae8;color:#fff0d7;border-radius:10px;padding:3px 9px;white-space:nowrap;pointer-events:none}.chestLabel b{font-size:.8em;color:#e5c58a}
+.toyChest.over,.toyChest.success{filter:drop-shadow(0 0 13px #ffe6a2)}.toyChest.success{animation:chestPulse .4s ease-out}
+#tasteGame{position:absolute;left:32%;right:5%;top:15%;bottom:11%;display:flex;flex-direction:column;align-items:center;gap:4%}
+#tasteGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4%;width:100%;min-height:0;flex:1;align-items:center;justify-items:center}
+.tasteToy{position:relative;width:100%;height:auto;max-height:100%;aspect-ratio:1;min-height:0;min-width:44px;padding:0;border:0;background-color:transparent;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 5px 7px #130b20);transition:filter .2s,opacity .2s,transform .2s}
+.tasteToy.chosen{opacity:.2;transform:scale(.8);pointer-events:none}.tasteToy.chosen::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#ffde91;font:bold clamp(20px,4vw,48px) system-ui}.tasteToy.wrong,#sortToy.wrong{animation:toyShake .35s ease-in-out}
+@keyframes chestPulse{50%{transform:scale(1.07)}}
+@media(orientation:portrait){.toySort,#tasteGame{left:22%;right:3%;top:23%;bottom:8%}.sortChoices{gap:6%}#sortToy{width:23vw}.chestArt{width:100%;max-height:85%}.chestLabel{font-size:12px}#tasteGrid{gap:2%}}
+@media(prefers-reduced-motion:reduce){.toyChest.success,.tasteToy.wrong,#sortToy.wrong{animation:none}.tasteToy{transition:none}}
 </style></head><body><main><nav><a href="school-hall.html">← Холл</a><h1>Венсдей</h1><a href="magic-school.html">Выход</a></nav>
 <div id="writingStage" class="stage" data-page="2" data-mode="intro">
 <svg id="writingBoard" viewBox="0 0 1200 820" xmlns="http://www.w3.org/2000/svg" aria-label="Прописи: обводи рисунки и соединяй точки">
@@ -69,7 +88,8 @@
 <div class="roomBackdrop" aria-hidden="true"></div><div class="roomTeacher" aria-hidden="true"><img id="roomTeacherArt" alt="" hidden></div>
 <div class="roomSpeech" id="roomSpeech">Опять эти игрушки!</div>
 <div id="roomIntroButtons"><button id="introDog" class="intro-choice dog" type="button" data-tivvig-local-hold>Щеночек</button><button id="introToys" class="intro-choice toys" type="button" data-tivvig-local-hold>Игрушки</button></div>
-<div id="toySort" class="toySort" hidden><div id="sortProgress" class="sortProgress" aria-live="polite"></div><div id="sortToy" class="toySprite" role="img"></div><div class="sortChoices"><button id="sortSoft" type="button" data-tivvig-local-hold>Мягкая</button><button id="sortHard" type="button" data-tivvig-local-hold>Твёрдая</button></div></div>
+<div id="toySort" class="toySort" hidden><div id="sortProgress" class="sortProgress" aria-live="polite"></div><button id="sortToy" class="toySprite atlasToy" type="button" data-tivvig-local-hold aria-label="Перетащи игрушку"></button><div class="sortChoices"><button id="sortSoft" class="toyChest" type="button" data-tivvig-local-hold aria-label="Сундук мягких игрушек"><span class="atlasToy chestArt" style="--sx:66.6667%;--sy:100%"></span><span class="chestLabel">Мягкие <b id="softCount">0</b></span></button><button id="sortHard" class="toyChest" type="button" data-tivvig-local-hold aria-label="Сундук твёрдых игрушек"><span class="atlasToy chestArt" style="--sx:100%;--sy:100%"></span><span class="chestLabel">Твёрдые <b id="hardCount">0</b></span></button></div></div>
+<div id="tasteGame" hidden><div id="tasteProgress" class="sortProgress" aria-live="polite"></div><div id="tasteGrid"></div></div>
 <button id="openToyGift" type="button" data-tivvig-local-hold hidden aria-label="Открыть последний подарок"><span aria-hidden="true">✦</span> Открыть</button><div id="finalCat" class="toySprite" role="img" aria-label="Чёрный игрушечный кот" hidden></div>
 </div>
 <img id="rejectArt" width="1672" height="941" class="rewardart" alt="" hidden draggable="false"><div id="rewardCaption" class="rewardcaption" hidden>Цирковой щеночек</div><svg id="giftBadge" class="giftbadge" viewBox="0 0 220 180" hidden aria-hidden="true"></svg>
@@ -77,7 +97,10 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg',board=$('writingBoard'),stage=$('writingStage'),guides=$('guides'),marks=$('marks'),exercise=$('exercise'),pencil=$('pencil'),query=new URLSearchParams(location.search),online=query.get('coop')==='1'&&parent!==window,student=online&&query.get('role')!=='teacher';
-let page=2,mode='intro',generation=0,paths=[],visited=new Map(),pending=new Set(),dots=[],dotStep=0,activePointer=null,lastPoint=null,stroke=null,strokePoints=[],artToken=0,paint='#765290';const proxies=new Map();let sortIndex=0;const toys=[{name:'Плюшевый мишка',soft:true,sprite:0},{name:'Деревянная лошадка',soft:false,sprite:3},{name:'Паровоз',soft:false,sprite:4},{name:'Барабан',soft:false,sprite:5}];
+let page=2,mode='intro',generation=0,paths=[],visited=new Map(),pending=new Set(),dots=[],dotStep=0,activePointer=null,lastPoint=null,stroke=null,strokePoints=[],artToken=0,paint='#765290';const proxies=new Map();let sortIndex=0,tasteMask=0,drag=null,selectedToy=false;
+const toys=[{name:'Плюшевый мишка',soft:true,sprite:8},{name:'Деревянная лошадка',soft:false,sprite:9},{name:'Радужный плюшевый заяц',soft:true,sprite:6},{name:'Металлический паровоз',soft:false,sprite:10},{name:'Плюшевый паук',soft:true,sprite:3},{name:'Барабан',soft:false,sprite:11},{name:'Плюшевый кот',soft:true,sprite:0},{name:'Игрушечная машинка',soft:false,sprite:13},{name:'Плюшевый заяц',soft:true,sprite:12},{name:'Фарфоровая кукла',soft:false,sprite:2}];
+const taste=[{name:'Розовый пони',sprite:4,like:false},{name:'Чёрный кот',sprite:0,like:true},{name:'Сияющий мишка',sprite:5,like:false},{name:'Ворон',sprite:1,like:true},{name:'Готическая кукла',sprite:2,like:true},{name:'Радужный зайка',sprite:6,like:false},{name:'Розовый единорог',sprite:7,like:false},{name:'Плюшевый паук',sprite:3,like:true}];
+const wantedMask=taste.reduce((m,t,i)=>m|(t.like?1<<i:0),0);
 function el(tag,attrs={},parentNode){const x=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>x.setAttribute(k,String(v)));if(parentNode)parentNode.append(x);return x}
 function path(d,attrs={},parentNode=exercise){return el('path',{d,...attrs},parentNode)}
 function txt(x,y,t,attrs={},parentNode=exercise){const e=el('text',{x,y,'text-anchor':'middle',fill:'#604858','font-size':22,...attrs},parentNode);e.textContent=t;return e}
@@ -107,29 +130,42 @@ function render(){for(const [id,b] of proxies){const m=/^write-(?:shape|dot|ctl|
 $('sheetScene').setAttribute('display',mode==='sheet'?'inline':'none');
 $('rewardFallback').setAttribute('display','none');
 $('rejectArt').hidden=true;$('rewardCaption').hidden=true;$('giftBadge').setAttribute('hidden','');
-$('palette').hidden=mode!=='sheet';$('skipTool').hidden=mode!=='sheet'||student;
+$('palette').hidden=mode!=='sheet';$('skipTool').hidden=student||!(mode==='sheet'||(mode==='offer'&&page===2&&tasteMask!==wantedMask));
 $('resetTool').hidden=student||mode!=='sheet';$('nextTool').hidden=student||mode==='intro'||(page===2&&mode!=='sheet');$('nextTool').textContent=mode==='sheet'?'Готово →':'Дальше →';
 $('finishTool').hidden=student||!(page===2&&mode==='reward');$('rewardCaption').textContent=page===1?'Цирковой щеночек':mode==='reward'?'Венсдей отвергает игрушки':'Подарок: игрушки';
 if(mode==='sheet'){$('heading').textContent=page===1?'Соедини точки по порядку':'Нарисуй по строчкам';exercise.replaceChildren();guides.replaceChildren();marks.replaceChildren();pencil.replaceChildren();paths=[];visited=new Map();pending=new Set();dots=[];dotStep=0;if(page===1)dog();else rows();demonstrate()}
 else if(mode!=='intro'){const target=$('fallbackGift');target.replaceChildren();const inner=el('svg',{width:220,height:180,viewBox:'0 0 220 180'},target);gift(inner,page)}
 gate();renderToyRoom()}
-function next(){if(mode==='sheet'){generation++;sortIndex=0;mode='offer';render();return}if(mode==='offer'&&page===1){generation++;page=2;mode='sheet';render();return}if(mode==='offer'&&page===2&&sortIndex>=toys.length){generation++;mode='reward';render()}}
-function control(action){if(student)return;const rev=generation,p=page,m=mode,key='ctl-'+rev+'-'+p+'-'+m+'-'+action;dispatch(makeProxy(key,()=>{if(generation!==rev||page!==p||mode!==m)return;if(action==='reset'){generation++;mode='sheet';render()}else if(action==='skip'||action==='next')next()}))}
-function registerControls(){const rev=generation,p=page,m=mode;if(m==='intro'){for(const [n,id] of [[1,'introDog'],[2,'introToys']]){const proxy=makeProxy('ctl-'+rev+'-'+p+'-intro-'+n,()=>{if(generation!==rev||mode!=='intro')return;generation++;page=n;mode='sheet';render()});$(id).onclick=()=>dispatch(proxy)}return}for(const action of ['next','skip','reset']){makeProxy('ctl-'+rev+'-'+p+'-'+m+'-'+action,()=>{if(generation!==rev||page!==p||mode!==m)return;if(action==='reset'){generation++;mode='sheet';render()}else if(action==='skip'||action==='next')next()})}}
+function next(){if(mode==='sheet'){generation++;sortIndex=0;tasteMask=0;selectedToy=false;mode='offer';render();return}if(mode==='offer'&&page===1){generation++;page=2;mode='sheet';render();return}if(mode==='offer'&&page===2&&sortIndex>=toys.length&&tasteMask===wantedMask){generation++;mode='reward';render()}}
+function advanceControl(action){if(action==='skip'&&mode==='offer'&&page===2){if(sortIndex<toys.length)sortIndex=toys.length;else tasteMask=wantedMask;generation++;render();return}next()}
+function control(action){if(student)return;const rev=generation,p=page,m=mode,key='ctl-'+rev+'-'+p+'-'+m+'-'+action;dispatch(makeProxy(key,()=>{if(generation!==rev||page!==p||mode!==m)return;if(action==='reset'){generation++;mode='sheet';render()}else if(action==='skip'||action==='next')advanceControl(action)}))}
+function registerControls(){const rev=generation,p=page,m=mode;if(m==='intro'){for(const [n,id] of [[1,'introDog'],[2,'introToys']]){const proxy=makeProxy('ctl-'+rev+'-'+p+'-intro-'+n,()=>{if(generation!==rev||mode!=='intro')return;generation++;page=n;mode='sheet';render()});$(id).onclick=()=>dispatch(proxy)}return}for(const action of ['next','skip','reset']){makeProxy('ctl-'+rev+'-'+p+'-'+m+'-'+action,()=>{if(generation!==rev||page!==p||mode!==m)return;if(action==='reset'){generation++;mode='sheet';render()}else if(action==='skip'||action==='next')advanceControl(action)})}}
 function syncPaint(){for(const b of $('palette').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.color===paint))}
 function gate(){registerControls();const rev=generation,p=page,m=mode;for(const [i,b] of [...$('palette').querySelectorAll('button')].entries()){const id=makeProxy('paint-'+rev+'-'+p+'-'+m+'-'+i,()=>{if(generation!==rev||page!==p||mode!==m)return;paint=b.dataset.color;syncPaint()});b.onclick=()=>dispatch(id)}syncPaint();const ready=!online||!!window.__tivvigWorldBridgeStarted;for(const id of ['introDog','introToys','nextTool','resetTool','skipTool'])$(id).disabled=!ready;$('finishTool').setAttribute('aria-disabled',String(!ready));$('finishTool').style.pointerEvents=ready?'':'none'}
 $('nextTool').onclick=()=>control('next');$('skipTool').onclick=()=>control('skip');$('resetTool').onclick=()=>control('reset');window.addEventListener('tivvig:bridge-ready',gate);
-function renderToyRoom(){
-const room=$('writingIntro'),intro=mode==='intro',sorting=mode==='offer'&&page===2&&sortIndex<toys.length,opening=mode==='offer'&&page===2&&sortIndex>=toys.length;
-room.dataset.phase=mode;$('roomIntroButtons').hidden=!intro;$('toySort').hidden=!sorting;$('openToyGift').hidden=!opening;$('finalCat').hidden=mode!=='reward';
-$('roomSpeech').textContent=intro?'Опять эти игрушки!':mode==='reward'?'Этот мне нравится.':opening?'Что в последней коробке?':page===1?'Щеночек готов!':'Разберём игрушки.';
-const rev=generation,step=sortIndex,ready=!online||!!window.__tivvigWorldBridgeStarted;
-if(sorting){const item=toys[step],sprite=$('sortToy');sprite.style.backgroundPosition=(item.sprite/6*100)+'% 0';sprite.setAttribute('aria-label',item.name);$('sortProgress').textContent='●'.repeat(step)+'○'.repeat(toys.length-step);
-for(const [id,soft] of [['sortSoft',true],['sortHard',false]]){const btn=$(id);btn.disabled=!ready;const proxy=makeProxy('ctl-'+rev+'-'+page+'-sort-'+step+'-'+id,()=>{if(generation!==rev||mode!=='offer'||sortIndex!==step)return;if(soft!==item.soft){btn.classList.remove('wrong');void btn.offsetWidth;btn.classList.add('wrong');return}sortIndex++;generation++;render()});btn.onclick=()=>dispatch(proxy)}}
-if(opening){const proxy=makeProxy('ctl-'+rev+'-'+page+'-open-gift',()=>{if(generation!==rev||mode!=='offer'||sortIndex!==toys.length)return;next()});$('openToyGift').disabled=!ready;$('openToyGift').onclick=()=>dispatch(proxy)}
+function setSprite(node,i){node.style.setProperty('--sx',(i%4/3*100)+'%');node.style.setProperty('--sy',(Math.floor(i/4)/3*100)+'%');node.style.backgroundPosition='var(--sx) var(--sy)'}
+function readyRoom(){return !online||!!window.__tivvigWorldBridgeStarted}
+function shake(node){node.classList.remove('wrong');void node.offsetWidth;node.classList.add('wrong')}
+function chestAt(x,y){for(const id of ['sortSoft','sortHard']){const b=$(id),r=b.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return id}return null}
+function clearDrag(){if(!drag)return;const sprite=$('sortToy');const pointer=drag.pointer;drag=null;sprite.classList.remove('dragging');for(const k of ['left','top','width','height'])sprite.style.removeProperty(k);for(const id of ['sortSoft','sortHard'])$(id).classList.remove('over');try{if(sprite.hasPointerCapture(pointer))sprite.releasePointerCapture(pointer)}catch{}}
+function setupDrag(){const sprite=$('sortToy');sprite.addEventListener('pointerdown',e=>{if(!readyRoom()||mode!=='offer'||page!==2||sortIndex>=toys.length||drag||e.button!==0)return;e.preventDefault();const r=sprite.getBoundingClientRect();drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width,h:r.height,moved:false};try{sprite.setPointerCapture(e.pointerId)}catch{}});
+sprite.addEventListener('pointermove',e=>{if(!drag||drag.pointer!==e.pointerId)return;const d=drag;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>6)d.moved=true;if(!d.moved)return;e.preventDefault();sprite.classList.add('dragging');Object.assign(sprite.style,{left:(e.clientX-d.dx)+'px',top:(e.clientY-d.dy)+'px',width:d.w+'px',height:d.h+'px'});const hit=chestAt(e.clientX,e.clientY);for(const id of ['sortSoft','sortHard'])$(id).classList.toggle('over',id===hit)});
+sprite.addEventListener('pointerup',e=>{if(!drag||drag.pointer!==e.pointerId)return;const moved=drag.moved,hit=moved?chestAt(e.clientX,e.clientY):null;clearDrag();if(hit)$(hit).click();else if(!moved){selectedToy=true;sprite.focus({preventScroll:true})}});
+for(const ev of ['pointercancel','lostpointercapture'])sprite.addEventListener(ev,clearDrag);
+sprite.addEventListener('click',()=>{selectedToy=true});
 }
-window.addEventListener('tivvig:bridge-ready',renderToyRoom);
-// Reuse the exact original hall model, reading only the five chunks covering it.
+function renderToyRoom(){
+clearDrag();const room=$('writingIntro'),intro=mode==='intro',sorting=mode==='offer'&&page===2&&sortIndex<toys.length,choosing=mode==='offer'&&page===2&&sortIndex>=toys.length&&tasteMask!==wantedMask,opening=mode==='offer'&&page===2&&sortIndex>=toys.length&&tasteMask===wantedMask;
+room.dataset.phase=mode;$('roomIntroButtons').hidden=!intro;$('toySort').hidden=!sorting;$('tasteGame').hidden=!choosing;$('openToyGift').hidden=!opening;$('finalCat').hidden=mode!=='reward';
+$('roomSpeech').textContent=intro?'Опять эти игрушки!':mode==='reward'?'Этот мне нравится.':opening?'Что в последней коробке?':page===1?'Щеночек готов!':choosing?'Что понравится Венсдей?':'Разложи по сундукам.';
+const rev=generation,step=sortIndex,ready=readyRoom();
+if(sorting){const item=toys[step],sprite=$('sortToy');setSprite(sprite,item.sprite);sprite.setAttribute('aria-label',item.name);sprite.disabled=!ready;$('sortProgress').textContent=(step+1)+' / '+toys.length;$('softCount').textContent=toys.slice(0,step).filter(t=>t.soft).length;$('hardCount').textContent=toys.slice(0,step).filter(t=>!t.soft).length;
+for(const [id,soft] of [['sortSoft',true],['sortHard',false]]){const btn=$(id);btn.disabled=!ready;const proxy=makeProxy('ctl-'+rev+'-'+page+'-sort-'+step+'-'+id,()=>{if(generation!==rev||mode!=='offer'||sortIndex!==step)return;if(soft!==item.soft){shake(sprite);return}sortIndex++;generation++;selectedToy=false;render();btn.classList.remove('success');void btn.offsetWidth;btn.classList.add('success')});btn.onclick=()=>dispatch(proxy)}}
+if(choosing){const grid=$('tasteGrid');grid.replaceChildren();const done=taste.filter((_,i)=>tasteMask&(1<<i)).length;$('tasteProgress').textContent='●'.repeat(done)+'○'.repeat(4-done);
+taste.forEach((item,i)=>{const btn=document.createElement('button');btn.type='button';btn.id='tasteToy'+i;btn.className='atlasToy tasteToy';btn.setAttribute('data-tivvig-local-hold','');btn.setAttribute('aria-label',item.name);setSprite(btn,item.sprite);const picked=!!(tasteMask&(1<<i));btn.classList.toggle('chosen',picked);btn.disabled=!ready||picked;const proxy=makeProxy('ctl-'+rev+'-'+page+'-taste-'+i,()=>{if(generation!==rev||mode!=='offer'||sortIndex!==toys.length||tasteMask&(1<<i))return;if(!item.like){shake(btn);return}tasteMask|=1<<i;generation++;render()});btn.onclick=()=>dispatch(proxy);grid.append(btn)})}
+if(opening){const proxy=makeProxy('ctl-'+rev+'-'+page+'-open-gift',()=>{if(generation!==rev||mode!=='offer'||sortIndex!==toys.length||tasteMask!==wantedMask)return;next()});$('openToyGift').disabled=!ready;$('openToyGift').onclick=()=>dispatch(proxy)}
+}
+setupDrag();window.addEventListener('tivvig:bridge-ready',renderToyRoom);
 const magicFallback=$('rewardFallback').querySelector('g[transform="translate(225 188)"]');
 if(magicFallback){const copy=magicFallback.cloneNode(true);copy.removeAttribute('transform');$('magicTeacherFallback').append(copy)}
 let teacherUrl=null;
@@ -169,6 +205,6 @@ function demonstrate(){
 }
 window.addEventListener('pagehide',e=>{if(!e.persisted&&teacherUrl)URL.revokeObjectURL(teacherUrl)});
 loadMagicTeacher();
-render();window.WednesdayWriting={get state(){return {page,mode,generation,paths:paths.length,dotStep,paint,sortIndex}}};
+render();window.WednesdayWriting={get state(){return {page,mode,generation,paths:paths.length,dotStep,paint,sortIndex,tasteMask}}};
 })();
 </script><script src="game-runtime.js?v=1" defer></script></body></html>

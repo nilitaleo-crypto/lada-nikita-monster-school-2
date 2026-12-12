@@ -139,7 +139,14 @@ async function testOne(ctx,file,profile){
    assert.equal(await page.locator('#marks path.ink').first().getAttribute('data-complete'),'true','Toy contour is traceable');
    await page.locator('#resetTool').click();assert.equal((await state()).page,2);assert.equal((await state()).mode,'sheet');
    await page.locator('#nextTool').click();assert.equal((await state()).mode,'offer');
-   assert(await page.locator('#toySort').isVisible());await page.locator('#sortHard').click();assert.equal((await state()).sortIndex,0,'Wrong answer does not advance');await page.locator('#sortSoft').click();for(let i=0;i<3;i++)await page.locator('#sortHard').click();assert.equal((await state()).sortIndex,4);
+   assert(await page.locator('#toySort').isVisible());
+   const dragTo=async id=>{const a=await page.locator('#sortToy').boundingBox(),b=await page.locator('#'+id).boundingBox();assert(a&&b);await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:12});await page.mouse.up()};
+   await dragTo('sortHard');assert.equal((await state()).sortIndex,0,'Wrong drop does not advance');await dragTo('sortSoft');assert.equal((await state()).sortIndex,1);
+   for(const id of ['sortHard','sortSoft','sortHard','sortSoft','sortHard','sortSoft','sortHard','sortSoft','sortHard'])await page.locator('#'+id).click();
+   assert.equal((await state()).sortIndex,10);assert(await page.locator('#tasteGame').isVisible());assert.equal(await page.locator('#tasteGrid button').count(),8);
+   await page.locator('#tasteToy0').click();assert.equal((await state()).tasteMask,0);
+   for(const i of [1,3,4,7])await page.locator('#tasteToy'+i).click();
+   assert.equal((await state()).tasteMask,154);assert(await page.locator('#openToyGift').isVisible());
    await page.locator('#openToyGift').click();assert.equal((await state()).mode,'reward');assert(await page.locator('#finalCat').isVisible());
    assert(await page.locator('#nextTool').isHidden());
    assert.equal(await page.locator('#finishTool').getAttribute('href'),'school-hall.html');
@@ -147,7 +154,7 @@ async function testOne(ctx,file,profile){
    await page.goto(BASE+file,{waitUntil:'load'});
    await page.locator('#introDog').click();
    await page.locator('#skipTool').click();assert.equal((await state()).mode,'offer');
-   await page.waitForFunction(()=>!document.getElementById('rejectArt').hidden,{},{timeout:20000});
+   assert.equal(await page.locator('#roomSpeech').textContent(),'Щеночек готов!');
   }
   if(file==='school-flight.html'){
    await page.waitForFunction(()=>window.FlightState?.ready);
