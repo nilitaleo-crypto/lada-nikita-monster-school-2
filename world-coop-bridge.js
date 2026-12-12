@@ -141,8 +141,9 @@ function replayNext(){
  // Mirror actions carry a scene revision: a second tap from the other device
  // cannot reopen an earlier exercise or hold up the rest of the replay queue.
  if(current==="school-math.html"){
-   const m=/^#logic(?:Reveal|Next|Reset)-(\d+)-(\d+)$/.exec(task.selector);
+   const m=/^#(?:logic(?:Reveal|Next|Reset)-|escapeAnswer-)(\d+)-(\d+)(?:-\d+)?$/.exec(task.selector);
    const state=window.KatyaLogic?.state;
+   if(state?.mode==="gasha"&&/^#logic(?:Reveal|Next)-\d+-\d+$/.test(task.selector)){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
    if(m&&state&&(Number(m[1])<state.revision||(Number(m[1])===state.revision&&Number(m[2])<state.index))){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
  }
  if(current==="school-writing.html"){
