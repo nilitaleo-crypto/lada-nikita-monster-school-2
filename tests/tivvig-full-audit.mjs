@@ -93,7 +93,7 @@ async function testOne(ctx,file,profile){
    const answers=[[0,1,0,1],[1,0,2,1],[1,0,1,2],[1,1,0,1]];
    for(let l=0;l<4;l++){
     await page.locator('button[id$="-open-'+l+'"]').click();assert.equal((await state()).lesson,l);
-    for(let i=0;i<4;i++){const a=answers[l][i];await page.locator('button[id$="-pick-'+(a===0?1:0)+'"]').click();assert.equal((await state()).step,i);const b=page.locator('button[id$="-pick-'+a+'"]');const box=await b.boundingBox();assert(box&&box.width>=44&&box.height>=44);await b.click();assert.equal((await state()).step,i+1);}
+    for(let i=0;i<4;i++){const a=answers[l][i];await page.locator('button[id$="-pick-'+(a===0?1:0)+'"]').click();assert.equal((await state()).step,i);const b=page.locator('button[id$="-pick-'+a+'"]');assert.equal(await b.locator('.choiceLabel').count(),1);assert.equal(await b.locator('.art,.actionArt').count(),1);const box=await b.boundingBox();assert(box&&box.width>=44&&box.height>=44);await b.click();assert.equal((await state()).step,i+1);}
     await page.locator('button[id$="-finish"]').click();
    }
    assert.deepEqual((await state()).completed,[0,1,2,3]);
