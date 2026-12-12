@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Миссис Венсдей — Подарки</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Миссис Венсдей — Игрушечный кошмар</title>
 <style>
 *{box-sizing:border-box}html{background:#21182c;color:#fff2dc}body{margin:0;font-family:Georgia,serif}main{max-width:1600px;margin:auto;padding:6px 12px}nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 auto 6px;max-width:1400px}nav a,button,.toolrow a{font:inherit;color:#fff3dc;background:#4c3458;border:1px solid #c8aa76;border-radius:9px;padding:8px 13px;text-decoration:none;min-height:44px;cursor:pointer;touch-action:manipulation}h1{font-size:clamp(17px,2.3vw,27px);font-weight:normal;margin:0;text-align:center}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #ffe28e;outline-offset:2px}.stage{position:relative;isolation:isolate;aspect-ratio:1200/820;width:min(100%,calc((100dvh - 70px)*1200/820));margin:auto;overflow:hidden;border:1px solid #b59878;border-radius:12px;background:#33233f}.stage:not([data-mode=sheet]){aspect-ratio:1672/941;width:min(100%,calc((100dvh - 70px)*1672/941))}.stage>svg#writingBoard{display:block;width:100%;height:100%;touch-action:none;user-select:none}.sheet{fill:#fbf3df;stroke:#a88758;stroke-width:3}.guide{fill:none;stroke:#847773;stroke-width:3.8;stroke-dasharray:1 8;stroke-linecap:round;stroke-linejoin:round}.ink{fill:none;stroke:#765290;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.live{fill:none;stroke:#ad78cb;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.rule{stroke:#a9b8c5;stroke-width:1.7}.sample{stroke:#735a4f;stroke-width:1.5}.toolrow{position:absolute;z-index:4;left:1.5%;right:1.5%;bottom:1.4%;display:flex;justify-content:space-between;align-items:center;gap:5px;pointer-events:none}.toolrow>*{pointer-events:auto}.toolrow button,.toolrow a{font-size:clamp(13px,1.6vw,19px);min-height:44px;background:#4b3358ec}.toolrow .next{background:#5b3948;border-color:#d6b97f;font-weight:bold}.toolrow .skip{background:#392b46}.proxy{position:fixed!important;left:0;top:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none}.rewardart{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#30213a;z-index:1}.rewardcaption{position:absolute;z-index:3;top:3%;left:50%;transform:translateX(-50%);text-align:center;padding:7px 16px;background:#292035ed;border:1px solid #d4b57c;border-radius:9px;max-width:94%;white-space:nowrap;font-size:clamp(16px,2.8vw,34px);color:#fff2d9}.giftbadge{position:absolute;z-index:3;right:5%;bottom:12%;width:23%;height:30%;filter:drop-shadow(0 5px 10px #1d112c);pointer-events:none}.palette{display:flex;gap:5px;position:absolute;z-index:4;left:2%;top:3%;flex-direction:column}.palette button{width:clamp(30px,4vw,44px);height:clamp(30px,4vw,44px);min-height:30px;padding:0;border-radius:50%;border:2px solid #f4dfb9;background:var(--paint)}.palette button[aria-pressed=true]{outline:3px solid #f9e4a4;outline-offset:2px}.counter{position:absolute;z-index:3;right:3%;top:3%;background:#47334f;color:#ffe9ba;padding:5px 10px;border-radius:16px;font:bold clamp(13px,1.6vw,20px) system-ui,sans-serif}.small{font:12px system-ui,sans-serif;margin:0;text-align:center}.done{color:#f4dda9}[hidden]{display:none!important}@media(orientation:portrait){.stage{width:100%;aspect-ratio:1200/930}main{padding:5px}.toolrow{bottom:1%;flex-wrap:wrap}.toolrow button{padding:5px 8px}nav a{font-size:13px}}@media(max-width:420px){.toolrow button{font-size:12px;min-height:40px}.rewardcaption{white-space:normal}}
 
@@ -27,6 +27,28 @@
 @media(orientation:portrait){.stage[data-mode=intro]{width:100%}}
 @media(max-width:480px){.intro-choice.toys{right:3%;bottom:4%}.intro-choice.dog{left:3%;bottom:4%}}
 
+
+/* New toy invasion: generated room and individually animated toy sprites. */
+.toyroom{background:#251a30;z-index:5}
+.roomBackdrop{position:absolute;inset:0;background:url('images/magic-school/wednesday-toy-room.webp?v=1') center center/cover no-repeat;transition:filter .4s,transform .6s}
+.roomTeacher{position:absolute;left:12%;top:19%;width:24%;height:50%;overflow:hidden;pointer-events:none;filter:drop-shadow(0 7px 10px #180e22aa)}
+.roomTeacher img{position:absolute;left:0;top:0;width:100%;height:auto;object-fit:contain}
+.roomSpeech{position:absolute;left:4%;top:5%;max-width:48%;font-size:clamp(16px,2.5vw,31px);background:#281c35e8;color:#fff3d9;border:1px solid #d1b582;border-radius:12px;padding:.45em .75em;text-align:center}
+.toyroom[data-phase=offer] .roomBackdrop,.toyroom[data-phase=reward] .roomBackdrop{filter:brightness(.52) blur(2px);transform:scale(1.025)}
+.toyroom[data-phase=offer] .roomTeacher,.toyroom[data-phase=reward] .roomTeacher{left:5%;top:15%;width:24%;height:66%}
+.toyroom[data-phase=offer] .roomSpeech,.toyroom[data-phase=reward] .roomSpeech{left:35%;max-width:60%}
+.toySort{position:absolute;left:35%;right:4%;top:17%;bottom:11%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%}
+.toySprite{width:min(34vw,34vh);aspect-ratio:1;background-image:url('images/magic-school/wednesday-toy-atlas.webp?v=1');background-size:700% 100%;background-position:0 0;background-repeat:no-repeat;filter:drop-shadow(0 8px 15px #100a1caa);animation:toyAppear .35s ease-out both}
+.sortProgress{font:bold clamp(18px,2.5vw,28px) system-ui,sans-serif;color:#f8e0a4;letter-spacing:.15em}
+.sortChoices{display:flex;gap:12px;justify-content:center;width:100%}.sortChoices button{min-width:34%;font:bold clamp(15px,2vw,24px) Georgia,serif;min-height:48px}
+.sortChoices button.wrong{animation:toyShake .35s ease-in-out;background:#713c57}
+#openToyGift{position:absolute;left:53%;top:43%;font:bold clamp(20px,3vw,38px) Georgia,serif;padding:1em 1.2em;box-shadow:0 0 30px #d8b17b70}
+#finalCat{position:absolute;left:48%;top:26%;width:min(42vw,47vh);background-position:100% 0;animation:toyAppear .75s ease-out both}
+.stage:not([data-mode=sheet]) .toolrow{z-index:7}
+@keyframes toyAppear{from{opacity:.2;transform:translateY(12%) scale(.75)}to{opacity:1;transform:none}}
+@keyframes toyShake{25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+@media(orientation:portrait){.roomSpeech{font-size:15px}.toySprite{width:34vw}.sortChoices{gap:5px}.sortChoices button{padding:6px;min-width:45%}.roomTeacher{top:22%}}
+@media(prefers-reduced-motion:reduce){.toySprite,#finalCat,.sortChoices button.wrong{animation:none}.roomBackdrop{transition:none}}
 </style></head><body><main><nav><a href="school-hall.html">← Холл</a><h1>Венсдей</h1><a href="magic-school.html">Выход</a></nav>
 <div id="writingStage" class="stage" data-page="2" data-mode="intro">
 <svg id="writingBoard" viewBox="0 0 1200 820" xmlns="http://www.w3.org/2000/svg" aria-label="Прописи: обводи рисунки и соединяй точки">
@@ -43,36 +65,19 @@
 <path d="M140 690H1060L1000 744H200Z" fill="#77515f"/><g transform="translate(225 188)"><path d="M45 158Q-15 242-22 440H258Q249 235 191 157Z" fill="#242238" stroke="#9879a2" stroke-width="5"/><ellipse cx="119" cy="85" rx="76" ry="93" fill="#e6b6a8"/><path d="M38 100Q1 12 63-10Q139-52 198 29L210 117Q185 89 175 31Q101 91 38 100Z" fill="#3f273e"/><path d="M39 84Q8 39 62 7M52 50Q81-12 110 1M100 32Q144-15 181 33M168 23Q212 45 203 98" stroke-width="15" stroke-linecap="round" fill="none" stroke="#a469b6"/><path d="M64 82L99 94M178 82L143 94" stroke="#542c3c" stroke-width="8" stroke-linecap="round"/><circle cx="84" cy="105" r="5"/><circle cx="156" cy="105" r="5"/><path d="M99 151Q121 130 143 151" stroke="#5e3042" fill="none" stroke-width="6"/><path d="M68 210L120 260L170 210" stroke="#f0d7d0" stroke-width="14" fill="none"/><path d="M191 223Q246 222 285 173L303 191Q262 278 215 292" fill="#b27db1" stroke="#6b486e" stroke-width="5"/><path d="M285 173L314 144L336 164L303 191" fill="#e6b6a8"/></g>
 <g transform="translate(735 196)"><path d="M-20 414Q-8 244 53 174L170 174Q229 237 248 414Z" fill="#3c5065" stroke="#839a9c" stroke-width="5"/><ellipse cx="112" cy="93" rx="83" ry="95" fill="#e4bda4"/><path d="M33 101Q2-20 118-7Q211-11 195 101L167 41Q83 79 33 101Z" fill="#573d36"/><path d="M54 91Q76 74 95 88M135 88Q159 74 179 91" fill="none" stroke="#61413b" stroke-width="5"/><circle cx="80" cy="107" r="5"/><circle cx="155" cy="107" r="5"/><path d="M94 146Q116 136 139 146" fill="none" stroke="#865345" stroke-width="5"/><path d="M56 202L113 246L169 202" fill="#d8cfba"/><path d="M-15 249Q-58 250-87 284" stroke="#3c5065" stroke-width="44" fill="none" stroke-linecap="round"/><circle cx="-92" cy="285" r="18" fill="#e4bda4"/></g><g id="fallbackGift" transform="translate(505 400)"></g>
 </g></svg>
-<div id="writingIntro" class="intro"><img src="images/magic-school/wednesday-gifts/offer-3.webp?v=1" alt="Венсдей среди горы цветов и подарков поклонника" draggable="false"><svg class="intro-flowers" viewBox="0 0 1672 941" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<radialGradient id="introRose"><stop offset="0" stop-color="#ffdbc7"/><stop offset=".42" stop-color="#d28d9f"/><stop offset="1" stop-color="#743854"/></radialGradient>
-<radialGradient id="introViolet"><stop offset="0" stop-color="#e7c6ff"/><stop offset=".55" stop-color="#9670ad"/><stop offset="1" stop-color="#44325c"/></radialGradient>
-<radialGradient id="introCream"><stop offset="0" stop-color="#fff8d9"/><stop offset=".55" stop-color="#dcbf87"/><stop offset="1" stop-color="#a07462"/></radialGradient>
-<linearGradient id="introLeaf" x2="1" y2="1"><stop stop-color="#74947c"/><stop offset="1" stop-color="#283c36"/></linearGradient>
-<linearGradient id="introPaper" x2="1" y2="1"><stop stop-color="#c1a2a0"/><stop offset=".5" stop-color="#6f485f"/><stop offset="1" stop-color="#372a45"/></linearGradient>
-<g id="introPetals"><path d="M0-32C-25-51-47-17-27 0C-52 21-18 48 0 28C21 50 50 21 28 0C47-25 18-51 0-32Z"/><path d="M0-25C-19-28-28-10-14 1C-24 17-7 32 5 18C22 28 32 5 15-3C22-19 8-30 0-25Z" fill="none" stroke="#f6d3cd" stroke-opacity=".52" stroke-width="2"/><path d="M-13 0Q-4-17 9-6Q23 9 4 15Q-12 13-9 5Q-4-4 6 3" stroke="#49233e" stroke-opacity=".52" fill="none" stroke-width="2.3"/></g>
-<g id="introBouquet">
-<g stroke="#526f59" stroke-width="5" stroke-linecap="round" fill="none"><path d="M0 193Q-15 101-84 21M0 193Q25 87 98 12M0 193L-9-69M0 193Q-10 62-43-38M0 193Q16 47 51-42M0 193L-111 56M0 193L107 61"/></g>
-<g fill="url(#introLeaf)" stroke="#455d4e" stroke-width="1.2"><path d="M-17 120Q-98 119-103 65Q-45 65-17 120ZM22 96Q60 34 111 47Q104 89 22 96ZM-11 81Q-83 41-67-5Q-10 13-11 81ZM19 50Q29-14 80-28Q88 28 19 50ZM-47 104Q-124 106-135 48Q-70 49-47 104ZM38 117Q113 81 135 99Q114 149 38 117Z"/></g>
-<use href="#introPetals" transform="translate(-86 14) rotate(-15) scale(1.05)" fill="url(#introRose)"/>
-<use href="#introPetals" transform="translate(85 11) rotate(35) scale(.95)" fill="url(#introViolet)"/>
-<use href="#introPetals" transform="translate(-10 -55) rotate(12) scale(1.2)" fill="url(#introCream)"/>
-<use href="#introPetals" transform="translate(-48 -20) rotate(20) scale(.9)" fill="url(#introViolet)"/>
-<use href="#introPetals" transform="translate(48 -28) rotate(-10) scale(1.1)" fill="url(#introRose)"/>
-<use href="#introPetals" transform="translate(-101 55) rotate(15) scale(.8)" fill="url(#introCream)"/>
-<use href="#introPetals" transform="translate(106 63) rotate(-12) scale(.75)" fill="url(#introRose)"/>
-<use href="#introPetals" transform="translate(3 28) rotate(-15) scale(1.3)" fill="url(#introRose)"/>
-<path d="M-125 90L-25 207L0 251L30 205L124 90L40 125L0 156L-43 123Z" fill="url(#introPaper)" stroke="#b693a1" stroke-width="2"/>
-<path d="M-25 207Q-70 172-58 163Q-40 149 0 195Q45 151 61 165Q75 183 25 207L0 198Z" fill="#a85c85" stroke="#dfacbc" stroke-width="2"/><path d="M-7 199L-36 237L-10 227L0 206L25 244L32 220L9 199Z" fill="#a85c85"/>
-</g></defs>
-<g opacity=".96"><use href="#introBouquet" transform="translate(109 527) rotate(-22) scale(1.35)"/><use href="#introBouquet" transform="translate(1565 511) rotate(25) scale(1.35)"/><use href="#introBouquet" transform="translate(276 742) rotate(24) scale(.95)"/><use href="#introBouquet" transform="translate(1390 735) rotate(-25) scale(.95)"/><use href="#introBouquet" transform="translate(40 820) rotate(-35) scale(.87)"/><use href="#introBouquet" transform="translate(1640 810) rotate(28) scale(.9)"/></g>
-</svg><button id="introDog" class="intro-choice dog" type="button" data-tivvig-local-hold aria-label="Цирковой щеночек"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#edc7a1" d="M9 11Q2 6 3 20L9 27Q9 35 20 35Q31 35 31 27L37 20Q38 6 31 11Q20 5 9 11"/><circle cx="14" cy="20" r="2" fill="#40283a"/><circle cx="26" cy="20" r="2" fill="#40283a"/><ellipse cx="20" cy="26" rx="4" ry="3" fill="#40283a"/></svg>Щеночек</button><button id="introToys" class="intro-choice toys" type="button" data-tivvig-local-hold aria-label="Разобрать игрушки"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 14H35V35H5Z" fill="#c471a1" stroke="#ffdc98" stroke-width="2"/><path d="M20 14V35M5 22H35" stroke="#ffdc98" stroke-width="4"/><path d="M20 14Q2 8 10 3Q18 0 20 14Q22 0 30 3Q38 8 20 14" fill="#f2b9cd" stroke="#ffdc98" stroke-width="2"/></svg>Игрушки</button></div>
-<img id="rejectArt" width="1672" height="941" class="rewardart" alt="Венсдей принимает циркового щеночка от поклонника" hidden draggable="false"><div id="rewardCaption" class="rewardcaption" hidden>Цирковой щеночек</div><svg id="giftBadge" class="giftbadge" viewBox="0 0 220 180" hidden aria-hidden="true"></svg>
+<div id="writingIntro" class="intro toyroom" data-phase="intro">
+<div class="roomBackdrop" aria-hidden="true"></div><div class="roomTeacher" aria-hidden="true"><img id="roomTeacherArt" alt="" hidden></div>
+<div class="roomSpeech" id="roomSpeech">Опять эти игрушки!</div>
+<div id="roomIntroButtons"><button id="introDog" class="intro-choice dog" type="button" data-tivvig-local-hold>Щеночек</button><button id="introToys" class="intro-choice toys" type="button" data-tivvig-local-hold>Игрушки</button></div>
+<div id="toySort" class="toySort" hidden><div id="sortProgress" class="sortProgress" aria-live="polite"></div><div id="sortToy" class="toySprite" role="img"></div><div class="sortChoices"><button id="sortSoft" type="button" data-tivvig-local-hold>Мягкая</button><button id="sortHard" type="button" data-tivvig-local-hold>Твёрдая</button></div></div>
+<button id="openToyGift" type="button" data-tivvig-local-hold hidden aria-label="Открыть последний подарок"><span aria-hidden="true">✦</span> Открыть</button><div id="finalCat" class="toySprite" role="img" aria-label="Чёрный игрушечный кот" hidden></div>
+</div>
+<img id="rejectArt" width="1672" height="941" class="rewardart" alt="" hidden draggable="false"><div id="rewardCaption" class="rewardcaption" hidden>Цирковой щеночек</div><svg id="giftBadge" class="giftbadge" viewBox="0 0 220 180" hidden aria-hidden="true"></svg>
 <div class="palette" id="palette" aria-label="Цвет карандаша"><button type="button" data-tivvig-local-hold data-color="#765290" aria-label="Фиолетовый" style="--paint:#765290"></button><button type="button" data-tivvig-local-hold data-color="#be587a" aria-label="Розовый" style="--paint:#be587a"></button><button type="button" data-tivvig-local-hold data-color="#4d865d" aria-label="Зелёный" style="--paint:#4d865d"></button><button type="button" data-tivvig-local-hold data-color="#507cae" aria-label="Синий" style="--paint:#507cae"></button><button type="button" data-tivvig-local-hold data-color="#d39a38" aria-label="Золотой" style="--paint:#d39a38"></button></div><div class="toolrow"><button id="resetTool" type="button" data-tivvig-local-hold>Заново</button><button id="skipTool" class="skip" type="button" data-tivvig-local-hold>Пропустить</button><button id="nextTool" class="next" type="button" data-tivvig-local-hold>Готово →</button><a id="finishTool" class="next" href="school-hall.html" hidden>В холл →</a></div></div><p id="gameConnection" class="small" role="status" aria-live="polite"></p></main>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg',board=$('writingBoard'),stage=$('writingStage'),guides=$('guides'),marks=$('marks'),exercise=$('exercise'),pencil=$('pencil'),query=new URLSearchParams(location.search),online=query.get('coop')==='1'&&parent!==window,student=online&&query.get('role')!=='teacher';
-let page=2,mode='intro',generation=0,paths=[],visited=new Map(),pending=new Set(),dots=[],dotStep=0,activePointer=null,lastPoint=null,stroke=null,strokePoints=[],artToken=0,paint='#765290';const proxies=new Map();
+let page=2,mode='intro',generation=0,paths=[],visited=new Map(),pending=new Set(),dots=[],dotStep=0,activePointer=null,lastPoint=null,stroke=null,strokePoints=[],artToken=0,paint='#765290';const proxies=new Map();let sortIndex=0;const toys=[{name:'Плюшевый мишка',soft:true,sprite:0},{name:'Деревянная лошадка',soft:false,sprite:3},{name:'Паровоз',soft:false,sprite:4},{name:'Барабан',soft:false,sprite:5}];
 function el(tag,attrs={},parentNode){const x=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>x.setAttribute(k,String(v)));if(parentNode)parentNode.append(x);return x}
 function path(d,attrs={},parentNode=exercise){return el('path',{d,...attrs},parentNode)}
 function txt(x,y,t,attrs={},parentNode=exercise){const e=el('text',{x,y,'text-anchor':'middle',fill:'#604858','font-size':22,...attrs},parentNode);e.textContent=t;return e}
@@ -98,29 +103,32 @@ function start(e){if(mode!=='sheet'||activePointer!==null||(online&&!window.__ti
 function move(e){if(e.pointerId!==activePointer)return;const p=point(e);if(!p)return;e.preventDefault();if(lastPoint){let dx=p.x-lastPoint.x,dy=p.y-lastPoint.y,steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/9));for(let j=1;j<=steps;j++)trace({x:lastPoint.x+dx*j/steps,y:lastPoint.y+dy*j/steps})}localLine(p);lastPoint=p}
 function end(e){if(e.pointerId!==activePointer)return;activePointer=null;lastPoint=null;stroke=null;strokePoints=[]}
 board.addEventListener('pointerdown',start);board.addEventListener('pointermove',move);board.addEventListener('pointerup',end);board.addEventListener('pointercancel',end);board.addEventListener('lostpointercapture',end);
-function render(){for(const [id,b] of proxies){const m=/^write-(?:shape|dot|ctl|paint)-(\d+)-/.exec(id);if(m&&Number(m[1])<generation){b.remove();proxies.delete(id)}}if(activePointer!==null){try{board.releasePointerCapture(activePointer)}catch{}activePointer=null;lastPoint=null;stroke=null;strokePoints=[]}stage.dataset.page=String(page);stage.dataset.mode=mode;$('writingIntro').hidden=mode!=='intro';
+function render(){for(const [id,b] of proxies){const m=/^write-(?:shape|dot|ctl|paint)-(\d+)-/.exec(id);if(m&&Number(m[1])<generation){b.remove();proxies.delete(id)}}if(activePointer!==null){try{board.releasePointerCapture(activePointer)}catch{}activePointer=null;lastPoint=null;stroke=null;strokePoints=[]}stage.dataset.page=String(page);stage.dataset.mode=mode;$('writingIntro').hidden=mode==='sheet';
 $('sheetScene').setAttribute('display',mode==='sheet'?'inline':'none');
-$('rewardFallback').setAttribute('display',mode==='sheet'?'none':'inline');
+$('rewardFallback').setAttribute('display','none');
 $('rejectArt').hidden=true;$('rewardCaption').hidden=true;$('giftBadge').setAttribute('hidden','');
 $('palette').hidden=mode!=='sheet';$('skipTool').hidden=mode!=='sheet'||student;
-$('resetTool').hidden=student||mode!=='sheet';$('nextTool').hidden=student||mode==='intro'||(page===2&&mode==='reward');$('nextTool').textContent=mode==='sheet'?'Готово →':'Дальше →';
+$('resetTool').hidden=student||mode!=='sheet';$('nextTool').hidden=student||mode==='intro'||(page===2&&mode!=='sheet');$('nextTool').textContent=mode==='sheet'?'Готово →':'Дальше →';
 $('finishTool').hidden=student||!(page===2&&mode==='reward');$('rewardCaption').textContent=page===1?'Цирковой щеночек':mode==='reward'?'Венсдей отвергает игрушки':'Подарок: игрушки';
 if(mode==='sheet'){$('heading').textContent=page===1?'Соедини точки по порядку':'Нарисуй по строчкам';exercise.replaceChildren();guides.replaceChildren();marks.replaceChildren();pencil.replaceChildren();paths=[];visited=new Map();pending=new Set();dots=[];dotStep=0;if(page===1)dog();else rows();demonstrate()}
 else if(mode!=='intro'){const target=$('fallbackGift');target.replaceChildren();const inner=el('svg',{width:220,height:180,viewBox:'0 0 220 180'},target);gift(inner,page)}
-gate();showSceneArt()}
-function next(){if(mode==='sheet'){mode='offer';render();return}if(mode==='offer'&&page===1){generation++;page=2;mode='sheet';render();return}if(mode==='offer'&&page===2){mode='reward';render()}}
+gate();renderToyRoom()}
+function next(){if(mode==='sheet'){generation++;sortIndex=0;mode='offer';render();return}if(mode==='offer'&&page===1){generation++;page=2;mode='sheet';render();return}if(mode==='offer'&&page===2&&sortIndex>=toys.length){generation++;mode='reward';render()}}
 function control(action){if(student)return;const rev=generation,p=page,m=mode,key='ctl-'+rev+'-'+p+'-'+m+'-'+action;dispatch(makeProxy(key,()=>{if(generation!==rev||page!==p||mode!==m)return;if(action==='reset'){generation++;mode='sheet';render()}else if(action==='skip'||action==='next')next()}))}
 function registerControls(){const rev=generation,p=page,m=mode;if(m==='intro'){for(const [n,id] of [[1,'introDog'],[2,'introToys']]){const proxy=makeProxy('ctl-'+rev+'-'+p+'-intro-'+n,()=>{if(generation!==rev||mode!=='intro')return;generation++;page=n;mode='sheet';render()});$(id).onclick=()=>dispatch(proxy)}return}for(const action of ['next','skip','reset']){makeProxy('ctl-'+rev+'-'+p+'-'+m+'-'+action,()=>{if(generation!==rev||page!==p||mode!==m)return;if(action==='reset'){generation++;mode='sheet';render()}else if(action==='skip'||action==='next')next()})}}
 function syncPaint(){for(const b of $('palette').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.color===paint))}
 function gate(){registerControls();const rev=generation,p=page,m=mode;for(const [i,b] of [...$('palette').querySelectorAll('button')].entries()){const id=makeProxy('paint-'+rev+'-'+p+'-'+m+'-'+i,()=>{if(generation!==rev||page!==p||mode!==m)return;paint=b.dataset.color;syncPaint()});b.onclick=()=>dispatch(id)}syncPaint();const ready=!online||!!window.__tivvigWorldBridgeStarted;for(const id of ['introDog','introToys','nextTool','resetTool','skipTool'])$(id).disabled=!ready;$('finishTool').setAttribute('aria-disabled',String(!ready));$('finishTool').style.pointerEvents=ready?'':'none'}
 $('nextTool').onclick=()=>control('next');$('skipTool').onclick=()=>control('skip');$('resetTool').onclick=()=>control('reset');window.addEventListener('tivvig:bridge-ready',gate);
-const ART_BASE='images/magic-school/wednesday-gifts/';
-const artCache=new Map();
-function artURL(kind,p){return ART_BASE+(p===1?'accept-2':kind+'-3')+'.webp?v=1'}
-function preload(kind,p){const url=artURL(kind,p);if(!artCache.has(url)){const im=new Image();im.src=url;const ready=im.decode().then(()=>{if(im.naturalWidth!==1672||im.naturalHeight!==941)throw Error('Art dimensions');return url});ready.catch(()=>artCache.delete(url));artCache.set(url,ready)}return artCache.get(url)}
-async function showSceneArt(){const token=++artToken,img=$('rejectArt');if(mode==='intro')return;if(mode==='sheet'){preload('offer',page).catch(()=>{});if(page===2)preload('reject',page).catch(()=>{});return}
-try{const url=await preload(mode==='reward'?'reject':'offer',page);if(token!==artToken)return;img.src=url;await img.decode();if(token!==artToken)return;img.alt=page===1?'Венсдей принимает циркового щеночка':mode==='reward'?'Венсдей отвергает игрушки':'Поклонник дарит Венсдей игрушки';img.hidden=false;$('rewardFallback').setAttribute('display','none')}
-catch(e){if(token!==artToken)return;img.hidden=true;$('rewardCaption').hidden=false;console.info('Writing art fallback',e)}}
+function renderToyRoom(){
+const room=$('writingIntro'),intro=mode==='intro',sorting=mode==='offer'&&page===2&&sortIndex<toys.length,opening=mode==='offer'&&page===2&&sortIndex>=toys.length;
+room.dataset.phase=mode;$('roomIntroButtons').hidden=!intro;$('toySort').hidden=!sorting;$('openToyGift').hidden=!opening;$('finalCat').hidden=mode!=='reward';
+$('roomSpeech').textContent=intro?'Опять эти игрушки!':mode==='reward'?'Этот мне нравится.':opening?'Что в последней коробке?':page===1?'Щеночек готов!':'Разберём игрушки.';
+const rev=generation,step=sortIndex,ready=!online||!!window.__tivvigWorldBridgeStarted;
+if(sorting){const item=toys[step],sprite=$('sortToy');sprite.style.backgroundPosition=(item.sprite/6*100)+'% 0';sprite.setAttribute('aria-label',item.name);$('sortProgress').textContent='●'.repeat(step)+'○'.repeat(toys.length-step);
+for(const [id,soft] of [['sortSoft',true],['sortHard',false]]){const btn=$(id);btn.disabled=!ready;const proxy=makeProxy('ctl-'+rev+'-'+page+'-sort-'+step+'-'+id,()=>{if(generation!==rev||mode!=='offer'||sortIndex!==step)return;if(soft!==item.soft){btn.classList.remove('wrong');void btn.offsetWidth;btn.classList.add('wrong');return}sortIndex++;generation++;render()});btn.onclick=()=>dispatch(proxy)}}
+if(opening){const proxy=makeProxy('ctl-'+rev+'-'+page+'-open-gift',()=>{if(generation!==rev||mode!=='offer'||sortIndex!==toys.length)return;next()});$('openToyGift').disabled=!ready;$('openToyGift').onclick=()=>dispatch(proxy)}
+}
+window.addEventListener('tivvig:bridge-ready',renderToyRoom);
 // Reuse the exact original hall model, reading only the five chunks covering it.
 const magicFallback=$('rewardFallback').querySelector('g[transform="translate(225 188)"]');
 if(magicFallback){const copy=magicFallback.cloneNode(true);copy.removeAttribute('transform');$('magicTeacherFallback').append(copy)}
@@ -137,7 +145,7 @@ async function loadMagicTeacher(){
     const blob=new Blob([bytes.subarray(offset-first*chunk,offset-first*chunk+length)],{type:'image/webp'});
     const url=URL.createObjectURL(blob);const im=new Image();im.src=url;
     try{await im.decode();if(im.naturalWidth!==460||im.naturalHeight!==984)throw Error('Teacher dimensions')}catch(e){URL.revokeObjectURL(url);throw e}
-    teacherUrl=url;$('magicTeacherArt').setAttribute('href',url);$('magicTeacherFallback').setAttribute('display','none');
+    teacherUrl=url;$('roomTeacherArt').src=url;$('roomTeacherArt').hidden=false;$('magicTeacherArt').setAttribute('href',url);$('magicTeacherFallback').setAttribute('display','none');
   }catch(e){console.info('Original teacher fallback',e)}
 }
 function demonstrate(){
@@ -161,6 +169,6 @@ function demonstrate(){
 }
 window.addEventListener('pagehide',e=>{if(!e.persisted&&teacherUrl)URL.revokeObjectURL(teacherUrl)});
 loadMagicTeacher();
-render();window.WednesdayWriting={get state(){return {page,mode,generation,paths:paths.length,dotStep,paint}}};
+render();window.WednesdayWriting={get state(){return {page,mode,generation,paths:paths.length,dotStep,paint,sortIndex}}};
 })();
 </script><script src="game-runtime.js?v=1" defer></script></body></html>

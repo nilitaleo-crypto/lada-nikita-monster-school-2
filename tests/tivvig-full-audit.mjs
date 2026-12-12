@@ -129,7 +129,7 @@ async function testOne(ctx,file,profile){
    await page.locator('#resetTool').click();assert.equal((await state()).page,1);
    assert.equal((await state()).mode,'sheet');assert.equal((await state()).dotStep,0);
    await page.locator('#nextTool').click();assert.equal((await state()).mode,'offer');
-   await page.waitForFunction(()=>{const img=document.getElementById('rejectArt');return !img.hidden&&img.naturalWidth===1672&&img.naturalHeight===941&&img.src.includes('accept-2.webp')},{},{timeout:20000});
+   assert(await page.locator('#writingIntro').isVisible());assert.equal(await page.locator('#roomSpeech').textContent(),'Щеночек готов!');
    assert(await page.locator('#nextTool').isVisible());
    await page.locator('#nextTool').click();assert.equal((await state()).page,2);assert.equal((await state()).mode,'sheet');
    assert.equal((await state()).paths,12,'Three rows of four toy contours');
@@ -139,9 +139,8 @@ async function testOne(ctx,file,profile){
    assert.equal(await page.locator('#marks path.ink').first().getAttribute('data-complete'),'true','Toy contour is traceable');
    await page.locator('#resetTool').click();assert.equal((await state()).page,2);assert.equal((await state()).mode,'sheet');
    await page.locator('#nextTool').click();assert.equal((await state()).mode,'offer');
-   await page.waitForFunction(()=>{const i=document.getElementById('rejectArt');return !i.hidden&&i.naturalWidth===1672&&i.naturalHeight===941&&i.src.includes('offer-3.webp')},{},{timeout:20000});
-   await page.locator('#nextTool').click();assert.equal((await state()).mode,'reward');
-   await page.waitForFunction(()=>{const i=document.getElementById('rejectArt');return !i.hidden&&i.naturalWidth===1672&&i.naturalHeight===941&&i.src.includes('reject-3.webp')},{},{timeout:20000});
+   assert(await page.locator('#toySort').isVisible());await page.locator('#sortHard').click();assert.equal((await state()).sortIndex,0,'Wrong answer does not advance');await page.locator('#sortSoft').click();for(let i=0;i<3;i++)await page.locator('#sortHard').click();assert.equal((await state()).sortIndex,4);
+   await page.locator('#openToyGift').click();assert.equal((await state()).mode,'reward');assert(await page.locator('#finalCat').isVisible());
    assert(await page.locator('#nextTool').isHidden());
    assert.equal(await page.locator('#finishTool').getAttribute('href'),'school-hall.html');
    await page.locator('#finishTool').click();await page.waitForURL('**/school-hall.html',{timeout:10000});
