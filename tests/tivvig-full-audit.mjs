@@ -102,8 +102,14 @@ async function testOne(ctx,file,profile){
     await page.locator('#timeObject').click();
     if(i===5){await page.locator('#timeClock').click();assert(await page.locator('#timeSprite').evaluate(e=>e.classList.contains('ring')));}
    }
+   await page.locator('#timeNext').click();
+   assert.equal(await state(),'10');
+   await page.waitForFunction(()=>{const a=document.querySelector('#timeArt');return a.complete&&a.naturalWidth===1448&&a.naturalHeight===1086&&a.src.endsWith('idiom-bear.webp')});
+   assert.equal(await page.locator('#timeTitle').textContent(),'Идиомы');
+   assert(await page.locator('#timeClock').isHidden());
+   assert(await page.locator('#timeObject').isHidden());
    assert(await page.locator('#timeNext').isDisabled());
-   for(let i=8;i>=4;i--){await page.locator('#timePrev').click();assert.equal(await state(),String(i));}
+   for(let i=9;i>=4;i--){await page.locator('#timePrev').click();assert.equal(await state(),String(i));}
    assert.equal(await page.locator('#timeTitle').textContent(),'Утро Болика');
   }
   if(file==='school-writing.html'){
