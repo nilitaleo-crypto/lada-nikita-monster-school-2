@@ -584,6 +584,7 @@ function startPage(path,epoch){
  report('Получена общая страница из Firebase: '+(titles[path]||path));
  const url=new URL(path,location.href);url.searchParams.set("coop","1");url.searchParams.set("role",role);url.searchParams.set("seed",epoch);url.searchParams.set("build","compact-1");
  url.searchParams.set("fresh",String(Date.now()));
+ if(path==="school-writing.html")url.searchParams.set("v","6");
  $frame.src=url.href;
  refreshRemotePointer();
  // Other games keep the established replay bridge. Natalia restores one checkpoint
@@ -628,6 +629,7 @@ async function reloadSharedFrame(){
  url.searchParams.set('coop','1');url.searchParams.set('role',role);
  url.searchParams.set('seed',currentEpoch);url.searchParams.set('build','compact-1');
  url.searchParams.set('retry',String(Date.now()));
+ if(currentPage==='school-writing.html')url.searchParams.set('v','6');
  frameReady=false;schoolHistoryPending=false;schoolReplayFailed=false;lastSchoolActionKey=null;
  // Rebuild Natalia from Firebase events; never click through the old history.
  appliedEvents.clear();

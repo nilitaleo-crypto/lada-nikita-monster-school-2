@@ -79,7 +79,7 @@ async function testOne(ctx,file,profile){
    for(const [id,target] of [['hallKatya','school-math.html'],['hallPuhlis','school-reading.html'],['hallWednesday','school-writing.html']]){
     const link=page.locator('#'+id);const box=await link.boundingBox();
     assert(box&&box.width>=44&&box.height>=44,'Teacher touch target '+id);
-    assert.equal(await link.getAttribute('href'),target);
+    assert.equal((await link.getAttribute('href')).split('?')[0],target);
    }
    await page.locator('#hallKatya').click();
    await page.waitForURL('**/school-math.html',{timeout:10000});
