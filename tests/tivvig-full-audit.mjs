@@ -66,6 +66,7 @@ async function testOne(ctx,file,profile){
   const resp=await page.goto(BASE+file,{waitUntil:'load',timeout:16000});
   assert.equal(resp?.status(),200,'page responded 200');
   if(file==='index.html'){const pin=page.locator('#mapJungleIsland');assert(await pin.isVisible());const b=await pin.boundingBox();assert(b&&b.width>=44&&b.height>=44);await pin.click();await page.waitForURL('**/jungle-island.html');await page.goto(BASE+file,{waitUntil:'load'});}
+  if(file==='jungle-ruins.html'){await page.waitForFunction(()=>window.Ruins?.state.ready);const state=()=>page.evaluate(()=>window.Ruins.state);await page.locator('button[id$="-pick-1"]').click();assert.equal((await state()).index,0);await page.locator('button[id$="-pick-0"]').click();assert.equal((await state()).index,1);await page.locator('#book').click();assert(await page.locator('#original').isVisible());await page.locator('#closeBook').click();for(let i=0;i<42;i++){if((await state()).finished)break;await page.locator('#skip').click()}assert((await state()).finished);}
   if(file==='jungle-island.html'){assert.deepEqual(await page.locator('#islandArt').evaluate(i=>[i.naturalWidth,i.naturalHeight]),[1448,1086]);assert(await page.locator('.back').isVisible());}
   if(file==='magic-school.html'){
    await page.waitForFunction(()=>document.getElementById('schoolScene')?.dataset.state==='ready',{},{timeout:20000});
