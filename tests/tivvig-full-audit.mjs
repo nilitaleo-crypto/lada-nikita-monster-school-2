@@ -65,6 +65,8 @@ async function testOne(ctx,file,profile){
  try{
   const resp=await page.goto(BASE+file,{waitUntil:'load',timeout:16000});
   assert.equal(resp?.status(),200,'page responded 200');
+  if(file==='index.html'){const pin=page.locator('#mapJungleIsland');assert(await pin.isVisible());const b=await pin.boundingBox();assert(b&&b.width>=44&&b.height>=44);await pin.click();await page.waitForURL('**/jungle-island.html');await page.goto(BASE+file,{waitUntil:'load'});}
+  if(file==='jungle-island.html'){assert.deepEqual(await page.locator('#islandArt').evaluate(i=>[i.naturalWidth,i.naturalHeight]),[1448,1086]);assert(await page.locator('.back').isVisible());}
   if(file==='magic-school.html'){
    await page.waitForFunction(()=>document.getElementById('schoolScene')?.dataset.state==='ready',{},{timeout:20000});
    const art=await page.locator('#schoolArt').evaluate(i=>({w:i.naturalWidth,h:i.naturalHeight,visible:!i.hidden}));
