@@ -10,11 +10,11 @@ const V=["А","О","У","Э","Ы","И","Е","Ё","Ю","Я"];
 const C=["Б","В","Г","Д","Ж","З","К","Л","М","Н","П","Р","С","Т","Ф","Х","Ц","Ч","Ш","Щ","Ь"];
 const syll=(crop,prompt,n)=>pick("syllable",crop,prompt,["▰","▰▰","▰▰▰","▰▰▰▰"],n-1);
 const chooseLetter=(crop,answer)=>pick("match",crop,"С какого звука начинается название?",["З","Ф","Ж","Д","Ч"],["З","Ф","Ж","Д","Ч"].indexOf(answer));
-pick("match",[130,100,80,105],"К какому ведру?",["З","Ф","Ж","Д","Ч"],0);
-pick("match",[200,155,83,93],"К какому ведру?",["З","Ф","Ж","Д","Ч"],1);
-pick("match",[431,97,61,130],"К какому ведру?",["З","Ф","Ж","Д","Ч"],2);
-pick("match",[406,252,80,57],"К какому ведру?",["З","Ф","Ж","Д","Ч"],3);
-pick("match",[291,218,85,60],"К какому ведру?",["З","Ф","Ж","Д","Ч"],4);
+pick("match",[130,100,80,105],"С какой буквы начинается слово?",["З","Ф","Ж","Д","Ч"],0);
+pick("match",[200,155,83,93],"С какой буквы начинается слово?",["З","Ф","Ж","Д","Ч"],1);
+pick("match",[431,97,61,130],"С какой буквы начинается слово?",["З","Ф","Ж","Д","Ч"],2);
+pick("match",[406,252,80,57],"С какой буквы начинается слово?",["З","Ф","Ж","Д","Ч"],3);
+pick("match",[291,218,85,60],"С какой буквы начинается слово?",["З","Ф","Ж","Д","Ч"],4);
 fill("letter",[60,358,80,74],"Вставь гласные","_Т_Г","УТЮГ",V);
 fill("letter",[222,342,63,41],"Вставь гласные","Л_М_Н","ЛИМОН",V);
 fill("letter",[210,408,75,43],"Вставь гласные","_СК_М_","ЭСКИМО",V);
@@ -46,6 +46,15 @@ hard([174,99,133,85],"С",true);hard([316,106,140,81],"С",false);hard([177,191,
 fill("correct",[19,326,132,229],"Исправь слово","_УК","ЛУК",["Ж","Л","Б","С"]);
 syll([179,428,128,83],"Сколько слогов?",2);syll([337,432,104,83],"Сколько слогов?",3);
 fill("rebus",[17,565,451,98],"Отгадай загадку","___","ЭХО",C.concat(V));
+// AI illustrations, indexed by the original exercise order. No text baked into artwork.
+const hdAtlas="images/ruins/hd-atlas.webp";
+const hdFlamingo="images/ruins/hd-flamingo.webp";
+const aiArt=[
+ [[0],["flamingo"],[2],[3],[4],[5],[6],[7],[8],[9],[10,11,12],[13,14,15],[16,17,18,19]],
+ [null,[20],[21],[22],[23],[24],null,null,null],
+ [[8],["fish"],["cow"],[4],null,null,null,null,null,null,null],
+ [null,null,null,null,null,[20],null,null,null,null]
+];
 const state={room:0,index:0,revision:0,filled:"",vowels:[],finished:false,ready:false};window.Ruins={state,rooms};
 let ctx=null,enabled=true,effectTimer=0,observer=null;
 function sound(ok){if(!enabled||!ctx)return;try{const t=ctx.currentTime;const o=ctx.createOscillator(),g=ctx.createGain();o.type=ok?"sine":"triangle";o.frequency.setValueAtTime(ok?523:145,t);o.frequency.exponentialRampToValueAtTime(ok?880:95,t+.15);g.gain.setValueAtTime(.065,t);g.gain.exponentialRampToValueAtTime(.001,t+.23);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.24)}catch{}}
@@ -59,12 +68,37 @@ function button(parent,id,label,fn,small=false){const b=document.createElement("
 function fx(name,kind){root.classList.remove("success","trap","opening");root.dataset.kind=kind;void root.offsetWidth;root.classList.add(name);clearTimeout(effectTimer);effectTimer=setTimeout(()=>root.classList.remove(name),700)}
 function wrong(){sound(false);$("feedback").textContent="Попробуй ещё";fx("trap",current().kind)}
 function cropImage(rect){if(observer)observer.disconnect();const [x,y,w,h]=rect;const div=document.createElement("div");div.className="crop";const im=document.createElement("img");im.src=images[state.room];im.alt="Задание из учебника";div.append(im);source.append(div);const fit=()=>{const k=Math.min(source.clientWidth/w,source.clientHeight/h);if(k<=0)return;div.style.width=w*k+"px";div.style.height=h*k+"px";im.style.width=499*k+"px";im.style.height=700*k+"px";im.style.left=-x*k+"px";im.style.top=-y*k+"px"};fit();observer=new ResizeObserver(fit);observer.observe(source)}
+function hdPicture(key,parent){
+ const div=document.createElement("div");div.className="hd-picture";
+ if(typeof key==="string"){
+  const img=document.createElement("img");img.className="hd-full";
+  img.src=key==="flamingo"?hdFlamingo:key==="fish"?"images/magic-school/flight/word-fish.webp":"images/magic-school/flight/word-cow.webp";img.alt="";div.append(img);
+ }else{
+  const x=[0,307,614,922,1228,1536],y=[0,222,432,625,814,1024];
+  const col=key%5,row=Math.floor(key/5),w=x[col+1]-x[col],h=y[row+1]-y[row];
+  const piece=document.createElement("div");piece.className="hd-piece";piece.style.aspectRatio=w+"/"+h;
+  piece.style.backgroundImage="url("+hdAtlas+")";
+  piece.style.backgroundSize=(1536/w*100)+"% "+(1024/h*100)+"%";
+  piece.style.backgroundPosition=(x[col]/(1536-w)*100)+"% "+(y[row]/(1024-h)*100)+"%";
+  div.append(piece);
+ }
+ parent.append(div);
+}
+function renderArt(t){
+ const keys=aiArt[state.room][state.index];
+ if(!keys){cropImage(t.crop);return}
+ const group=document.createElement("div");group.className="hd-group"+(keys.length>1?" multi":"");
+ keys.forEach(k=>hdPicture(k,group));source.append(group);
+ if(state.room===0&&state.index===10){const schema=document.createElement("div");schema.className="hd-schema";schema.textContent="□ У □ А";source.append(schema);source.classList.add("with-schema");}
+ if(state.room===2&&state.index<4){const schema=document.createElement("div");schema.className="hd-schema";schema.textContent=Array(state.index+1).fill("▰").join(" ");source.append(schema);source.classList.add("with-schema");}
+ if(state.room===1&&state.index<3){const schema=document.createElement("div");schema.className="hd-schema";schema.textContent=state.index===1?"ДЕНЬ":"ЛИСТ";source.append(schema);source.classList.add("with-schema");}
+}
 function updateSteps(){const el=$("steps");el.replaceChildren();for(let i=0;i<4;i++){const s=document.createElement("span");if(i<state.room||state.finished)s.className="done";else if(i===state.room)s.className="on";el.append(s)}}
 function next(){const kind=current().kind;state.index++;state.revision++;state.filled="";state.vowels=[];let opening=false;if(state.index>=rooms[state.room].length){opening=true;if(state.room===3){state.finished=true;state.index=rooms[3].length}else{state.room++;state.index=0}}render();sound(true);fx(opening?"opening":"success",kind)}
 function letterOptions(t,expected){if(t.opts.length<=10)return t.opts;const i=t.opts.indexOf(expected);const a=[expected,t.opts[(i+3)%t.opts.length],t.opts[(i+7)%t.opts.length],t.opts[(i+11)%t.opts.length],t.opts[(i+15)%t.opts.length]];return [...new Set(a)].sort((x,y)=>x.localeCompare(y,"ru"))}
-function render(){root.dataset.room=state.room;updateSteps();if(observer)observer.disconnect();source.replaceChildren();word.replaceChildren();answers.replaceChildren();$("trail").replaceChildren();$("feedback").textContent="";const skip=document.querySelector("footer button");skip.id="ruin-"+state.revision+"-skip";skip.onclick=()=>{if(!state.finished)next()};skip.hidden=state.finished;
+function render(){root.dataset.room=state.room;updateSteps();if(observer)observer.disconnect();source.replaceChildren();source.classList.remove("with-schema");word.replaceChildren();answers.replaceChildren();$("trail").replaceChildren();$("feedback").textContent="";const skip=document.querySelector("footer button");skip.id="ruin-"+state.revision+"-skip";skip.onclick=()=>{if(!state.finished)next()};skip.hidden=state.finished;
 if(state.finished){root.classList.add("finished");$("prompt").textContent="Язык руин пробудился!";const s=document.createElement("span");s.textContent="✧";source.append(s);button(answers,"again","Сначала",()=>{state.room=0;state.index=0;state.finished=false;state.revision++;state.filled="";state.vowels=[];root.classList.remove("finished");render()});return}
-const t=current();root.dataset.kind=t.kind;$("prompt").textContent=t.prompt;cropImage(t.crop);
+const t=current();root.dataset.kind=t.kind;$("prompt").textContent=t.prompt;renderArt(t);
 for(let i=0;i<rooms[state.room].length;i++){const s=document.createElement("span");if(i<state.index)s.className="built";$("trail").append(s)}
 if(t.pattern){let blank=0;[...t.pattern].forEach(ch=>{const s=document.createElement("span");s.className="cell";if(ch==="_"){s.textContent=state.filled[blank]||"";if(blank<state.filled.length)s.classList.add("filled");else if(blank===state.filled.length)s.classList.add("active");blank++}else s.textContent=ch;word.append(s)});const missing=[...t.pattern].map((ch,i)=>ch==="_"?t.solution[i]:"").join("");const expected=missing[state.filled.length];letterOptions(t,expected).forEach((ch,i)=>button(answers,"pick-"+i,ch,()=>{if(ch!==expected)return wrong();state.filled+=ch;state.revision++;if(state.filled.length===missing.length){next();return}render();sound(true);fx("success",t.kind)}));return}
 if(t.kind==="vowels"){t.opts.forEach((ch,i)=>{if(state.vowels.includes(ch))return;button(answers,"pick-"+i,ch,()=>{if(!t.solution.includes(ch))return wrong();state.vowels.push(ch);state.revision++;if(state.vowels.length===t.solution.length){next();return}render();sound(true);fx("success",t.kind)})});return}
