@@ -47,10 +47,9 @@ fill("correct",[19,326,132,229],"Исправь слово","_УК","ЛУК",["�
 syll([179,428,128,83],"Сколько слогов?",2);syll([337,432,104,83],"Сколько слогов?",3);
 fill("rebus",[17,565,451,98],"Отгадай загадку","___","ЭХО",C.concat(V));
 // AI illustrations, indexed by the original exercise order. No text baked into artwork.
-const hdAtlas="images/ruins/hd-atlas.webp";
-const hdFlamingo="images/ruins/hd-flamingo.webp";
+const artPath="images/ruins/hd4/";
 const aiArt=[
- [[0],["flamingo"],[2],[3],[4],[5],[6],[7],[8],[9],[10,11,12],[13,14,15],[16,17,18,19]],
+ [[0],[1],[2],[3],[4],[5],[6],[7],[8],[9],[10,11,12],[13,14,15],[16,17,18,19]],
  [null,[20],[21],[22],[23],[24],null,null,null],
  [[8],["fish"],["cow"],[4],null,null,null,null,null,null,null],
  [null,null,null,null,null,[20],null,null,null,null]
@@ -70,19 +69,11 @@ function wrong(){sound(false);$("feedback").textContent="Попробуй ещё
 function cropImage(rect){if(observer)observer.disconnect();const [x,y,w,h]=rect;const div=document.createElement("div");div.className="crop";const im=document.createElement("img");im.src=images[state.room];im.alt="Задание из учебника";div.append(im);source.append(div);const fit=()=>{const k=Math.min(source.clientWidth/w,source.clientHeight/h);if(k<=0)return;div.style.width=w*k+"px";div.style.height=h*k+"px";im.style.width=499*k+"px";im.style.height=700*k+"px";im.style.left=-x*k+"px";im.style.top=-y*k+"px"};fit();observer=new ResizeObserver(fit);observer.observe(source)}
 function hdPicture(key,parent){
  const div=document.createElement("div");div.className="hd-picture";
- if(typeof key==="string"){
-  const img=document.createElement("img");img.className="hd-full";
-  img.src=key==="flamingo"?hdFlamingo:key==="fish"?"images/magic-school/flight/word-fish.webp":"images/magic-school/flight/word-cow.webp";img.alt="";div.append(img);
- }else{
-  const x=[0,307,614,922,1228,1536],y=[0,222,432,625,814,1024];
-  const col=key%5,row=Math.floor(key/5),w=x[col+1]-x[col],h=y[row+1]-y[row];
-  const piece=document.createElement("div");piece.className="hd-piece";piece.style.aspectRatio=w+"/"+h;
-  piece.style.backgroundImage="url("+hdAtlas+")";
-  piece.style.backgroundSize=(1536/w*100)+"% "+(1024/h*100)+"%";
-  piece.style.backgroundPosition=(x[col]/(1536-w)*100)+"% "+(y[row]/(1024-h)*100)+"%";
-  div.append(piece);
- }
- parent.append(div);
+ const img=document.createElement("img");img.className="hd-full";
+ img.src=typeof key==="number"?artPath+key+".webp":key==="fish"?"images/magic-school/flight/word-fish.webp":"images/magic-school/flight/word-cow.webp";
+ img.alt="";img.decoding="async";img.draggable=false;
+ img.onerror=()=>{if(!img.dataset.fallback){img.dataset.fallback="1";img.src=images[state.room]}};
+ div.append(img);parent.append(div);
 }
 function renderArt(t){
  const keys=aiArt[state.room][state.index];
