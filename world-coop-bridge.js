@@ -11,7 +11,7 @@ if(window.__tivvigWorldBridgeStarted)return;
 window.__tivvigWorldBridgeStarted=true;
 if(current==="index.html")document.querySelectorAll('a[href="coop.html"]').forEach(a=>{a.style.display="none";});
 const isMaze=current==="vulkan-labirint.html";
-const schoolReplay=["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html","school-flight.html","school-flight-fork.html","school-flight-words.html","school-flight-storm.html","school-time.html","school-greenhouse.html","jungle-ruins.html"].includes(current);let historyPending=false,historyEnded=false,replayBlocked=false;
+const schoolReplay=["school-mirror.html","school-zoo.html","school-math.html","school-reading.html","school-writing.html","school-flight.html","school-flight-fork.html","school-flight-words.html","school-flight-storm.html","school-time.html","school-greenhouse.html","jungle-ruins.html","jungle-observatory.html"].includes(current);let historyPending=false,historyEnded=false,replayBlocked=false;
 let role=q.get("role")==="teacher"?"teacher":"student",replaying=false,lastCursor=0,lastScroll=0;
 let lastOutfitNotice=null;
 const tag="[data-tivvig-online]";
@@ -188,6 +188,7 @@ function replayNext(){
  }
  if(current==="school-greenhouse.html"){const m=/^#green-(\d+)-/.exec(task.selector);const revision=window.Greenhouse?.state?.revision;if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}}
  if(current==="jungle-ruins.html"){const m=/^#ruin-(\d+)-/.exec(task.selector);const revision=window.Ruins?.state?.revision;if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}}
+ if(current==="jungle-observatory.html"){const m=/^#obs-(\d+)-/.exec(task.selector);const revision=window.Observatory?.state?.revision;if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}}
  const el=elementFor(task.selector);
  // Older reading-room histories contain a manual Next action. Auto-advance
  // already consumed that transition; acknowledge the obsolete click without waiting.
@@ -247,6 +248,7 @@ window.addEventListener("tivvig:request-click",e=>{
  if(replaying)return;
  const selector=e.detail?.selector;
  if(typeof selector!=="string")return;
+ if(current==="jungle-observatory.html"&&/^#obs-\d+-token-\d+$/.test(selector)){const revision=window.Observatory?.state?.revision;if(!historyPending&&!replayBlocked&&selector.startsWith("#obs-"+revision+"-")&&document.querySelector(selector))send("click",{selector});return;}
  if(current==="school-flight.html"&&/^#flightConfirm-\d+$/.test(selector)){const revision=Number(document.getElementById("flightScene")?.dataset.flightRevision);if(!historyPending&&!replayBlocked&&selector==="#flightConfirm-"+revision)send("click",{selector});return;}
  if(current==="hades-cerberus.html"&&/^#cerberus-route-[0-8]-(a|b)$/.test(selector)){send("click",{selector});return;}
  if(current==="hades-charon.html"&&/^#charon-route-[0-7]-[0-5]$/.test(selector)){send("click",{selector});return;}
