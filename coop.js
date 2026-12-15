@@ -272,11 +272,20 @@ const $frame=$("mazeFrame");
 /* Use scene-relative coordinates in school games, independent of viewport margins. */
 function cursorBounds(){
  const frame=$frame.getBoundingClientRect();
- if(!schoolReplayPages.has(currentPage)&&currentPage!=='school-hall.html')return frame;
+ if(!schoolReplayPages.has(currentPage)&&currentPage!=='school-hall.html'&&currentPage!=='jungle-island.html')return frame;
  try{
   const doc=$frame.contentDocument,win=$frame.contentWindow;
-  const scene=doc?.querySelector('#mirrorScene,#zooScene,#mathScene,#readingScene,#schoolScene,#flightScene,.stage');
-  const r=scene?.getBoundingClientRect();
+  // Story illustrations are letterboxed on differently shaped screens. Use the
+  // actual picture, not the full viewport, as the common coordinate system.
+  const isSpeech=currentPage==='speech-valley-workshop.html'||currentPage==='vampire-forest.html';
+  const scene=isSpeech?doc?.getElementById('picture'):currentPage==='jungle-island.html'?doc?.getElementById('islandArt'):doc?.querySelector('#mirrorScene,#zooScene,#mathScene,#readingScene,#schoolScene,#flightScene,.stage');
+  let r=scene?.getBoundingClientRect();
+  if(currentPage==='jungle-island.html'&&r&&scene.naturalWidth>0&&scene.naturalHeight>0){
+   const scale=Math.min(r.width/scene.naturalWidth,r.height/scene.naturalHeight);
+   const width=scene.naturalWidth*scale,height=scene.naturalHeight*scale;
+   const left=r.left+(r.width-width)/2,top=r.top+(r.height-height)/2;
+   r={left,top,width,height,right:left+width,bottom:top+height};
+  }
   if(r&&r.width>1&&r.height>1&&win.innerWidth>0&&win.innerHeight>0){
    const sx=frame.width/win.innerWidth,sy=frame.height/win.innerHeight;
    return {left:frame.left+r.left*sx,top:frame.top+r.top*sy,width:r.width*sx,height:r.height*sy,right:frame.left+r.right*sx,bottom:frame.top+r.bottom*sy};
@@ -304,7 +313,7 @@ function refreshRemotePointer(){
 }
 window.addEventListener('resize',refreshRemotePointer);
 window.addEventListener('scroll',refreshRemotePointer,{capture:true,passive:true});
-let outerPointerAt=0;
+let outerPointerAt=0,frameCursorObserver=null;
 function emitOuterPointer(e){
  if(!sessionStarted||!connected||!currentPage||!role)return;
  const rect=cursorBounds();
@@ -345,6 +354,14 @@ function installFrameNavigation(){
   const doc=$frame.contentDocument;
   if(!doc||doc.__tivvigParentRouter)return;
   doc.__tivvigParentRouter=true;
+  // A story frame can change aspect ratio without changing the outer iframe.
+  // Observe the active picture so a stationary shared pointer follows its layout.
+  if(typeof ResizeObserver==='function'){
+   if(frameCursorObserver)frameCursorObserver.disconnect();
+   frameCursorObserver=new ResizeObserver(()=>refreshRemotePointer());
+   const picture=doc.getElementById('picture')||doc.getElementById('islandArt');
+   if(picture)frameCursorObserver.observe(picture);
+  }
   doc.addEventListener('click',e=>{
    if(!sessionStarted||!e.isTrusted)return;
    if(schoolHistoryPending||schoolReplayFailed){e.preventDefault();e.stopImmediatePropagation();return;}
@@ -461,7 +478,7 @@ function applyEvent(e){
   readiness[who]=true;updateReadyStatus();return;
  }
  if(e.value?.kind==="click"&&e.value?.selector==='#tivvig-connection-check'){
-  report(e.value.by===uid?'✓ Firebase подтвердил твою проверку связи.':'✓ Получен сигнал со второго устройства. Двусторонняя связь работает.');
+  report(e.value.by===uid?'✓ Firebase подтвердил твою проверку связи.':'✓ Получен сигнал со второго устройства. Нажми проверку здесь, чтобы проверить обратное направление.');
   return;
  }
  if(e.value?.kind==="click"&&e.value?.selector&&currentPage!=="vulkan-labirint.html"){
@@ -562,6 +579,7 @@ function listenSchoolEvents(path,epoch){
 function startPage(path,epoch){
  if(!allowedPages.has(path)||typeof epoch!=="string"||epoch.length<12)return;
  if(path===currentPage&&epoch===currentEpoch)return;
+ if(frameCursorObserver){frameCursorObserver.disconnect();frameCursorObserver=null;}
  currentPage=path;currentEpoch=epoch;frameReady=false;schoolHistoryPending=false;schoolReplayFailed=false;schoolHistoryReady=false;schoolPendingReady=null;lastSchoolActionKey=null;++schoolHistoryGeneration;
  if(!outfitWriteInFlight)pendingWardrobeOutfit=null;
  readiness={teacher:false,student:false};
@@ -855,6 +873,8 @@ $("reloadFrame").addEventListener("click",reloadSharedFrame);
 $("retryFrame").addEventListener("click",reloadSharedFrame);
 $("checkSync").addEventListener("click",()=>{
  if(!sessionStarted||!currentEpoch||!room){report("Сначала подключись к комнате.");return;}
+ if(!connected||!frameReady){report("Дождись подключения Firebase и загрузки игры.");return;}
+ if(schoolHistoryPending||schoolReplayFailed){report("Сначала восстанови общую игру.");return;}
  const action=push(dbref("actions/"+currentEpoch));
  report("Проверяем запись в Firebase…");
  set(action,{by:uid,kind:"click",selector:"#tivvig-connection-check",at:Date.now()})

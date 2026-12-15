@@ -50,3 +50,19 @@ assert(controller.includes("who==='teacher'&&e.value.by!==owner"),'Teacher readi
 assert(bridge.includes("e.source!==window.parent||e.origin!==location.origin"),'Frame messages must check source and origin');
 assert(bridge.includes('if(el&&!el.matches(gameClickTargets))'),'Remote CSS selectors must not click arbitrary links');
 console.log('FIREBASE CONTRACT PASS:',rewardKeys.length,'registry rewards; room/profile rules, action checks, co-op guards');
+
+
+/* Execute the actual cursor geometry function against unlike iframe sizes.
+   The same normalized picture coordinate must resolve to the same object. */
+const cursorSource=controller.slice(controller.indexOf('function cursorBounds(){'),controller.indexOf('/* The remote pointer lives'));
+const geometry=new Function('$frame','currentPage','schoolReplayPages',cursorSource+';return cursorBounds()');
+function rect(left,top,width,height){return {left,top,width,height,right:left+width,bottom:top+height}}
+function fixture(page,outer,inner,picture){
+ const el={getBoundingClientRect:()=>picture,naturalWidth:1448,naturalHeight:1086};
+ const frame={getBoundingClientRect:()=>outer,contentDocument:{getElementById:()=>el,querySelector:()=>el},contentWindow:{innerWidth:inner.width,innerHeight:inner.height}};
+ return geometry(frame,page,new Set(['speech-valley-workshop.html','vampire-forest.html']));
+}
+assert.deepEqual(fixture('speech-valley-workshop.html',rect(10,20,1000,800),rect(0,0,1000,800),rect(0,100,1000,600)),rect(10,120,1000,600));
+assert.deepEqual(fixture('vampire-forest.html',rect(20,40,400,800),rect(0,0,800,1600),rect(0,500,800,600)),rect(20,290,400,300));
+assert.deepEqual(fixture('jungle-island.html',rect(0,0,1000,1000),rect(0,0,1000,1000),rect(0,0,1000,1000)),rect(0,125,1000,750));
+console.log('CURSOR GEOMETRY PASS: desktop, portrait tablet, letterboxed island');
