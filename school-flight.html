@@ -21,7 +21,7 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),scene=$('flightScene'),world=$('flightWorld'),token=$('dragToken'),start=$('flightStart-0'),next=$('flightNext-0'),reset=$('flightReset-0'),again=$('flightAgain-0'),finish=$('flightFinish'),host=$('ringHost');
-const rounds=['БРА','КРО','ГЛУ','ПЛЯ','СТО','ДРЮ','ВЗА','СКРЫ','СТРА','СПЛА'],animals=['images/rabbit-cutout.webp','images/blue-cat.webp','images/monkey-cutout.webp'];
+const rounds=["ТРА","БЛУ","ФЛЯ","ГРЫ","СНЕ","КЛЁ","ДВО","ПРУ","СТРЕ","ВСКА"],animals=['images/rabbit-cutout.webp','images/blue-cat.webp','images/monkey-cutout.webp'];
 const params=new URLSearchParams(location.search),online=params.get('coop')==='1'&&parent!==window,student=online&&params.get('role')==='student';if(student)scene.classList.add('student');
 let mode='room',index=0,step=0,revision=0,ready=false,drag=null,pending=null,proxy=null,points=[],busy=false;
 const text=()=>rounds[index]||'',collected=()=>text().slice(0,step+1);

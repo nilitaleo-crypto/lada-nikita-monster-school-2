@@ -194,8 +194,9 @@ async function testOne(ctx,file,profile){
   }
   if(file==='school-flight.html'){
    await page.waitForFunction(()=>window.FlightState?.ready);
+   const rounds=await page.evaluate(()=>window.FlightState.rounds);
    await page.locator('#flightStart-0').click();
-   assert.equal(await page.evaluate(()=>window.FlightState.collected),'Б');
+   assert.equal(await page.evaluate(()=>window.FlightState.collected),rounds[0][0]);
    assert.equal(await page.locator('.lada').getAttribute('src'),'images/lada-cutout.webp');
    const assertClearLetters=async()=>{
     const label=await page.locator('#letters').boundingBox();
@@ -219,13 +220,13 @@ async function testOne(ctx,file,profile){
     await page.waitForFunction(n=>window.FlightState.step===n,step+1,{timeout:5000});
     await page.waitForTimeout(500);
    };
-   await drag();assert.equal(await page.evaluate(()=>window.FlightState.collected),'БР');await assertClearLetters();
-   await drag();assert.equal(await page.locator('#flightResult').textContent(),'БРА');await assertClearLetters();
+   await drag();assert.equal(await page.evaluate(()=>window.FlightState.collected),rounds[0].slice(0,2));await assertClearLetters();
+   await drag();assert.equal(await page.locator('#flightResult').textContent(),rounds[0]);await assertClearLetters();
    assert(await page.locator('#flightResult').isVisible());
    await page.locator('button[id^="flightNext-"]').click();
-   assert.equal(await page.evaluate(()=>window.FlightState.collected),'К');
+   assert.equal(await page.evaluate(()=>window.FlightState.collected),rounds[1][0]);
    await page.locator('button[id^="flightReset-"]').click();
-   assert.equal(await page.evaluate(()=>window.FlightState.collected),'Б');
+   assert.equal(await page.evaluate(()=>window.FlightState.collected),rounds[0][0]);
   }
   if(file==='school-reading.html'){
    await page.waitForFunction(()=>document.getElementById('readingScene')?.dataset.state==='ready',{},{timeout:25000});
@@ -268,6 +269,20 @@ async function testOne(ctx,file,profile){
   }
 
   // Wait for async image preloads and exercise the actual game.
+  if(file==='school-flight-fork.html'){
+   await page.waitForFunction(()=>window.ForkState?.ready,{},{timeout:30000});
+   const total=await page.evaluate(()=>ForkState.total);
+   const first=await page.locator('#forkPrompt').textContent();
+   await page.locator('button[id^="forkPick-"]').filter({hasNotText:first}).first().click();
+   await page.waitForFunction(()=>ForkState.phase==='idle');
+   assert.equal(await page.evaluate(()=>ForkState.index),0,'Fork wrong answer advanced');
+   for(let i=0;i<total;i++){
+    const target=await page.locator('#forkPrompt').textContent();
+    await page.locator('button[id^="forkPick-"]').filter({hasText:target}).first().click();
+    await page.waitForFunction(n=>ForkState.phase==='idle'&&ForkState.index===n,i+1);
+   }
+   assert(await page.locator('#forkFinish').isVisible());
+  }
   if(file==='school-flight-storm.html'){
    await page.waitForFunction(()=>window.StormState?.ready,{},{timeout:30000});
    const st=()=>page.evaluate(()=>({index:StormState.index,revision:StormState.revision,phase:StormState.phase,total:StormState.total}));
