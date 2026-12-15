@@ -53,5 +53,25 @@
 @keyframes lightVegetable{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.75)}45%{opacity:1;transform:translate(-14cqw,-11cqw) rotate(-150deg)}100%{opacity:0;transform:translate(-29cqw,-6cqw) rotate(-310deg) scale(.7)}}
 @media(orientation:portrait){.scene .vegetable{left:57%;top:48%}.scene .melon{left:12%;top:39%;width:10%}.scene[data-melon=true] .melon{animation-name:lightMelonPortrait}.scene[data-hit=true] .vegetable{animation-name:lightVegetablePortrait}@keyframes lightMelonPortrait{0%{opacity:1;transform:translate(0,0)}50%{opacity:1;transform:translate(25cqw,-14cqw) rotate(180deg)}100%{opacity:0;transform:translate(42cqw,39cqw) rotate(360deg)}}@keyframes lightVegetablePortrait{0%{opacity:1;transform:none}50%{opacity:1;transform:translate(-20cqw,-16cqw) rotate(-150deg)}100%{opacity:0;transform:translate(-38cqw,-6cqw) rotate(-310deg)}}}
 @media(prefers-reduced-motion:reduce){.scene[data-melon=true] .melon,.scene[data-hit=true] .vegetable{animation-duration:.2s!important;animation-delay:0s!important}}
+
+/* Separate the three silhouettes: the rabbit's face must not sit behind Nikita. */
+.scene .rabbit{left:1%;width:34%;bottom:21%}
+.scene .nikita{left:35.5%;width:16%;bottom:17%}
+.scene .lada,.scene[data-vampire=true] .lada{left:52%;width:11.5%;bottom:17%}
+.scene .answers{left:64%;right:3%;gap:4%}
+.scene .vegetable{left:56%;top:59%}
+.scene .melon{left:26%;top:49%}
+@keyframes lightVegetable{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.75)}45%{opacity:1;transform:translate(-14cqw,-10cqw) rotate(-150deg)}100%{opacity:0;transform:translate(-30cqw,-7cqw) rotate(-310deg) scale(.7)}}
+@keyframes lightMelon{0%{opacity:1;transform:translate(0,0) rotate(0)}45%{opacity:1;transform:translate(15cqw,-10cqw) rotate(140deg)}100%{opacity:0;transform:translate(30cqw,14cqw) rotate(350deg)}}
+@media(orientation:portrait){
+ .scene .rabbit{left:1%;width:42%;bottom:30%}
+ .scene .nikita{left:44%;width:29%;bottom:26%}
+ .scene .lada,.scene[data-vampire=true] .lada{left:74%;width:23%;bottom:26%}
+ .scene .answers{left:10%;right:10%}
+ .scene .vegetable{left:81%;top:59%}
+ .scene .melon{left:31%;top:50%}
+ @keyframes lightVegetablePortrait{0%{opacity:1;transform:none}50%{opacity:1;transform:translate(-23cqw,-15cqw) rotate(-150deg)}100%{opacity:0;transform:translate(-48cqw,-7cqw) rotate(-310deg)}}
+ @keyframes lightMelonPortrait{0%{opacity:1;transform:none}50%{opacity:1;transform:translate(24cqw,-15cqw) rotate(180deg)}100%{opacity:0;transform:translate(48cqw,25cqw) rotate(360deg)}}
+}
 </style></head><body><main><nav><a href="school-hall.html">← Холл</a><h1>Арбузный переполох</h1><div class="tools"><button id="sound" data-tivvig-local-audio type="button" aria-label="Звук" aria-pressed="true">♪</button><button id="reset" type="button">Заново</button><a href="school-hall.html" aria-label="Пропустить игру">Пропустить</a></div></nav>
 <section class="scene" id="mathScene" data-vampire="false" data-done="false"><div class="landscape"></div><div class="rebel-math-decor" aria-hidden="true"><img class="banner b1" src="images/magic-school/math-rebel-flag.webp" alt=""><img class="banner b2" src="images/magic-school/math-rebel-flag.webp" alt=""><img class="banner b3" src="images/magic-school/flight/rebel-banner.webp" alt=""><img class="fallen-melon m1" src="images/magic-school/math-rebel-melon.webp" alt=""><img class="fallen-melon m2" src="images/magic-school/math-rebel-melon.webp" alt=""></div><div class="path" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="actor rabbit" role="img" aria-label="Большой зелёный заяц"></div><div class="actor nikita" role="img" aria-label="Никита"></div><div class="actor lada" role="img" aria-label="Лада"></div><div class="aura" aria-hidden="true"></div><div class="melon-rain" aria-hidden="true"><img class="melon" src="images/magic-school/math-rebel-melon.webp" alt="" style="--delay:0s;--arc:0"><img class="melon" src="images/magic-school/math-rebel-melon.webp" alt="" style="--delay:-1.8s;--arc:1"><img class="melon" src="images/magic-school/math-rebel-melon.webp" alt="" style="--delay:-3.6s;--arc:2"></div><img id="vegetable" class="vegetable" src="images/magic-school/math-rebel-carrot.webp" alt="" aria-hidden="true"><div class="melon-splash" aria-hidden="true"></div><div class="progress" id="progress" aria-label="Пройдено примеров"></div><div class="equation" id="equation" aria-live="polite"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="answers" id="answers"></div><div class="debris" id="debris" aria-hidden="true"></div><div class="finish" id="finish" hidden><div>Заяц убежал!</div></div></section><p id="gameConnection" role="status" aria-live="polite"></p></main><script src="school-math-gasha.js?v=4-static-desert"></script><script src="game-runtime.js?v=1" defer></script></body></html>
