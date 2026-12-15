@@ -214,6 +214,8 @@ async function testOne(ctx,file,profile){
     assert(label.y>=stage.y&&label.x>=stage.x&&label.x+label.width<=stage.x+stage.width,'Letters must fit inside scene');
    };
    await assertClearLetters();
+   const storyToggle=async state=>{const before=await state();await page.locator('#rebelToggle').click();assert(await page.locator('#rebelIntro').isVisible(),'Story did not open');await page.locator('#rebelIntro img').evaluate(async img=>{await img.decode();if(!img.naturalWidth)throw Error('Story art missing')});await page.locator('#rebelToggle').click();assert(await page.locator('#rebelIntro').isHidden(),'Story did not close');assert.deepEqual(await state(),before,'Story changed game progress');};
+   await storyToggle(()=>page.evaluate(()=>({step:FlightState.step,index:FlightState.index,revision:FlightState.revision})));
    const drag=async()=>{
     const token=await page.locator('#dragToken').boundingBox();
     const step=await page.evaluate(()=>window.FlightState.step);
@@ -278,6 +280,8 @@ async function testOne(ctx,file,profile){
   if(file==='school-flight-fork.html'){
    await page.waitForFunction(()=>window.ForkState?.ready,{},{timeout:30000});
    const total=await page.evaluate(()=>ForkState.total);
+   const storyToggle=async state=>{const before=await state();await page.locator('#rebelToggle').click();assert(await page.locator('#rebelIntro').isVisible(),'Story did not open');await page.locator('#rebelIntro img').evaluate(async img=>{await img.decode();if(!img.naturalWidth)throw Error('Story art missing')});await page.locator('#rebelToggle').click();assert(await page.locator('#rebelIntro').isHidden(),'Story did not close');assert.deepEqual(await state(),before,'Story changed game progress');};
+   await storyToggle(()=>page.evaluate(()=>({index:ForkState.index,revision:ForkState.revision})));
    const first=await page.locator('#forkPrompt').textContent();
    await page.locator('button[id^="forkPick-"]').filter({hasNotText:first}).first().click();
    await page.waitForFunction(()=>ForkState.phase==='idle');
@@ -292,6 +296,8 @@ async function testOne(ctx,file,profile){
   if(file==='school-flight-storm.html'){
    await page.waitForFunction(()=>window.StormState?.ready,{},{timeout:30000});
    const st=()=>page.evaluate(()=>({index:StormState.index,revision:StormState.revision,phase:StormState.phase,total:StormState.total}));
+   const storyToggle=async state=>{const before=await state();await page.locator('#rebelToggle').click();assert(await page.locator('#rebelIntro').isVisible(),'Story did not open');await page.locator('#rebelIntro img').evaluate(async img=>{await img.decode();if(!img.naturalWidth)throw Error('Story art missing')});await page.locator('#rebelToggle').click();assert(await page.locator('#rebelIntro').isHidden(),'Story did not close');assert.deepEqual(await state(),before,'Story changed game progress');};
+   await storyToggle(()=>page.evaluate(()=>({index:StormState.index,revision:StormState.revision})));
    const first=await st();const prompt=await page.locator('#stormPrompt').textContent();
    await page.locator('#stormPortals button').filter({hasNotText:prompt}).first().click();
    await page.waitForFunction(()=>StormState.phase==='idle');
@@ -306,6 +312,8 @@ async function testOne(ctx,file,profile){
   if(file==='school-flight-words.html'){
    await page.waitForFunction(()=>window.WordFlightState?.ready,{},{timeout:30000});
    const words=await page.evaluate(()=>WordFlightState.words);
+   const storyToggle=async state=>{const before=await state();await page.locator('#rebelToggle').click();assert(await page.locator('#rebelIntro').isVisible(),'Story did not open');await page.locator('#rebelIntro img').evaluate(async img=>{await img.decode();if(!img.naturalWidth)throw Error('Story art missing')});await page.locator('#rebelToggle').click();assert(await page.locator('#rebelIntro').isHidden(),'Story did not close');assert.deepEqual(await state(),before,'Story changed game progress');};
+   await storyToggle(()=>page.evaluate(()=>({index:WordFlightState.index,part:WordFlightState.part,revision:WordFlightState.revision})));
    for(let n=0;n<words.length;n++){
     for(let i=0;i<words[n].parts.length;i++){
      const lane=words[n].choices[i].indexOf(words[n].parts[i]);
