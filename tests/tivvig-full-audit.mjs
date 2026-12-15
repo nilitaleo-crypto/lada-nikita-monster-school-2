@@ -192,6 +192,27 @@ async function testOne(ctx,file,profile){
    await page.locator('#skipTool').click();assert.equal((await state()).mode,'offer');
    assert.equal(await page.locator('#roomSpeech').textContent(),'Щеночек готов!');
   }
+  if(file==='school-math.html'){
+   await page.waitForFunction(()=>window.KatyaLogic?.steps.length===20);
+   const steps=await page.evaluate(()=>KatyaLogic.steps);
+   const state=()=>page.evaluate(()=>KatyaLogic.state);
+   const answer=p=>p[1]==='+'?p[0]+p[2]:p[0]-p[2];
+   const initial=await state(),wrong=(await page.locator('#answers button').allTextContents()).map(Number).find(v=>v!==answer(steps[0]));
+   await page.locator('#escapeAnswer-'+initial.revision+'-0-'+wrong).click();
+   assert.equal((await state()).index,0,'Wrong answer advanced the chase');
+   assert.equal(await page.locator('#mathScene').getAttribute('data-melon'),'true');
+   for(let i=0;i<steps.length;i++){
+    const now=await state();
+    await page.locator('#escapeAnswer-'+now.revision+'-'+i+'-'+answer(steps[i])).click();
+    assert.equal((await state()).index,i+1);
+    assert.equal(await page.locator('#mathScene').getAttribute('data-hit'),'true');
+    assert((await page.locator('#vegetable').getAttribute('src')).includes('math-rebel-'));
+   }
+   assert.equal(await page.locator('#mathScene').getAttribute('data-done'),'true');
+   await page.locator('button[id^="logicReset-"]').click();
+   assert.equal((await state()).index,0);
+   assert.equal(await page.locator('#mathScene').getAttribute('data-done'),'false');
+  }
   if(file==='school-flight.html'){
    await page.waitForFunction(()=>window.FlightState?.ready);
    await page.waitForFunction(()=>{const i=document.getElementById('roomArt');return i.complete&&i.naturalWidth>0});
