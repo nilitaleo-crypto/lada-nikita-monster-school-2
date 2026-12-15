@@ -73,5 +73,19 @@
  @keyframes lightVegetablePortrait{0%{opacity:1;transform:none}50%{opacity:1;transform:translate(-23cqw,-15cqw) rotate(-150deg)}100%{opacity:0;transform:translate(-48cqw,-7cqw) rotate(-310deg)}}
  @keyframes lightMelonPortrait{0%{opacity:1;transform:none}50%{opacity:1;transform:translate(24cqw,-15cqw) rotate(180deg)}100%{opacity:0;transform:translate(48cqw,25cqw) rotate(360deg)}}
 }
+
+/* Giant chaser: raise its head above the runners, retaining the low-motion mode. */
+.scene .rabbit{left:0;width:54%;bottom:25%}
+.scene .vegetable{left:56%;top:59%}
+.scene .melon{left:43%;top:39%}
+@keyframes lightVegetable{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.75)}45%{opacity:1;transform:translate(-9cqw,-13cqw) rotate(-150deg)}100%{opacity:0;transform:translate(-15cqw,-17cqw) rotate(-310deg) scale(.7)}}
+@keyframes lightMelon{0%{opacity:1;transform:translate(0,0) rotate(0)}45%{opacity:1;transform:translate(8cqw,-5cqw) rotate(140deg)}100%{opacity:0;transform:translate(14cqw,21cqw) rotate(350deg)}}
+@media(orientation:portrait){
+ .scene .rabbit{left:0;width:66%;bottom:42%}
+ .scene .melon{left:52%;top:37%}
+ .scene .vegetable{left:81%;top:59%}
+ @keyframes lightVegetablePortrait{0%{opacity:1;transform:none}50%{opacity:1;transform:translate(-12cqw,-18cqw) rotate(-150deg)}100%{opacity:0;transform:translate(-28cqw,-25cqw) rotate(-310deg)}}
+ @keyframes lightMelonPortrait{0%{opacity:1;transform:none}50%{opacity:1;transform:translate(10cqw,-7cqw) rotate(180deg)}100%{opacity:0;transform:translate(26cqw,39cqw) rotate(360deg)}}
+}
 </style></head><body><main><nav><a href="school-hall.html">← Холл</a><h1>Арбузный переполох</h1><div class="tools"><button id="sound" data-tivvig-local-audio type="button" aria-label="Звук" aria-pressed="true">♪</button><button id="reset" type="button">Заново</button><a href="school-hall.html" aria-label="Пропустить игру">Пропустить</a></div></nav>
 <section class="scene" id="mathScene" data-vampire="false" data-done="false"><div class="landscape"></div><div class="rebel-math-decor" aria-hidden="true"><img class="banner b1" src="images/magic-school/math-rebel-flag.webp" alt=""><img class="banner b2" src="images/magic-school/math-rebel-flag.webp" alt=""><img class="banner b3" src="images/magic-school/flight/rebel-banner.webp" alt=""><img class="fallen-melon m1" src="images/magic-school/math-rebel-melon.webp" alt=""><img class="fallen-melon m2" src="images/magic-school/math-rebel-melon.webp" alt=""></div><div class="path" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="actor rabbit" role="img" aria-label="Большой зелёный заяц"></div><div class="actor nikita" role="img" aria-label="Никита"></div><div class="actor lada" role="img" aria-label="Лада"></div><div class="aura" aria-hidden="true"></div><div class="melon-rain" aria-hidden="true"><img class="melon" src="images/magic-school/math-rebel-melon.webp" alt="" style="--delay:0s;--arc:0"><img class="melon" src="images/magic-school/math-rebel-melon.webp" alt="" style="--delay:-1.8s;--arc:1"><img class="melon" src="images/magic-school/math-rebel-melon.webp" alt="" style="--delay:-3.6s;--arc:2"></div><img id="vegetable" class="vegetable" src="images/magic-school/math-rebel-carrot.webp" alt="" aria-hidden="true"><div class="melon-splash" aria-hidden="true"></div><div class="progress" id="progress" aria-label="Пройдено примеров"></div><div class="equation" id="equation" aria-live="polite"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="answers" id="answers"></div><div class="debris" id="debris" aria-hidden="true"></div><div class="finish" id="finish" hidden><div>Заяц убежал!</div></div></section><p id="gameConnection" role="status" aria-live="polite"></p></main><script src="school-math-gasha.js?v=4-static-desert"></script><script src="game-runtime.js?v=1" defer></script></body></html>
