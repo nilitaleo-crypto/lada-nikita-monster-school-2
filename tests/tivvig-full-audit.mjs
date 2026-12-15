@@ -266,6 +266,69 @@ async function testOne(ctx,file,profile){
    assert(await page.locator('#teamArt').isVisible());assert(await page.locator('#prep').isHidden());assert(await page.locator('#prepTeacher').isHidden());
    await page.locator('#teacherTools button[id^="puhlisRestart-"]').click();assert(await page.locator('#teamArt').isHidden());
   }
+
+  // Wait for async image preloads and exercise the actual game.
+  if(file==='school-flight-storm.html'){
+   await page.waitForFunction(()=>window.StormState?.ready,{},{timeout:30000});
+   const st=()=>page.evaluate(()=>({index:StormState.index,revision:StormState.revision,phase:StormState.phase,total:StormState.total}));
+   const first=await st();const prompt=await page.locator('#stormPrompt').textContent();
+   await page.locator('#stormPortals button').filter({hasNotText:prompt}).first().click();
+   await page.waitForFunction(()=>StormState.phase==='idle');
+   assert.equal((await st()).index,first.index,'Storm wrong answer advanced');
+   for(let n=0;n<first.total;n++){
+    const syllable=await page.locator('#stormPrompt').textContent();
+    await page.locator('#stormPortals button').filter({hasText:syllable}).first().click();
+    await page.waitForFunction(i=>StormState.phase==='idle'&&StormState.index===i,n+1);
+   }
+   assert(await page.locator('#stormFinish').isVisible());
+  }
+  if(file==='school-flight-words.html'){
+   await page.waitForFunction(()=>window.WordFlightState?.ready,{},{timeout:30000});
+   const words=await page.evaluate(()=>WordFlightState.words);
+   for(let n=0;n<words.length;n++){
+    for(let i=0;i<words[n].parts.length;i++){
+     const lane=words[n].choices[i].indexOf(words[n].parts[i]);
+     await page.locator('button[id^="wordPick-"][id$="-'+lane+'"]').click();
+     await page.waitForFunction(k=>WordFlightState.part===k&&(WordFlightState.phase==='idle'||WordFlightState.phase==='reward'),i+1);
+    }
+    await page.locator('button[id^="wordNext-"]').click();
+   }
+   assert.equal(await page.evaluate(()=>WordFlightState.phase),'finished');
+  }
+  if(file==='speech-valley-workshop.html'){
+   await page.waitForFunction(()=>window.SpeechValley?.frames.length===29);
+   const state=()=>page.evaluate(()=>({frame:SpeechValley.state.frame,revision:SpeechValley.state.revision,f:SpeechValley.frames[SpeechValley.state.frame]}));
+   const click=async name=>{const {revision}=await state();await page.locator('#sv-'+revision+'-'+name).evaluate(b=>{if(b.disabled)throw Error('Disabled workshop button');b.click()})};
+   const art=()=>page.waitForFunction(()=>{const im=document.getElementById('art');return im.complete&&im.naturalWidth>0});
+   for(let i=0;i<16;i++){assert.equal((await state()).frame,i);await art();await click(i===3?'next-house':'lever')}
+   for(const kind of ['cat','house','nose','hand']){
+    let s=await state();assert.equal(s.f.challenge,kind);
+    await click('confirm');assert.equal((await state()).frame,s.frame,'Wrong size accepted');
+    while((s=await state()).f.size>s.f.target){await click('minus');await art()}
+    await click('confirm');
+   }
+   assert((await state()).f.final);await art();
+   await page.reload();assert((await state()).f.final,'Workshop lost progress on reload');
+   await click('lever');assert.equal((await state()).frame,0);await art();
+  }
+  if(file==='vampire-forest.html'){
+   await page.waitForFunction(()=>window.VampireForest?.state);
+   const state=()=>page.evaluate(()=>VampireForest.state);
+   const click=async name=>{const {revision}=await state();await page.locator('#vf-'+revision+'-'+name).evaluate(b=>{if(b.disabled)throw Error('Disabled forest button');b.click()})};
+   const art=()=>page.waitForFunction(()=>{const im=document.getElementById('art');return im.complete&&im.naturalWidth>0});
+   for(let i=0;i<3;i++){
+    await click('open-'+i);await art();await click('begin-nav');await art();
+    const target=await page.evaluate(()=>VampireForest.target(VampireForest.state));
+    const size=await page.evaluate(()=>VampireForest.animals[VampireForest.state.animal].spots.length);
+    for(let j=0;j<size;j++)if(j!==target){await click('peek-'+j);assert.equal((await state()).mode,'search')}
+    await click('peek-'+target);assert.equal((await state()).mode,'found');
+    await page.waitForFunction(()=>{const i=document.getElementById('surpriseArt');return i.complete&&i.naturalWidth>0});
+    await click('reunite');await art();assert((await state()).found[i]);await click('next-nav');
+   }
+   assert.equal((await state()).mode,'final');await art();
+   await page.reload();assert.equal((await state()).mode,'final','Forest lost progress on reload');
+   await click('reset');assert.equal((await state()).mode,'map');await art();
+  }
   await page.waitForTimeout(160);
   const state=await page.evaluate(()=>{
    const imgs=[...document.images].filter(i=>i.loading!=='lazy'&&!i.hidden&&getComputedStyle(i).display!=='none'&&i.getBoundingClientRect().width>0);

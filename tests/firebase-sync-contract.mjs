@@ -18,7 +18,15 @@ function allowed(key,expression) {
  return pieces.some(re=>re.test(key));
 }
 const routeRule=rules["rooms"]["$roomId"]["page"]["path"][".validate"];
-for(const route of ['magic-school.html','school-hall.html','school-mirror.html','school-reading.html'])assert(routeRule.includes("'"+route+"'"),'Room route not permitted: '+route);
+const activeRoutes=[...registry.matchAll(/"path":"([^"]+\.html)"/g)].map(m=>m[1]);
+assert(activeRoutes.length>0,'No active routes');
+assert(routeRule.startsWith('newData.isString() && (')&&routeRule.endsWith(')'),'All routes must be strings');
+const replayList=(source,pattern)=>{const match=source.match(pattern);assert(match,'Replay list not found');return JSON.parse(match[1]);};
+const controllerReplay=replayList(controller,/const schoolReplayPages=new Set\((\[[^\]]+\])\)/);
+const bridgeReplay=replayList(bridge,/const schoolReplay=(\[[^\]]+\])\.includes/);
+assert.deepEqual([...controllerReplay].sort(),[...bridgeReplay].sort(),'Replay lists disagree');
+for(const route of controllerReplay)assert(activeRoutes.includes(route),'Unregistered replay route '+route);
+for(const route of activeRoutes)assert(routeRule.includes("'"+route+"'"),'Room route not permitted: '+route);
 assert.equal(new Set(rewardKeys).size,rewardKeys.length,'Duplicate reward IDs in registry');
 assert(rewardKeys.length>=40,'Reward registry unexpectedly shrunk');
 for(const key of rewardKeys){
