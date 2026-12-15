@@ -194,6 +194,12 @@ async function testOne(ctx,file,profile){
   }
   if(file==='school-flight.html'){
    await page.waitForFunction(()=>window.FlightState?.ready);
+   await page.waitForFunction(()=>{const i=document.getElementById('roomArt');return i.complete&&i.naturalWidth>0});
+   const cabinet=await page.locator('#roomArt').evaluate(i=>({src:i.currentSrc,w:i.naturalWidth,h:i.naturalHeight}));
+   assert(cabinet.src.includes('room-rebel')&&[1260,1677].includes(cabinet.w),'New classroom illustration not loaded');
+   for(const link of await page.locator('#flightLessons .ui').all()){
+    const b=await link.boundingBox();assert(b&&b.width>=44&&b.height>=43,'Classroom button too small');
+   }
    const rounds=await page.evaluate(()=>window.FlightState.rounds);
    await page.locator('#flightStart-0').click();
    assert.equal(await page.evaluate(()=>window.FlightState.collected),rounds[0][0]);
