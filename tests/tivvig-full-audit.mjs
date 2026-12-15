@@ -197,15 +197,25 @@ async function testOne(ctx,file,profile){
    const steps=await page.evaluate(()=>KatyaLogic.steps);
    const state=()=>page.evaluate(()=>KatyaLogic.state);
    const answer=p=>p[1]==='+'?p[0]+p[2]:p[0]-p[2];
+   await page.emulateMedia({reducedMotion:'no-preference'});
+   const idleAnimations=()=>page.evaluate(()=>['.nikita','.lada','.rabbit','.path'].map(s=>getComputedStyle(document.querySelector(s)).animationName));
+   assert.deepEqual(await idleAnimations(),['none','none','none','none'],'Chase must be still between answers');
    const initial=await state(),wrong=(await page.locator('#answers button').allTextContents()).map(Number).find(v=>v!==answer(steps[0]));
    await page.locator('#escapeAnswer-'+initial.revision+'-0-'+wrong).click();
    assert.equal((await state()).index,0,'Wrong answer advanced the chase');
    assert.equal(await page.locator('#mathScene').getAttribute('data-melon'),'true');
+   assert.deepEqual(await idleAnimations(),['none','none','none','none'],'Wrong answer must not move runners');
    for(let i=0;i<steps.length;i++){
     const now=await state();
     await page.locator('#escapeAnswer-'+now.revision+'-'+i+'-'+answer(steps[i])).click();
     assert.equal((await state()).index,i+1);
     assert.equal(await page.locator('#mathScene').getAttribute('data-hit'),'true');
+    assert.equal(await page.locator('#mathScene').getAttribute('data-moving'),'true');
+    if(i===0){
+     assert.deepEqual(await idleAnimations(),['stoneHop','stoneHop','chaserStride','stoneAdvance']);
+     await page.waitForFunction(()=>document.querySelector('#mathScene').dataset.moving==='false');
+     assert.deepEqual(await idleAnimations(),['none','none','none','none'],'Stride must stop');
+    }
     assert((await page.locator('#vegetable').getAttribute('src')).includes('math-rebel-'));
    }
    assert.equal(await page.locator('#mathScene').getAttribute('data-done'),'true');
