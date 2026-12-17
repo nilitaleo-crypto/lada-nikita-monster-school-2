@@ -177,7 +177,7 @@ function replayNext(){
    if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
  }
  if(current==="school-zoo.html"){
-   const m=/^#zoo(?:Open|Close|Prev|Next)-(\d+)(?:-[a-z]+)?$/.exec(task.selector);
+   const m=/^#zoo(?:Open|Close|Prev|Next|Page|Pick|QuizClose)-(\d+)(?:-[a-z]+|-[0-9]+)?$/.exec(task.selector);
    const revision=Number(document.getElementById("zooScene")?.dataset.zooRevision);
    if(m&&Number.isFinite(revision)&&Number(m[1])<revision){replayQueue.shift();send("actionApplied",{selector:task.selector});setTimeout(replayNext,10);return;}
  }
